@@ -1,0 +1,72 @@
+#formContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+#formContainer .formWrapper {
+  position: relative;
+  width: 300px;
+  height: 400px;
+  perspective: 1000px;
+  transform-style: preserve-3d;
+  transition: transform 1.6s;
+}
+
+#formContainer .formWrapper.flip {
+  transform: rotateY(180deg);
+}
+
+#formContainer .formFront,
+#formContainer .formBack {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background-color: rgba(13, 59, 197, 0.5);
+  color:white;
+  border: 1px solid white;
+  box-shadow: 2px 0 5px white, -2px 0 5px white;
+}
+
+#formContainer form {
+  height:100%;
+  display:flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: space-evenly;
+  padding:20px;
+  gap:20px;
+  width:100%;
+}
+
+#formContainer input {
+  padding:10px;
+  border-radius: 10px;
+  margin: 5px;
+}
+
+#formContainer button {
+  border-radius: 10px;
+  padding:10px;
+  background-color:rgba(18, 38, 65, 0.116);
+  color:white;
+}
+#formContainer button:hover {
+  background-color:rgba(35, 99, 238, 0.89);
+}
+#formContainer .submit {
+  font-size:1.5em;
+  background-color: rgb(22, 76, 224);
+}
+
+#formContainer .formBack {
+  transform: rotateY(180deg);
+}

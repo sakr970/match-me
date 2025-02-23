@@ -1,0 +1,76 @@
+#mainPage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-areas:
+    "logo content";
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+  align-items: center;
+  justify-items: center;
+}
+
+#mainPage .mainGrid {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap:2em;
+}
+
+#mainPage .logo {
+  width: 80%;
+  max-width: 600px;
+}
+
+#mainPage .content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  padding-left: 20px;
+}
+
+#mainPage h1 {
+  font-size: 2rem;
+  font-weight: bold;
+  color: white;
+  margin: 0;
+}
+
+#mainPage button {
+  padding: 10px 20px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 1.2rem;
+  transition: background-color 0.3s ease;
+  margin-top: 20px;
+}
+
+#mainPage button:hover {
+  background-color: #0056b3;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  #mainPage {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "logo"
+      "content";
+  }
+  #mainPage .logo{
+    max-width:70vw;
+  }
+  #mainPage .content{
+    max-width:70vw;
+    align-items: center;
+  }
+  #mainPage h1 {
+    text-align: center;
+  }
+
+}

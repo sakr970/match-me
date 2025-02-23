@@ -1,0 +1,28 @@
+.page-hidden {
+    opacity: 0;
+    transition: opacity 0.8s ease-in-out;
+}
+
+.page-fade-in {
+    opacity: 1;
+    transition: opacity 0.8s ease-in-out;
+}
+
+.page-fade-out {
+    opacity: 0;
+    transition: opacity 0.8s ease-in-out;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+}
+
+body {
+    background: linear-gradient(silver, black);
+}
+*{
+  box-sizing: border-box;
+}
