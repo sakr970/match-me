@@ -21,7 +21,7 @@ body {
 }
 
 body {
-    background: linear-gradient(silver, black);
+    background: linear-gradient(rgb(16, 109, 138), rgb(2, 3, 3));
 }
 *{
   box-sizing: border-box;
