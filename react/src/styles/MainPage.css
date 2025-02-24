@@ -41,7 +41,6 @@
 
 #mainPage button {
   padding: 10px 20px;
-  background-color: #4b76a5;
   box-shadow: 0 0 5px;
   color: white;
   border: none;
@@ -50,10 +49,11 @@
   font-size: 1.2rem;
   transition: background-color 0.3s ease;
   margin-top: 20px;
+  background-color: #0056b3;
 }
 
 #mainPage button:hover {
-  background-color: #0056b3;
+  background-color: #204366;
 }
 
 @media (max-aspect-ratio: 1/1) {
