@@ -6,26 +6,55 @@ function SignIn() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [isSignUp, setIsSignUp] = useState(false);
+  const [message, setMessage] = useState("");
 
   // Toggle between Sign In and Sign Up
   const toggleForm = () => {
     setIsSignUp(!isSignUp);
+    setMessage("");
   };
 
   // Handle form submission (for Sign In or Sign Up)
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log({
-      email,
-      username,
-      password,
-      formType: isSignUp ? "Sign Up" : "Sign In",
-    });
 
-    // Reset form fields after submit
-    setEmail("");
-    setUsername("");
-    setPassword("");
+    // Define endpoint based on whether it's Sign In or Sign Up
+    const endpoint = isSignUp
+      ? "http://localhost:8080/users/create"  // Register endpoint
+      : "http://localhost:8080/users/login";    // Login endpoint
+
+    // Payload for Sign Up or Sign In
+    const payload = isSignUp
+      ? { username, email, password }  // Include username for Sign Up
+      : { email, password };  // Only email and password for Sign In
+
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const result = await response.text();
+
+      if (!response.ok) {
+        setMessage(`Error: ${result}`);
+        alert(`Error: ${result}`);  // Show the message as an alert
+      } else {
+        setMessage(`Success: ${result}`);
+        alert(`Success: ${result}`);  // Show the message as an alert
+        // Clear input fields after successful submission
+        setUsername("");
+        setPassword("");
+        setEmail("");
+      }
+    } catch (error) {
+      console.error("Error:", error);
+      setMessage("An error occurred. Please try again.");
+      alert("An error occurred. Please try again.");  // Show error alert
+    }
   };
 
   return (
@@ -35,7 +64,7 @@ function SignIn() {
         <div className="formFront">
           <h2>Sign In</h2>
           <form onSubmit={handleSubmit}>
-            <div class="inputs">
+            <div className="inputs">
               <div>
                 <input
                   placeholder="Email Address"
