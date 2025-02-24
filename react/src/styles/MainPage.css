@@ -41,7 +41,8 @@
 
 #mainPage button {
   padding: 10px 20px;
-  background-color: #007bff;
+  background-color: #4b76a5;
+  box-shadow: 0 0 5px;
   color: white;
   border: none;
   border-radius: 5px;
