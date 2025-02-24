@@ -2,13 +2,14 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  height:100svh;
 }
 
 #formContainer .formWrapper {
   position: relative;
-  width: 300px;
-  height: 400px;
+  width:80vw;
+  max-width: 300px;
+  height: 90svh;
+  max-height:400px;
   perspective: 1000px;
   transform-style: preserve-3d;
   transition: transform 1.6s;
@@ -51,6 +52,7 @@
   padding:10px;
   border-radius: 10px;
   margin: 5px;
+  width:100%;
 }
 
 #formContainer button {

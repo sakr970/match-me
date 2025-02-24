@@ -7,7 +7,6 @@
   padding: 0;
   align-items: center;
   justify-items: center;
-  height:100svh;
 }
 
 #mainPage .mainGrid {
@@ -15,12 +14,11 @@
   justify-content: center;
   align-items: center;
   flex-direction: column;
-  gap:2em;
+  gap:2svh;
 }
 
 #mainPage .logo {
-  width: 80%;
-  max-width: 600px;
+  width: 60svh;
 }
 
 #mainPage .content {
@@ -29,49 +27,65 @@
   justify-content: center;
   align-items: flex-start;
   width: 100%;
-  padding-left: 20px;
+  padding: 3svh;
 }
 
 #mainPage h1 {
-  font-size: 2rem;
+  font-size: 6svh;
   font-weight: bold;
   color: white;
   margin: 0;
+  text-shadow: 0 0 1svh rgb(49, 78, 85);
 }
 
 #mainPage button {
-  padding: 10px 20px;
-  box-shadow: 0 0 5px;
+  padding: 2svh;
+  box-shadow: 0 0 1svh;
   color: white;
   border: none;
   border-radius: 5px;
   cursor: pointer;
-  font-size: 1.2rem;
+  font-size: 6svh;
   transition: background-color 0.3s ease;
-  margin-top: 20px;
+  margin-top: 3svh;
   background-color: #0056b3;
 }
 
 #mainPage button:hover {
-  background-color: #204366;
+  background-color: #0e549b;
 }
 
 @media (max-aspect-ratio: 1/1) {
   #mainPage {
     grid-template-columns: 1fr;
+    gap:12svw;
     grid-template-areas:
       "logo"
       "content";
   }
-  #mainPage .logo{
-    max-width:70vw;
-  }
-  #mainPage .content{
-    max-width:70vw;
+  #mainPage .mainGrid {
+    gap:10svw;
+    display:grid;
+    justify-content: center;
     align-items: center;
   }
-  #mainPage h1 {
-    text-align: center;
+  
+  #mainPage .logo {
+    width: 60svw;
   }
-
+  
+  #mainPage .content {
+    padding: 3svw;
+  }
+  
+  #mainPage h1 {
+    font-size: 4svw;
+  }
+  
+  #mainPage button {
+    padding: 4svw;
+    box-shadow: 0 0 1svw;
+    font-size: 4svw;
+    margin-top: 3svw;
+  }
 }
