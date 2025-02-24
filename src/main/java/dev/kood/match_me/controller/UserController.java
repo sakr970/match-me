@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import dev.kood.match_me.entities.User;
 import dev.kood.match_me.service.UserService;
 
-@CrossOrigin(origins = "http://localhost:3000")
+@CrossOrigin(origins = "*")
 @RestController
 @RequestMapping("/users")
 public class UserController {

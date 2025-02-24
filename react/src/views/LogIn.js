@@ -9,6 +9,7 @@ function SignIn() {
   const [isSignUp, setIsSignUp] = useState(false);
   const [message, setMessage] = useState("");
   const navigate = useNavigate();
+  const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
 
   // Toggle between Sign In and Sign Up
   const toggleForm = () => {
@@ -22,8 +23,8 @@ function SignIn() {
 
     // Define endpoint based on whether it's Sign In or Sign Up
     const endpoint = isSignUp
-      ? "http://localhost:8080/users/create"  // Register endpoint
-      : "http://localhost:8080/users/login";    // Login endpoint
+      ? `${backendUrl}/users/create`  // Register endpoint
+      : `${backendUrl}/users/login`;  // Login endpoint
 
     // Payload for Sign Up or Sign In
     const payload = isSignUp
