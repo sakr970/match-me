@@ -87,10 +87,12 @@ function SignIn() {
                 />
               </div>
             </div>
+            <div className="buttons">
             <button type="submit" className="submit">Sign In</button>
             <button type="button" onClick={toggleForm}>
               {"Don't have an account? Sign Up"}
             </button>
+            </div>
           </form>
         </div>
 
@@ -127,10 +129,12 @@ function SignIn() {
                 />
               </div>
             </div>
+            <div className="buttons">
             <button type="submit" className="submit">Sign Up</button>
             <button type="button" onClick={toggleForm}>
               {"Already have an account? Sign In"}
             </button>
+            </div>
           </form>
         </div>
       </div>

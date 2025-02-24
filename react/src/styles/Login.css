@@ -1,16 +1,6 @@
-#formContainer {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
 #formContainer .formWrapper {
-  position: relative;
-  width:80vw;
-  max-width: 300px;
-  height: 90svh;
-  max-height:400px;
-  perspective: 1000px;
+  width:100svh;
+  height: 60svh;
   transform-style: preserve-3d;
   transition: transform 1.6s;
 }
@@ -30,36 +20,44 @@
   border-radius: 20px;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items:center;
+  justify-content: center;
   background:linear-gradient(60deg, rgba(6, 81, 83, 0.514), rgba(255, 255, 255, 0.61));
   color:white;
-  border: 1px solid white;
-  box-shadow: 2px 0 5px white, -2px 0 5px white;
+  border: 0.2svh solid white;
+  box-shadow: 0 0 2svh white;
+}
+#formContainer .buttons{
+  display:flex;
+  flex-direction: column;
+  gap:3svh;
 }
 
 #formContainer form {
-  height:100%;
   display:flex;
   align-items: center;
-  flex-direction: column;
-  justify-content: space-evenly;
-  gap:20px;
-  padding-bottom:20px;
-  width:40vw;
+  flex-direction: row;
+  margin-bottom:4svh;
+  gap:10svh;
+}
+#formContainer h2 {
+  font-size:6svh;
 }
 
 #formContainer input {
-  padding:10px;
+  padding:2svh;
   border-radius: 10px;
-  margin: 5px;
-  width:100%;
+  margin: 1svh;
+  font-size:3svh;
+  width:40svh
 }
 
 #formContainer button {
   border-radius: 10px;
-  padding:10px;
+  padding: 2svh;
   background-color: rgba(49, 131, 156, 0.521);
   color:white;
+  font-size:2.5svh;
 }
 #formContainer button:hover {
   background-color: rgba(49, 131, 156, 0.692);
@@ -77,11 +75,55 @@
   background: rgba(223, 219, 219, 0.726);
 }
 #formContainer .submit {
-  font-size:1.5em;
+  font-size:4svh;
   background-color: rgba(7, 239, 247, 0.459);
-  box-shadow: 0 0 5px;
+  box-shadow: 0 0 2svh;
 }
 
 #formContainer .formBack {
   transform: rotateY(180deg);
+}
+
+@media (max-aspect-ratio: 1/1) {
+  #formContainer .formWrapper {
+    width:100svw;
+    height: 100svw;
+  }
+  #formContainer .formFront,
+  #formContainer .formBack {
+    border: 0.2svw solid white;
+    box-shadow: 0 0 2svw white;
+  }
+  #formContainer .buttons{
+    gap:4svw;
+  }
+  
+  #formContainer form {
+    display:flex;
+    align-items: center;
+    flex-direction: column;
+    margin-bottom:4svw;
+    gap:4svw;
+  }
+  #formContainer h2 {
+    font-size:9svw;
+  }
+  
+  #formContainer input {
+    padding:3svw;
+    margin: 1svw;
+    font-size:4svw;
+    width:75svw
+  }
+  
+  #formContainer button {
+    padding: 2svw;
+    font-size:2.5svw;
+    width: 50svw;
+  }
+  #formContainer .submit {
+    font-size:7svw;
+    box-shadow: 0 0 2svw;
+  }
+  
 }
