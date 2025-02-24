@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import dev.kood.match_me.configuration.JwtUtil;
 import dev.kood.match_me.entities.User;
 import dev.kood.match_me.service.UserService;
 
@@ -17,6 +18,8 @@ public class UserController {
 
     private final UserService userService;
 
+    @Autowired
+    private JwtUtil jwtUtil;
     @Autowired
     public UserController(UserService userService) {
         this.userService = userService;
@@ -34,15 +37,25 @@ public class UserController {
 
     // User Login
     @PostMapping("/login")
-    public ResponseEntity<String> loginUser(@RequestBody Map<String, String> credentials) {
+    public ResponseEntity<?> loginUser(@RequestBody Map<String, String> credentials) {
         String email = credentials.get("email");
         String password = credentials.get("password");
 
         String result = userService.loginUser(email, password);
+
         if (result.equals("Login successful")) {
-            return ResponseEntity.ok(result);
+            // Generate JWT token
+            String token = jwtUtil.generateToken(email);
+
+            // Return the token and a success message
+            return ResponseEntity.ok(Map.of(
+                "token", token,
+                "message", "Login successful"
+            ));
         } else {
-            return ResponseEntity.status(401).body(result);
+            return ResponseEntity.status(401).body(Map.of(
+                "message", result
+            ));
         }
     }
 

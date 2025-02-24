@@ -86,7 +86,7 @@
 
 @media (max-aspect-ratio: 1/1) {
   #formContainer .formWrapper {
-    width:100svw;
+    width:80svw;
     height: 100svw;
   }
   #formContainer .formFront,
@@ -113,7 +113,7 @@
     padding:3svw;
     margin: 1svw;
     font-size:4svw;
-    width:75svw
+    width:65svw
   }
   
   #formContainer button {

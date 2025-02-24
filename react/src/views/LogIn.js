@@ -20,17 +20,15 @@ function SignIn() {
   // Handle form submission (for Sign In or Sign Up)
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    // Define endpoint based on whether it's Sign In or Sign Up
+  
     const endpoint = isSignUp
-      ? `${backendUrl}/users/create`  // Register endpoint
-      : `${backendUrl}/users/login`;  // Login endpoint
-
-    // Payload for Sign Up or Sign In
+      ? `${backendUrl}/users/create`
+      : `${backendUrl}/users/login`;
+  
     const payload = isSignUp
-      ? { username, email, password }  // Include username for Sign Up
-      : { email, password };  // Only email and password for Sign In
-
+      ? { username, email, password }
+      : { email, password };
+  
     try {
       const response = await fetch(endpoint, {
         method: "POST",
@@ -39,24 +37,31 @@ function SignIn() {
         },
         body: JSON.stringify(payload),
       });
-
-      const result = await response.text();
-
+  
+      const result = await response.json();
+  
       if (!response.ok) {
-        setMessage(`Error: ${result}`);
-        alert(`Error: ${result}`);  // Show the message as an alert
+        setMessage(`Error: ${result.message || result}`);
+        alert(`Error: ${result.message || result}`);
       } else {
-        setMessage(`Success: ${result}`);
-        alert(`Success: ${result}`);
+        if (result.token) {
+          localStorage.setItem("token", result.token);
+        }
+        setMessage(`Success: ${result.message || "Operation successful"}`);
+        alert(`Success: ${result.message || "Operation successful"}`);
         navigate("/userpage");
         setUsername("");
         setPassword("");
         setEmail("");
+        if (result.token) {
+          localStorage.setItem("token", result.token); // Save JWT to local storage
+          console.log("Received Token:", result.token); // Log the token to verify
+        }
       }
     } catch (error) {
       console.error("Error:", error);
       setMessage("An error occurred. Please try again.");
-      alert("An error occurred. Please try again.");  // Show error alert
+      alert("An error occurred. Please try again.");
     }
   };
 

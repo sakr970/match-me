@@ -1,22 +1,39 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { authFetch } from "../auth/authFetch";
 import { useNavigate } from "react-router-dom";
+const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
 
 function UserPage() {
+  const [userData, setUserData] = useState(null);
   const navigate = useNavigate();
 
-  const handleClick = () => {
+  useEffect(() => {
+    const fetchUserData = async () => {
+      const response = await authFetch("http://localhost:8080/users/me");
+      if (response.ok) {
+        const data = await response.json();
+        setUserData(data);
+      }
+    };
+
+    fetchUserData();
+  }, []);
+  const handleLogout = () => {
+    localStorage.removeItem("token");
     navigate("/login");
   };
-
   return (
-    <div id="mainPage">
-      <div className="mainGrid" style={{ gridArea: 'logo' }}>
-        <img src="/logo.png" alt="Logo" className="logo" />
-      </div>
-      <div className="mainGrid content" style={{ gridArea: 'content' }}>
-        <h1>Connecting You with Like-Minded Souls</h1>
-        <button onClick={handleClick}>Sign In</button>
-      </div>
+    <div>
+      <h1>User Page</h1>
+      {userData ? (
+        <div>
+          <p>Welcome, {userData.username}!</p>
+          <p>Email: {userData.email}</p>
+        </div>
+      ) : (
+        <p>Loading user data...</p>
+      )}
+      <button onClick={handleLogout}>Log out</button>
     </div>
   );
 }

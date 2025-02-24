@@ -4,6 +4,7 @@ import MainPage from "./views/MainPage.js";
 import SignIn from "./views/LogIn.js";
 import UserPage from "./views/UserPage.js";
 import "./styles/App.css";
+import PrivateRoute from "./auth/PrivateRoute";
 
 const AnimatedRoutes = () => {
   const location = useLocation();
