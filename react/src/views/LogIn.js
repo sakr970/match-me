@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import "../styles/Login.css";
+import { useNavigate } from "react-router-dom";
 
 function SignIn() {
   const [email, setEmail] = useState("");
@@ -7,6 +8,7 @@ function SignIn() {
   const [password, setPassword] = useState("");
   const [isSignUp, setIsSignUp] = useState(false);
   const [message, setMessage] = useState("");
+  const navigate = useNavigate();
 
   // Toggle between Sign In and Sign Up
   const toggleForm = () => {
@@ -44,8 +46,8 @@ function SignIn() {
         alert(`Error: ${result}`);  // Show the message as an alert
       } else {
         setMessage(`Success: ${result}`);
-        alert(`Success: ${result}`);  // Show the message as an alert
-        // Clear input fields after successful submission
+        alert(`Success: ${result}`);
+        navigate("/userpage");
         setUsername("");
         setPassword("");
         setEmail("");

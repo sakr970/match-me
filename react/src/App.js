@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { BrowserRouter as Router, Route, Routes, useLocation } from "react-router-dom";
 import MainPage from "./views/MainPage.js";
 import SignIn from "./views/LogIn.js";
+import UserPage from "./views/UserPage.js";
 import "./styles/App.css";
 
 const AnimatedRoutes = () => {
@@ -27,7 +28,7 @@ const AnimatedRoutes = () => {
       <Routes location={{ pathname: currentPath }}>
         <Route path="/" element={<MainPage />} />
         <Route path="/login" element={<SignIn />} />
-        <Route path="/login" element={<SignIn />} />
+        <Route path="/{userId}" element={<UserPage />} />
       </Routes>
     </div>
   );

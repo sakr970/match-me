@@ -5,11 +5,9 @@ import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import dev.kood.match_me.entities.User;
-import dev.kood.match_me.repository.UserRepository;
 import dev.kood.match_me.service.UserService;
 
 @CrossOrigin(origins = "http://localhost:3000")
@@ -17,46 +15,40 @@ import dev.kood.match_me.service.UserService;
 @RequestMapping("/users")
 public class UserController {
 
-    private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
+    private final UserService userService;
 
     @Autowired
-    private UserService userService;
-
-
-    @Autowired
-    public UserController(UserRepository userRepository, PasswordEncoder passwordEncoder) {
-        this.userRepository = userRepository;
-        this.passwordEncoder = passwordEncoder;
+    public UserController(UserService userService) {
+        this.userService = userService;
     }
 
+    // User Registration
     @PostMapping("/create")
     public ResponseEntity<String> registerUser(@RequestBody User user) {
-        if (userRepository.findByEmail(user.getEmail()) != null) {
-            return ResponseEntity.badRequest().body("Email already exists");
+        String result = userService.registerUser(user);
+        if (result.contains("already exists")) {
+            return ResponseEntity.badRequest().body(result);
         }
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
-        userRepository.save(user);
-        return ResponseEntity.ok("User registered successfully");
+        return ResponseEntity.ok(result);
     }
 
+    // User Login
     @PostMapping("/login")
     public ResponseEntity<String> loginUser(@RequestBody Map<String, String> credentials) {
-        String email;
-        email = credentials.get("email");
+        String email = credentials.get("email");
         String password = credentials.get("password");
 
-        User user = userRepository.findByEmail(email);
-
-        if (user != null && passwordEncoder.matches(password, user.getPassword())) {
-            return ResponseEntity.ok("Login successful");
+        String result = userService.loginUser(email, password);
+        if (result.equals("Login successful")) {
+            return ResponseEntity.ok(result);
         } else {
-            return ResponseEntity.status(401).body("Invalid email or password");
+            return ResponseEntity.status(401).body(result);
         }
     }
+
 
     @GetMapping("/all")
     public List<User> getAllUsers() {
-        return userService.getAllUsers();  // Return all users as a JSON response
+        return userService.getAllUsers();
     }
 }
