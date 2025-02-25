@@ -38,7 +38,7 @@
   align-items: center;
   flex-direction: row;
   margin-bottom:4svh;
-  gap:10svh;
+  gap:5svh;
 }
 #formContainer h2 {
   font-size:6svh;
