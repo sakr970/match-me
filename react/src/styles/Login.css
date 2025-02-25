@@ -25,7 +25,7 @@
   background:linear-gradient(60deg, rgba(6, 81, 83, 0.514), rgba(255, 255, 255, 0.61));
   color:white;
   border: 0.2svh solid white;
-  box-shadow: 0 0 2svh white;
+  box-shadow: 0 0 1svh white;
 }
 #formContainer .buttons{
   display:flex;
@@ -77,7 +77,7 @@
 #formContainer .submit {
   font-size:4svh;
   background-color: rgba(7, 239, 247, 0.459);
-  box-shadow: 0 0 2svh;
+  box-shadow: 0 0 1svh;
 }
 
 #formContainer .formBack {
@@ -92,7 +92,7 @@
   #formContainer .formFront,
   #formContainer .formBack {
     border: 0.2svw solid white;
-    box-shadow: 0 0 2svw white;
+    box-shadow: 0 0 1svw white;
   }
   #formContainer .buttons{
     gap:4svw;
@@ -123,7 +123,7 @@
   }
   #formContainer .submit {
     font-size:7svw;
-    box-shadow: 0 0 2svw;
+    box-shadow: 0 0 1svw;
   }
   
 }
