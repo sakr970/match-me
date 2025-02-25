@@ -28,7 +28,7 @@ public class JwtUtil {
     public boolean validateToken(String token) {
         try {
             Jwts.parserBuilder()
-                .setSigningKey(secretKey) // Use Key object instead of deprecated method
+                .setSigningKey(secretKey)
                 .build()
                 .parseClaimsJws(token);
             return true;
@@ -40,7 +40,7 @@ public class JwtUtil {
     // Extract username from token
     public String extractUsername(String token) {
         return Jwts.parserBuilder()
-                .setSigningKey(secretKey) // Use Key object instead of deprecated method
+                .setSigningKey(secretKey)
                 .build()
                 .parseClaimsJws(token)
                 .getBody()

@@ -27,12 +27,18 @@ public class UserController {
 
     // User Registration
     @PostMapping("/create")
-    public ResponseEntity<String> registerUser(@RequestBody User user) {
+    public ResponseEntity<?> registerUser(@RequestBody User user) {
         String result = userService.registerUser(user);
         if (result.contains("already exists")) {
             return ResponseEntity.badRequest().body(result);
         }
-        return ResponseEntity.ok(result);
+
+        String token = jwtUtil.generateToken(user.getEmail());
+
+        return ResponseEntity.ok(Map.of(
+            "token", token,
+            "message", "Registration successful"
+        ));
     }
 
     // User Login

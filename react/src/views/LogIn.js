@@ -20,15 +20,15 @@ function SignIn() {
   // Handle form submission (for Sign In or Sign Up)
   const handleSubmit = async (e) => {
     e.preventDefault();
-  
+
     const endpoint = isSignUp
       ? `${backendUrl}/users/create`
       : `${backendUrl}/users/login`;
-  
+
     const payload = isSignUp
       ? { username, email, password }
       : { email, password };
-  
+
     try {
       const response = await fetch(endpoint, {
         method: "POST",
@@ -37,9 +37,9 @@ function SignIn() {
         },
         body: JSON.stringify(payload),
       });
-  
+
       const result = await response.json();
-  
+
       if (!response.ok) {
         setMessage(`Error: ${result.message || result}`);
         alert(`Error: ${result.message || result}`);
@@ -93,10 +93,10 @@ function SignIn() {
               </div>
             </div>
             <div className="buttons">
-            <button type="submit" className="submit">Sign In</button>
-            <button type="button" onClick={toggleForm}>
-              {"Don't have an account? Sign Up"}
-            </button>
+              <button type="submit" className="submit">Sign In</button>
+              <button type="button" onClick={toggleForm}>
+                {"Don't have an account? Sign Up"}
+              </button>
             </div>
           </form>
         </div>
@@ -135,10 +135,10 @@ function SignIn() {
               </div>
             </div>
             <div className="buttons">
-            <button type="submit" className="submit">Sign Up</button>
-            <button type="button" onClick={toggleForm}>
-              {"Already have an account? Sign In"}
-            </button>
+              <button type="submit" className="submit">Sign Up</button>
+              <button type="button" onClick={toggleForm}>
+                {"Already have an account? Sign In"}
+              </button>
             </div>
           </form>
         </div>

@@ -9,7 +9,7 @@ function UserPage() {
 
   useEffect(() => {
     const fetchUserData = async () => {
-      const response = await authFetch("http://localhost:8080/users/me");
+      const response = await authFetch(`${backendUrl}/users/me`);
       if (response.ok) {
         const data = await response.json();
         setUserData(data);

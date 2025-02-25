@@ -1,25 +1,17 @@
-// src/utils/authFetch.js
 export const authFetch = async (url, options = {}) => {
-    const token = localStorage.getItem("token");
-  
-    const authHeaders = token
-      ? {
-          ...options.headers,
-          Authorization: `Bearer ${token}`,
-        }
-      : options.headers;
-  
-    const response = await fetch(url, {
-      ...options,
-      headers: authHeaders,
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    return new Response(JSON.stringify({ message: "No token found" }), {
+      status: 401,
     });
-  
-    if (response.status === 401) {
-      // Token might be expired or invalid
-      localStorage.removeItem("token");
-      window.location.href = "/login";
-    }
-  
-    return response;
+  }
+
+  const headers = {
+    ...options.headers,
+    "Authorization": `Bearer ${token}`,
+    "Content-Type": "application/json",
   };
-  
+
+  return fetch(url, { ...options, headers });
+};
