@@ -1,6 +1,7 @@
 package dev.kood.match_me.service;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -60,5 +61,13 @@ public class UserService {
     }
     public List<User> getAllUsers() {
         return userRepository.findAll();  // Fetch all users from the database
+    }
+    public boolean deleteUser(Long id) {
+        Optional<User> user = userRepository.findById(id);
+        if (user.isPresent()) {
+            userRepository.deleteById(id);
+            return true;
+        }
+        return false;
     }
 }

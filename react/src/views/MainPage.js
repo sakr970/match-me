@@ -15,7 +15,7 @@ function MainPage() {
         <img src="/logo.png" alt="Logo" className="logo" />
       </div>
       <div className="mainGrid content" style={{ gridArea: 'content' }}>
-        <h1>Connecting You with Like-Minded Souls</h1>
+        <h1>Make connections for tomorrow</h1>
         <button onClick={handleClick}>Sign In</button>
       </div>
     </div>
