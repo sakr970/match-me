@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import "../styles/UserPage.css";
 const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
 
 function UserPage() {
@@ -11,7 +12,7 @@ function UserPage() {
     navigate("/login");
   };
   return (
-    <div>
+    <div className="userPage">
       <h1>User Page</h1>
       {userData ? (
         <div>
@@ -21,7 +22,23 @@ function UserPage() {
       ) : (
         <p>Loading user data...</p>
       )}
-      <button onClick={handleLogout}>Log out</button>
+      <header className="buttons">
+        <button>
+        <img src="/profile.png" alt="Profile" />
+        </button>
+        <button>
+        <img src="/chat.png" alt="Chat" />
+        </button>
+        <button>
+        <img src="/connections.png" alt="Connections" />
+        </button>
+        <button>
+          <img src="/options.png" alt="Options" />
+          </button>
+        <button onClick={handleLogout}>
+          <img src="/logout.png" alt="Logout" />
+        </button>
+      </header>
     </div>
   );
 }
