@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import dev.kood.match_me.DTO.UserDTO;
 import dev.kood.match_me.configuration.JwtUtil;
 import dev.kood.match_me.entities.User;
 import dev.kood.match_me.service.UserService;
@@ -67,19 +68,27 @@ public class UserController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<User> getUser(@RequestHeader("Authorization") String token) {
-        String jwtToken = token.replace("Bearer ", ""); // Remove "Bearer " prefix
+    public ResponseEntity<UserDTO> getUser(@RequestHeader("Authorization") String token) {
+        String jwtToken = token.replace("Bearer ", "");
+        
         if (!jwtUtil.validateToken(jwtToken)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
         }
+        
         String email = jwtUtil.extractEmail(jwtToken);
+        
         User user = userService.getUserByEmail(email);
-        return ResponseEntity.ok(user);
+        
+        UserDTO userDTO = new UserDTO(user.getUsername(), user.getEmail());
+        
+        return ResponseEntity.ok(userDTO);
     }
+
     @GetMapping("/all")
     public List<User> getAllUsers() {
         return userService.getAllUsers();
     }
+    
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteUser(@PathVariable Long id) {
         boolean deleted = userService.deleteUser(id);
