@@ -42,7 +42,7 @@
   box-shadow: 0 0 1svh;
   color: white;
   border: none;
-  border-radius: 5px;
+  border-radius: 2svh;
   cursor: pointer;
   font-size: 6svh;
   transition: background-color 0.3s ease;
