@@ -49,7 +49,7 @@ function SignIn() {
         }
         setMessage(`Success: ${result.message || "Operation successful"}`);
         alert(`Success: ${result.message || "Operation successful"}`);
-        navigate("/userpage");
+        navigate("/users/me");
         setUsername("");
         setPassword("");
         setEmail("");

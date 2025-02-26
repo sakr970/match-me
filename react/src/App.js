@@ -4,7 +4,7 @@ import MainPage from "./views/MainPage.js";
 import SignIn from "./views/LogIn.js";
 import UserPage from "./views/UserPage.js";
 import "./styles/App.css";
-import PrivateRoute from "./auth/PrivateRoute";
+import { RouteToUser, RouteToLogin } from "./auth/RouteGuards.js";
 
 const AnimatedRoutes = () => {
   const location = useLocation();
@@ -28,8 +28,8 @@ const AnimatedRoutes = () => {
     <div className={`page-container ${animationClass}`}>
       <Routes location={{ pathname: currentPath }}>
         <Route path="/" element={<MainPage />} />
-        <Route path="/login" element={<SignIn />} />
-        <Route path="/{userId}" element={<UserPage />} />
+        <Route path="/login" element={<RouteToUser><SignIn /></RouteToUser>} />
+        <Route path="/users/me" element={<RouteToLogin><UserPage /></RouteToLogin>} />
       </Routes>
     </div>
   );
