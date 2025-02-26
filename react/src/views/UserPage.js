@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { authFetch } from "../auth/authFetch";
 import { useNavigate } from "react-router-dom";
 const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
 
@@ -7,17 +6,6 @@ function UserPage() {
   const [userData, setUserData] = useState(null);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const fetchUserData = async () => {
-      const response = await authFetch(`${backendUrl}/users/me`);
-      if (response.ok) {
-        const data = await response.json();
-        setUserData(data);
-      }
-    };
-
-    fetchUserData();
-  }, []);
   const handleLogout = () => {
     localStorage.removeItem("token");
     navigate("/login");

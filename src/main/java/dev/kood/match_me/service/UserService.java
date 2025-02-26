@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -14,13 +13,9 @@ import dev.kood.match_me.repository.UserRepository;
 @Service
 public class UserService {
 
-    @Autowired
-    private UserRepository userRepository;
+    private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-    @Autowired
-    private BCryptPasswordEncoder bCryptPasswordEncoder;
-    
     @Autowired
     public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
@@ -29,12 +24,15 @@ public class UserService {
 
     // Register a new user
     public String registerUser(User user) {
+        // Check if email or username already exists
         if (userRepository.findByEmail(user.getEmail()) != null) {
-            return "Email already exists";
+            throw new IllegalArgumentException("Email already exists");
         }
         if (userRepository.findByUsername(user.getUsername()) != null) {
-            return "Username already exists";
+            throw new IllegalArgumentException("Username already exists");
         }
+        
+        // Hash the user's password before saving
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         userRepository.save(user);
         return "User registered successfully";
@@ -48,20 +46,19 @@ public class UserService {
         }
         return "Invalid email or password";
     }
+
+    // Check if the password matches the stored hash
     public boolean checkPassword(String password, String email) {
-        // Find the user by username
         User user = userRepository.findByEmail(email);
-        
-        if (user != null) {
-            // Compare the entered password with the stored password hash using BCrypt
-            return bCryptPasswordEncoder.matches(password, user.getPassword());
-        }
-        
-        return false;
+        return user != null && passwordEncoder.matches(password, user.getPassword());
     }
+
+    // Get all users
     public List<User> getAllUsers() {
-        return userRepository.findAll();  // Fetch all users from the database
+        return userRepository.findAll(); // Fetch all users from the database
     }
+
+    // Delete a user by ID
     public boolean deleteUser(Long id) {
         Optional<User> user = userRepository.findById(id);
         if (user.isPresent()) {
