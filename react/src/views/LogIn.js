@@ -53,10 +53,6 @@ function SignIn() {
         setUsername("");
         setPassword("");
         setEmail("");
-        if (result.token) {
-          localStorage.setItem("token", result.token); // Save JWT to local storage
-          console.log("Received Token:", result.token); // Log the token to verify
-        }
       }
     } catch (error) {
       console.error("Error:", error);
