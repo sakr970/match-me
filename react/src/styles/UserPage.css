@@ -27,7 +27,7 @@
     justify-content: center;
 }
 
-@media (max-height: 15cm) {
+@media (max-height: 15cm) and (min-aspect-ratio: 1/1) {
     .userPage .buttons {
         display: flex;
         position: absolute;
