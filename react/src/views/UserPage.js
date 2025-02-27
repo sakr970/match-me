@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/UserPage.css";
+import { authFetch } from "../auth/authFetch.js";
 
 const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
 
@@ -13,13 +14,7 @@ function UserPage() {
  
     const fetchData = async () => {
       try {
-        const response = await fetch(`${backendUrl}/users/me`, {
-          method: "GET",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        });
+        const response = await authFetch(`${backendUrl}/users/me`);
         if (!response.ok) { 
           // Token has expired or is invalid
           console.log("Unauthorized or expired token. Removing token and redirecting to login.");
