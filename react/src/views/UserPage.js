@@ -8,7 +8,6 @@ const backendUrl = `${window.location.protocol}//${window.location.hostname}:808
 function UserPage() {
   const [userData, setUserData] = useState(null);
   const navigate = useNavigate();
-  const token = localStorage.getItem("token");
 
   useEffect(() => {
  
@@ -31,7 +30,7 @@ function UserPage() {
     
 
     fetchData();
-  }, [token]);
+  });
   
 
   const handleLogout = () => {

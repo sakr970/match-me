@@ -7,14 +7,12 @@ function SignIn() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [isSignUp, setIsSignUp] = useState(false);
-  const [message, setMessage] = useState("");
   const navigate = useNavigate();
   const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
 
   // Toggle between Sign In and Sign Up
   const toggleForm = () => {
     setIsSignUp(!isSignUp);
-    setMessage("");
   };
 
   // Handle form submission (for Sign In or Sign Up)
@@ -41,13 +39,11 @@ function SignIn() {
       const result = await response.json();
 
       if (!response.ok) {
-        setMessage(`Error: ${result.message || result}`);
         alert(`Error: ${result.message || result}`);
       } else {
         if (result.token) {
           localStorage.setItem("token", result.token);
         }
-        setMessage(`Success: ${result.message || "Operation successful"}`);
         alert(`Success: ${result.message || "Operation successful"}`);
         navigate("/users/me");
         setUsername("");
@@ -56,7 +52,6 @@ function SignIn() {
       }
     } catch (error) {
       console.error("Error:", error);
-      setMessage("An error occurred. Please try again.");
       alert("An error occurred. Please try again.");
     }
   };
