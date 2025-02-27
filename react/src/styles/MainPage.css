@@ -1,0 +1,90 @@
+#mainPage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-areas:
+    "logo content";
+  margin: 0;
+  padding: 0;
+  align-items: center;
+}
+
+#mainPage .mainGrid {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap:2svh;
+}
+
+#mainPage .logo {
+  width: 60svh;
+}
+
+#mainPage .content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  padding: 3svh;
+}
+
+#mainPage h1 {
+  font-size: 6svh;
+  font-weight: bold;
+  color: white;
+  margin: 0;
+  text-shadow: 0 0 1svh rgb(49, 78, 85);
+}
+
+#mainPage button {
+  padding: 2svh;
+  box-shadow: 0 0 1svh;
+  color: white;
+  border: none;
+  border-radius: 2svh;
+  cursor: pointer;
+  font-size: 6svh;
+  transition: background-color 0.3s ease;
+  margin-top: 3svh;
+  background-color: #0056b3;
+}
+
+#mainPage button:hover {
+  background-color: #0e549b;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  #mainPage {
+    grid-template-columns: 1fr;
+    gap:12svw;
+    grid-template-areas:
+      "logo"
+      "content";
+  }
+  #mainPage .mainGrid {
+    gap:10svw;
+    display:grid;
+    justify-content: center;
+    align-items: center;
+  }
+  
+  #mainPage .logo {
+    width: 60svw;
+  }
+  
+  #mainPage .content {
+    padding: 3svw;
+  }
+  
+  #mainPage h1 {
+    font-size: 4svw;
+  }
+  
+  #mainPage button {
+    padding: 4svw;
+    box-shadow: 0 0 1svw;
+    font-size: 4svw;
+    margin-top: 3svw;
+  }
+}

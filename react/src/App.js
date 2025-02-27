@@ -1,82 +1,45 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
+import { BrowserRouter as Router, Route, Routes, useLocation } from "react-router-dom";
+import MainPage from "./views/MainPage.js";
+import SignIn from "./views/LogIn.js";
+import UserPage from "./views/UserPage.js";
+import "./styles/App.css";
+import { RouteToUser, RouteToLogin } from "./auth/RouteGuards.js";
 
-function App() {
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [users, setUsers] = useState([]);
+const AnimatedRoutes = () => {
+  const location = useLocation();
+  const [animationClass, setAnimationClass] = useState("page-hidden");
+  const [currentPath, setCurrentPath] = useState(location.pathname);
 
   useEffect(() => {
-    fetchUsers();
-  }, []);
-
-  // Fetch users from the backend
-  const fetchUsers = async () => {
-    try {
-      const response = await fetch("http://localhost:8080/users/all");
-      if (!response.ok) {
-        throw new Error("Failed to fetch users");
-      }
-      const data = await response.json();
-      setUsers(data);
-    } catch (error) {
-      console.error("Error fetching users:", error);
+    if (location.pathname !== currentPath) {
+      setAnimationClass("page-fade-out");
+      const timer = setTimeout(() => {
+        setCurrentPath(location.pathname);
+        setAnimationClass("page-fade-in");
+      }, 800);
+      return () => clearTimeout(timer);
+    } else {
+      setAnimationClass("page-fade-in");
     }
-  };
-
-  // Handle form submission to create a new user
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      const response = await fetch("http://localhost:8080/users/create", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ username, password }),
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to create user");
-      }
-
-      // Clear input fields
-      setUsername("");
-      setPassword("");
-
-      // Refresh the user list
-      fetchUsers();
-    } catch (error) {
-      console.error("Error creating user:", error);
-    }
-  };
+  }, [location, currentPath]);
 
   return (
-    <div style={{ padding: "20px" }}>
-      <h1>Match Me App</h1>
-
-      <form onSubmit={handleSubmit}>
-        <input
-          type="text"
-          placeholder="Username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        <button type="submit">Create User</button>
-      </form>
-
-      <h2>Users</h2>
-      <ul>
-        {users.map((user) => (
-          <li key={user.id}>{user.username}</li>
-        ))}
-      </ul>
+    <div className={`page-container ${animationClass}`}>
+      <Routes location={{ pathname: currentPath }}>
+        <Route path="/" element={<MainPage />} />
+        <Route path="/login" element={<RouteToUser><SignIn /></RouteToUser>} />
+        <Route path="/users/me" element={<RouteToLogin><UserPage /></RouteToLogin>} />
+      </Routes>
     </div>
+  );
+};
+
+function App() {
+  return (
+    <Router>
+      <AnimatedRoutes />
+    </Router>
   );
 }
 
