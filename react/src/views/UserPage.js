@@ -2,21 +2,24 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/UserPage.css";
 import { authFetch } from "../auth/authFetch.js";
+import RecommendationPage from "../RecommendationPage.jsx";
 
 const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
 
 function UserPage() {
   const [userData, setUserData] = useState(null);
+  const [recommendations, setRecommendations] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
- 
     const fetchData = async () => {
       try {
         const response = await authFetch(`${backendUrl}/users/me`);
-        if (!response.ok) { 
+        if (!response.ok) {
           // Token has expired or is invalid
-          console.log("Unauthorized or expired token. Removing token and redirecting to login.");
+          console.log(
+            "Unauthorized or expired token. Removing token and redirecting to login."
+          );
           localStorage.removeItem("token");
           navigate("/login");
           return;
@@ -27,11 +30,9 @@ function UserPage() {
         console.error("Error fetching user data:", error);
       }
     };
-    
 
     fetchData();
-  });
-  
+  }, [navigate]);
 
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -56,7 +57,7 @@ function UserPage() {
         <button>
           <img src="/chat.png" alt="Chat" />
         </button>
-        <button>
+        <button onClick={() => setRecommendations(!recommendations)}>
           <img src="/connections.png" alt="Connections" />
         </button>
         <button>
@@ -66,6 +67,7 @@ function UserPage() {
           <img src="/logout.png" alt="Logout" />
         </button>
       </header>
+      {recommendations && <RecommendationPage />}
     </div>
   );
 }

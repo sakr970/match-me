@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import dev.kood.match_me.entities.*;
+import dev.kood.match_me.exception.ResourceNotFoundException;
 import dev.kood.match_me.repository.*;
 
 @Service
@@ -19,11 +20,9 @@ public class ConnectionService {
         .orElseGet(() -> {
           Connection c = new Connection();
           User user1 = userRepository.findById(userId1)
-              .orElseThrow(() -> new IllegalArgumentException(
-                  "User 1 not found"));
+              .orElseThrow(() -> new ResourceNotFoundException("User 1 not found"));
           User user2 = userRepository.findById(userId2)
-              .orElseThrow(() -> new IllegalArgumentException(
-                  "User 2 not found"));
+              .orElseThrow(() -> new ResourceNotFoundException("User 2 not found"));
           c.setUser1(user1);
           c.setUser2(user2);
           return c;
@@ -34,7 +33,7 @@ public class ConnectionService {
       return;
 
     // Update connection status
-    if (connection.getUser1().getId().equals(userId1)) {
+    if (connection.getUser1().getUserId().equals(userId1)) {
       connection.setUser1Accept(true);
     } else {
       connection.setUser2Accept(true);

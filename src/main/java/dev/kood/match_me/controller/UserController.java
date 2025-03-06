@@ -22,7 +22,7 @@ public class UserController {
 
     @Autowired
     private JwtUtil jwtUtil;
-    @Autowired
+
     public UserController(UserService userService) {
         this.userService = userService;
     }
@@ -38,9 +38,8 @@ public class UserController {
         String token = jwtUtil.generateToken(user.getEmail());
 
         return ResponseEntity.ok(Map.of(
-            "token", token,
-            "message", "Registration successful"
-        ));
+                "token", token,
+                "message", "Registration successful"));
     }
 
     // User Login
@@ -57,30 +56,28 @@ public class UserController {
 
             // Return the token and a success message
             return ResponseEntity.ok(Map.of(
-                "token", token,
-                "message", "Login successful"
-            ));
+                    "token", token,
+                    "message", "Login successful"));
         } else {
             return ResponseEntity.status(401).body(Map.of(
-                "message", result
-            ));
+                    "message", result));
         }
     }
 
     @GetMapping("/me")
     public ResponseEntity<UserDTO> getUser(@RequestHeader("Authorization") String token) {
         String jwtToken = token.replace("Bearer ", "");
-        
+
         if (!jwtUtil.validateToken(jwtToken)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
         }
-        
+
         String email = jwtUtil.extractEmail(jwtToken);
-        
+
         User user = userService.getUserByEmail(email);
-        
+
         UserDTO userDTO = new UserDTO(user.getUsername(), user.getEmail());
-        
+
         return ResponseEntity.ok(userDTO);
     }
 
@@ -88,11 +85,11 @@ public class UserController {
     public List<User> getAllUsers() {
         return userService.getAllUsers();
     }
-    
+
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteUser(@PathVariable Long id) {
         boolean deleted = userService.deleteUser(id);
-        
+
         if (deleted) {
             return ResponseEntity.ok("User deleted successfully");
         } else {

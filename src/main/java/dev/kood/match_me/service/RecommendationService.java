@@ -29,11 +29,11 @@ public class RecommendationService {
 		List<RecommendationDTO> recommendations = new ArrayList<>();
 
 		for (User other : allUsers) {
-			if (other.getId().equals(currentUserId))
+			if (other.getUserId().equals(currentUserId))
 				continue;
 
 			// Skip if there is already connection
-			if (connectionRepository.findByUsers(currentUserId, other.getId()).isPresent()) {
+			if (connectionRepository.findByUsers(currentUserId, other.getUserId()).isPresent()) {
 				continue;
 			}
 
@@ -65,7 +65,7 @@ public class RecommendationService {
 
 			// Build recommendation DTO
 			RecommendationDTO dto = new RecommendationDTO();
-			dto.setUserId(other.getId());
+			dto.setUserId(other.getUserId());
 			dto.setScore(matchCount);
 			dto.setDistance(distance);
 			recommendations.add(dto);
