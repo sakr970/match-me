@@ -21,6 +21,7 @@ public class User {
     private String email;
     private String username;
     private String password;
+    private String likes;
 
     // Getters and setters
     public String getEmail() {
@@ -54,5 +55,13 @@ public class User {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public String getLikes() {
+        return likes;
+    }
+
+    public void setLikes(String likes) {
+        this.password = likes;
     }
 }
