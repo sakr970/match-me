@@ -3,11 +3,23 @@
     height: 4svh;
 }
 
+.userPage {
+    display: flex;
+    flex-direction: column;
+    height: 100svh;
+}
 .userPage button {
     padding: 2svh;
     margin: 0;
     background-color: transparent;
     border: 0;
+}
+
+.userPage .screen {
+    flex-grow: 1;
+    background-color: rgba(197, 211, 219, 0.699);
+    overflow: auto;
+    padding: 10px;
 }
 
 .userPage button:hover {
@@ -16,36 +28,45 @@
 
 .userPage .buttons {
     display: flex;
-    position: absolute;
+    justify-content: center;
     gap: 3svh;
     background-color: rgba(166, 177, 187, 0.178);
     padding: 1svh;
     border-radius: 30px;
-    bottom: 2svh;
-    left: 50%;
-    transform: translateX(-50%);
-    justify-content: center;
+    position: sticky;
+    bottom: 0;
+    margin: 2svh 0;
+    width: 100%;
+    z-index: 1;
 }
 
 @media (max-height: 15cm) and (min-aspect-ratio: 1/1) {
+    .userPage {
+        display: flex;
+        flex-direction: row-reverse;
+        height: 100svh;
+        width:100svw;
+    }
     .userPage .buttons {
         display: flex;
-        position: absolute;
+        justify-content: center;
         flex-direction: column;
+        position: sticky;
         height: 100svh;
+        max-width: 20svh;
+        margin:0;
         gap: 3svh;
         background-color: rgba(241, 241, 241, 0.514);
         padding: 3svh;
         border-radius: 30px;
-        bottom: 0svh;
-        left: 0%;
-        transform: translateX(0);
+        left: 0;
     }
+
     .userPage img {
         width: 7svh;
         height: 7svh;
     }
-    
+
     .userPage button {
         padding: 2svh;
         margin: 2svh;
@@ -53,12 +74,13 @@
         border: 0;
     }
 }
-@media(max-aspect-ratio: 1/1){
+
+@media(max-aspect-ratio: 1/1) {
     .userPage img {
         width: 6svw;
         height: 6svw;
     }
-    
+
     .userPage button {
         padding: 4svw;
         margin: 0;
@@ -69,16 +91,17 @@
     .userPage button:hover {
         transform: scale(1.2);
     }
-    
+
     .userPage .buttons {
         display: flex;
-        position: fixed;
+        justify-content: center;
+        flex-direction: row;
+        position: sticky;
         gap: 3svw;
-        width:90svw;
+        width: 90svw;
         padding: 1svw;
         border-radius: 30px;
         left: 50%;
-        transform: translateX(-50%);
-        justify-content: center;
+        margin:0;
     }
 }
