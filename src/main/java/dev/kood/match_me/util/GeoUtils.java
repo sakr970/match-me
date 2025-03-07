@@ -1,4 +1,4 @@
-package dev.kood.match_me.configuration;
+package dev.kood.match_me.util;
 
 public class GeoUtils {
 

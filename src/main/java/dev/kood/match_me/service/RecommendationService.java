@@ -8,8 +8,8 @@ import org.springframework.stereotype.Service;
 import java.util.stream.Collectors;
 
 import dev.kood.match_me.DTO.RecommendationDTO;
-import dev.kood.match_me.configuration.GeoUtils;
 import dev.kood.match_me.repository.*;
+import dev.kood.match_me.util.GeoUtils;
 import dev.kood.match_me.exception.*;
 
 @Service
