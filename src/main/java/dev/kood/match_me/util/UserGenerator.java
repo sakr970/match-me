@@ -6,7 +6,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import dev.kood.match_me.entities.Profile;
 import dev.kood.match_me.entities.User;
+import dev.kood.match_me.repository.ProfileRepository;
 import dev.kood.match_me.repository.UserRepository;
 import jakarta.annotation.PostConstruct;
 
@@ -15,6 +17,9 @@ public class UserGenerator {
 
 	@Autowired
 	private UserRepository userRepository;
+
+	@Autowired
+	private ProfileRepository profileRepository;
 
 	@Autowired
 	private BCryptPasswordEncoder passwordEncoder;
@@ -39,22 +44,30 @@ public class UserGenerator {
 	@PostConstruct
 	public void generateUsers() {
 		for (int i = 0; i < 100; i++) {
+			// Create and save the basic User data.
 			User user = new User();
 			user.setEmail("user" + i + "@example.com");
 			user.setUsername("user" + i);
 			user.setPassword(passwordEncoder.encode("password" + i));
+			userRepository.save(user);
+
+			// Create and save the Profile data.
+			Profile profile = new Profile();
+			profile.setUser(user);
 
 			// Random select city and set latitude and longitude
 			String city = CITIES.get(RANDOM.nextInt(CITIES.size()));
 			double[] latLong = getLatLong(city);
-			user.setLatitude(latLong[0]);
-			user.setLongitude(latLong[1]);
+			profile.setLatitude(latLong[0]);
+			profile.setLongitude(latLong[1]);
+			profile.setBio("I am a " + getRandomInterests().get(0) + " living in " + city);
 
 			// Random select 5 interests
 			List<String> interests = getRandomInterests();
-			user.setInterests(interests);
+			profile.setInterests(interests);
 
-			userRepository.save(user);
+			profileRepository.save(profile);
+
 		}
 	}
 
