@@ -67,7 +67,7 @@ public class UserController {
         }
     }
 
-    @PostMapping("/update")
+    @PutMapping("/update")
     public ResponseEntity<?> updateUser(@RequestHeader("Authorization") String token, @RequestBody UserDTO updateRequest) {
         try {
             String jwtToken = token.replace("Bearer ", "");

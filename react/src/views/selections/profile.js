@@ -1,11 +1,14 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { authFetch } from "../../auth/authFetch";
 
 const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
 
 function Profile() {
+    const navigate = useNavigate();
     const [selectedFood, setSelectedFood] = useState("");
     const [selectedSport, setSelectedSport] = useState("");
+    const [user, setUser] = useState(null);
 
     const handleChange = (event) => {
         const { name, value } = event.target;
@@ -22,30 +25,60 @@ function Profile() {
 
         console.log("Selected values: ", likes);
         authFetch(`${backendUrl}/users/update`, {
-            method: 'POST',
+            method: 'PUT',
             body: JSON.stringify({ likes }),
             headers: { 'Content-Type': 'application/json' },
         }).then((response) => {
             if (response.ok) {
-                console.log("Profile updated successfully!");
+                alert("Profile updated successfully!");
+                fetchUserData();
             } else {
                 console.error("Failed to update profile.");
             }
         });
     };
+    const fetchUserData = async () => {
+        try {
+            const response = await authFetch(`${backendUrl}/users/me`);
+            if (!response.ok) {
+                console.log("Unauthorized or expired token. Redirecting to login.");
+                localStorage.removeItem("token");
+                navigate("/login");
+                return;
+            }
+            const data = await response.json();
+            setUser(data);
+            if (data.likes?.length > 0) {
+                setSelectedFood(data.likes[0] || "");
+                setSelectedSport(data.likes[1] || "");
+            }
+        } catch (error) {
+            console.error("Error fetching user data:", error);
+        }
+    };
+
+    useEffect(() => {
+        fetchUserData();
+    }, [navigate]);
 
     return (
         <div>
             <h1>Profile</h1>
+            <div>{user ? (
+                <p>Username: {user.username} <br/>Email: {user.email} <br/>Likes: {user.likes?.join(", ") || "None"}</p>
+            ) : (
+                <p>Loading user data...</p>
+            )}
+            </div>
             <fieldset>
                 <legend>Favourite food type</legend>
                 <label>
                     <input
                         type="radio"
                         name="food"
-                        value="food1"
+                        value="Food1"
                         onChange={handleChange}
-                        checked={selectedFood === "food1"}
+                        checked={selectedFood === "Food1"}
                     />
                     Food 1
                 </label>
@@ -53,9 +86,9 @@ function Profile() {
                     <input
                         type="radio"
                         name="food"
-                        value="food2"
+                        value="Food2"
                         onChange={handleChange}
-                        checked={selectedFood === "food2"}
+                        checked={selectedFood === "Food2"}
                     />
                     Food 2
                 </label>
@@ -63,9 +96,9 @@ function Profile() {
                     <input
                         type="radio"
                         name="food"
-                        value="food3"
+                        value="Food3"
                         onChange={handleChange}
-                        checked={selectedFood === "food3"}
+                        checked={selectedFood === "Food3"}
                     />
                     Food 3
                 </label>
@@ -73,9 +106,9 @@ function Profile() {
                     <input
                         type="radio"
                         name="food"
-                        value="food4"
+                        value="Food4"
                         onChange={handleChange}
-                        checked={selectedFood === "food4"}
+                        checked={selectedFood === "Food4"}
                     />
                     Food 4
                 </label>
@@ -87,9 +120,9 @@ function Profile() {
                     <input
                         type="radio"
                         name="sport"
-                        value="sport1"
+                        value="Sport1"
                         onChange={handleChange}
-                        checked={selectedSport === "sport1"}
+                        checked={selectedSport === "Sport1"}
                     />
                     Sport 1
                 </label>
@@ -97,9 +130,9 @@ function Profile() {
                     <input
                         type="radio"
                         name="sport"
-                        value="sport2"
+                        value="Sport2"
                         onChange={handleChange}
-                        checked={selectedSport === "sport2"}
+                        checked={selectedSport === "Sport2"}
                     />
                     Sport 2
                 </label>
