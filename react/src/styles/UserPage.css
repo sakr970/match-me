@@ -23,21 +23,15 @@
     overflow: auto;
     padding: 10px;
     width:100%;
-    border-radius: 2%;
-    border:2px solid white;
+    border-radius: 10px;
 }
-
-.userPage button:hover {
-    transform: scale(1.2);
-}
-
 .userPage .buttons {
     display: flex;
     justify-content: center;
     gap: 3svh;
     background-color: rgba(166, 177, 187, 0.178);
     padding: 1svh;
-    border-radius: 30px;
+    border-radius: 20px;
     position: relative;
     bottom: 0;
     margin: 2svh 0;
@@ -57,11 +51,10 @@
         flex-direction: column;
         position: relative;
         height: 100svh;
-        margin:0;
         gap: 3svh;
         background-color: rgba(241, 241, 241, 0.514);
         padding: 3svh;
-        border-radius: 30px;
+        border-radius: 0;
         left: 0;
     }
 
@@ -71,6 +64,7 @@
     }
     .userPage .screen {
         height:100svh;
+        border-radius: 0;
     }
     
 
@@ -108,6 +102,6 @@
         width: 100svw;
         padding: 1svw;
         border-radius: 30px;
-        margin:0;
+        margin: 0 2svw;
     }
 }

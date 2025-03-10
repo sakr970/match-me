@@ -70,4 +70,8 @@ public class UserService {
     public User getUserByEmail(String email) {
         return userRepository.findByEmail(email);
     }
+    public String updateUser(User user) {
+        userRepository.save(user);
+        return "Update successful!";
+    }
 }

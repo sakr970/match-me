@@ -29,7 +29,7 @@ public class UserController {
 
     // User Registration
     @PostMapping("/create")
-    public ResponseEntity<?> registerUser(@RequestBody User user) {
+    public ResponseEntity<?> createUser(@RequestBody User user) {
         String result = userService.registerUser(user);
         if (result.contains("already exists")) {
             return ResponseEntity.badRequest().body(result);
@@ -67,6 +67,34 @@ public class UserController {
         }
     }
 
+    @PostMapping("/update")
+    public ResponseEntity<?> updateUser(@RequestHeader("Authorization") String token, @RequestBody UserDTO updateRequest) {
+        try {
+            String jwtToken = token.replace("Bearer ", "");
+
+            if (!jwtUtil.validateToken(jwtToken)) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid or expired token");
+            }
+
+            String email = jwtUtil.extractEmail(jwtToken);
+            User user = userService.getUserByEmail(email);
+
+            if (user == null) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
+            }
+
+            user.setLikes(updateRequest.getLikes());
+            
+            userService.updateUser(user);
+
+            return ResponseEntity.ok("User updated successfully");
+
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error updating user: " + e.getMessage());
+        }
+    }
+
+
     @GetMapping("/me")
     public ResponseEntity<UserDTO> getUser(@RequestHeader("Authorization") String token) {
         String jwtToken = token.replace("Bearer ", "");
@@ -79,7 +107,7 @@ public class UserController {
         
         User user = userService.getUserByEmail(email);
         
-        UserDTO userDTO = new UserDTO(user.getUsername(), user.getEmail());
+        UserDTO userDTO = new UserDTO(user.getUsername(), user.getEmail(), user.getLikes());
         
         return ResponseEntity.ok(userDTO);
     }

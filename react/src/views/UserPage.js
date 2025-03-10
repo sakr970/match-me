@@ -10,9 +10,8 @@ import Profile from "./selections/profile.js";
 const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
 
 function UserPage() {
-  const [userData, setUserData] = useState(null);
   const navigate = useNavigate();
-  const [screen, setScreen] = useState(Profile);
+  const [screen, setScreen] = useState('profile');
 
   useEffect(() => {
     const fetchData = async () => {
@@ -24,8 +23,7 @@ function UserPage() {
           navigate("/login");
           return;
         }
-        const data = await response.json();
-        setUserData(data);
+        // const data = await response.json();
       } catch (error) {
         console.error("Error fetching user data:", error);
       }
@@ -40,20 +38,21 @@ function UserPage() {
   };
 
   const handleProfileClick = () => {
-    setScreen(Profile);
+    setScreen('profile');
   };
 
   const handleChatClick = () => {
-    setScreen(Chat);
+    setScreen('chat');
   };
 
   const handleConnectionsClick = () => {
-    setScreen(Connections);
+    setScreen('connections');
   };
 
   const handleOptionsClick = () => {
-    setScreen(Options);
+    setScreen('options');
   };
+
   const renderScreen = () => {
     switch (screen) {
       case 'profile':
@@ -69,11 +68,10 @@ function UserPage() {
     }
   };
 
-
   return (
     <div className="userPage">
       <div className="screen">
-        {screen}
+        {renderScreen()}
       </div>
       <header className="buttons">
         <button onClick={handleProfileClick}>

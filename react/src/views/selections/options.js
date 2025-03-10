@@ -1,6 +1,3 @@
-import React, { useEffect, useState } from "react";
-
-const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
 function Options() {
 return(
         <div>

@@ -2,6 +2,8 @@ package dev.kood.match_me.entities;
 
 
 
+import java.util.List;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -21,7 +23,7 @@ public class User {
     private String email;
     private String username;
     private String password;
-    private String likes;
+    private List<String> likes;
 
     // Getters and setters
     public String getEmail() {
@@ -57,11 +59,11 @@ public class User {
         this.password = password;
     }
 
-    public String getLikes() {
+    public List<String> getLikes() {
         return likes;
     }
 
-    public void setLikes(String likes) {
-        this.password = likes;
+    public void setLikes(List<String> likes) {
+        this.likes = likes;
     }
 }
