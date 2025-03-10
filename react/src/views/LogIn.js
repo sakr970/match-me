@@ -44,7 +44,7 @@ function SignIn() {
         if (result.token) {
           localStorage.setItem("token", result.token);
         }
-        alert(`Success: ${result.message || "Operation successful"}`);
+        console.log(`Success: ${result.message || "Operation successful"}`);
         navigate("/users/me");
         setUsername("");
         setPassword("");

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect , useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { authFetch } from "../../auth/authFetch";
 
@@ -37,7 +37,7 @@ function Profile() {
             }
         });
     };
-    const fetchUserData = async () => {
+    const fetchUserData = useCallback(async () => {
         try {
             const response = await authFetch(`${backendUrl}/users/me`);
             if (!response.ok) {
@@ -55,11 +55,12 @@ function Profile() {
         } catch (error) {
             console.error("Error fetching user data:", error);
         }
-    };
+    }, [navigate]);
 
     useEffect(() => {
         fetchUserData();
-    }, [navigate]);
+    }, [fetchUserData]);
+
 
     return (
         <div>
