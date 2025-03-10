@@ -6,6 +6,7 @@ import Options from "./selections/options.js";
 import Chat from "./selections/chat.js";
 import Connections from "./selections/connections.js";
 import Profile from "./selections/profile.js";
+import Swal from "sweetalert2";
 
 const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
 
@@ -23,7 +24,6 @@ function UserPage() {
           navigate("/login");
           return;
         }
-        // const data = await response.json();
       } catch (error) {
         console.error("Error fetching user data:", error);
       }
@@ -32,9 +32,19 @@ function UserPage() {
     fetchData();
   }, [navigate]);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    const result = await Swal.fire({
+      title: "Do you want Log Out?",
+      showCancelButton: true,
+      confirmButtonText: "Yes!",
+      cancelButtonText: "No!",
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#3085d6",
+    });
+    if (result.isConfirmed) {
     localStorage.removeItem("token");
     navigate("/login");
+    }
   };
 
   const handleProfileClick = () => {
