@@ -117,9 +117,18 @@ public class UserController {
         return userService.getAllUsers();
     }
     
-    @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteUser(@PathVariable Long id) {
-        boolean deleted = userService.deleteUser(id);
+    @DeleteMapping("/delete")
+    public ResponseEntity<String> deleteUser(@RequestHeader("Authorization") String token) {
+        String jwtToken = token.replace("Bearer ", "");
+        if (!jwtUtil.validateToken(jwtToken)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+        }
+        
+        String email = jwtUtil.extractEmail(jwtToken);
+        
+        User user = userService.getUserByEmail(email);
+        
+        boolean deleted = userService.deleteUser(user.getId());
         
         if (deleted) {
             return ResponseEntity.ok("User deleted successfully");
