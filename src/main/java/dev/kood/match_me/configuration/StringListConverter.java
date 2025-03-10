@@ -31,5 +31,4 @@ public class StringListConverter implements AttributeConverter<List<String>, Str
                 .map(String::trim)
                 .collect(Collectors.toList());
     }
-
 }

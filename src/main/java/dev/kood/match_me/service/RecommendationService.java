@@ -2,7 +2,6 @@ package dev.kood.match_me.service;
 
 import java.util.*;
 
-import dev.kood.match_me.entities.Profile;
 import dev.kood.match_me.entities.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -19,17 +18,14 @@ public class RecommendationService {
 	private UserRepository userRepository;
 
 	@Autowired
-	private ProfileRepository profileRepository;
-
-	@Autowired
 	private ConnectionRepository connectionRepository;
 
 	public List<RecommendationDTO> getRecommendations(Long currentUserId) {
 		// Get current user's profile and intereest
-		User currentUser = userRepository.findByUserId(currentUserId)
+		User currentUser = userRepository.findById(currentUserId)
 				.orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
-		Profile currentProfile = profileRepository.findByUser_UserId(currentUserId)
+		User currentProfile = userRepository.findById(currentUserId)
 				.orElseThrow(() -> new ResourceNotFoundException("Profile not found"));
 
 		List<User> allUsers = userRepository.findAll();
@@ -44,7 +40,7 @@ public class RecommendationService {
 				continue;
 			}
 
-			Profile otherProfile = profileRepository.findByUser_UserId(other.getUserId())
+			User otherProfile = userRepository.findById(other.getUserId())
 					.orElseThrow(() -> new ResourceNotFoundException("Profile not found"));
 
 			// check location
