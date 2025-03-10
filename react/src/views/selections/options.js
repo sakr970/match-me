@@ -13,10 +13,10 @@ function Options() {
         })
         .then((response) => {
             if (response.ok) {
-                alert("User deleted successfully!");
+                console.log("User deleted successfully!");
                 navigate("/login"); 
             } else {
-                alert("Error deleting user.");
+                console.log("Error deleting user.");
             }
         })
         .catch((error) => {
