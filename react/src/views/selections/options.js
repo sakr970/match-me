@@ -23,10 +23,20 @@ function Options() {
             console.error("Error deleting user:", error);
         });
     };
+    const toggleFullscreen = () => {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch((err) => {
+                console.error(`Error attempting fullscreen: ${err.message}`);
+            });
+        } else {
+            document.exitFullscreen();
+        }
+    };
 return(
         <div>
             <h1>Options</h1>
                 <button onClick={deleteUser}>Delete User</button>
+                <button onClick={toggleFullscreen}>FullScreen</button>
         </div>
 );
 }
