@@ -8,8 +8,8 @@ import org.springframework.stereotype.Service;
 import java.util.stream.Collectors;
 
 import dev.kood.match_me.DTO.RecommendationDTO;
+import dev.kood.match_me.configuration.GeoUtils;
 import dev.kood.match_me.repository.*;
-import dev.kood.match_me.util.GeoUtils;
 import dev.kood.match_me.exception.*;
 
 @Service
@@ -25,9 +25,6 @@ public class RecommendationService {
 		User currentUser = userRepository.findById(currentUserId)
 				.orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
-		User currentProfile = userRepository.findById(currentUserId)
-				.orElseThrow(() -> new ResourceNotFoundException("Profile not found"));
-
 		List<User> allUsers = userRepository.findAll();
 		List<RecommendationDTO> recommendations = new ArrayList<>();
 
@@ -40,25 +37,25 @@ public class RecommendationService {
 				continue;
 			}
 
-			User otherProfile = userRepository.findById(other.getUserId())
+			User otherUser = userRepository.findById(other.getUserId())
 					.orElseThrow(() -> new ResourceNotFoundException("Profile not found"));
 
 			// check location
-			if (currentProfile.getLongitude() == null || currentProfile.getLatitude() == null ||
-					otherProfile.getLongitude() == null || otherProfile.getLatitude() == null) {
+			if (currentUser.getLongitude() == null || currentUser.getLatitude() == null ||
+					otherUser.getLongitude() == null || otherUser.getLatitude() == null) {
 				continue;
 			}
 
-			double distance = GeoUtils.distanceInKm(currentProfile.getLongitude(), currentProfile.getLatitude(),
-					otherProfile.getLongitude(), otherProfile.getLatitude());
+			double distance = GeoUtils.distanceInKm(currentUser.getLatitude(), currentUser.getLongitude(),
+					otherUser.getLatitude(), otherUser.getLongitude());
 			// Skip if distance is more than 100 km
 			if (distance > 100.0) {
 				continue;
 			}
 
 			// Compare interests
-			List<String> currentInterests = currentProfile.getInterests();
-			List<String> otherInterests = currentProfile.getInterests();
+			List<String> currentInterests = currentUser.getInterests();
+			List<String> otherInterests = otherUser.getInterests();
 			int matchCount = 0;
 			for (String interest : currentInterests) {
 				if (otherInterests.contains(interest)) {

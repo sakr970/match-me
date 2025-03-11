@@ -1,21 +1,22 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { API_BASE_URL } from "./config";
 
 const RecommendationPage = () => {
   const [recommendations, setRecommendations] = useState([]);
+  const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
+
   useEffect(() => {
     axios
-      .get(`${API_BASE_URL}/recommendations`)
+      .get(`${backendUrl}/recommendations`)
       .then((response) => setRecommendations(response.data))
       .catch((error) =>
         console.error("Error fetching recommendations:", error)
       );
-  }, []);
+  }, [backendUrl]);
 
   const handleAccept = (userId) => {
     axios
-      .post(`${API_BASE_URL}/recommendations/${userId}/accept`)
+      .post(`${backendUrl}/recommendations/${userId}/accept`)
       .then(() => {
         setRecommendations((prevRecommendations) =>
           prevRecommendations.filter((r) => r.userId !== userId)
@@ -28,7 +29,7 @@ const RecommendationPage = () => {
 
   const handleDecline = (userId) => {
     axios
-      .post(`${API_BASE_URL}/recommendations/${userId}/decline`)
+      .post(`${backendUrl}/recommendations/${userId}/decline`)
       .then(() => {
         setRecommendations((prevRecommendations) =>
           prevRecommendations.filter((r) => r.userId !== userId)

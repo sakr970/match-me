@@ -1,10 +1,10 @@
-package dev.kood.match_me.util;
+package dev.kood.match_me.configuration;
 
 public class GeoUtils {
 
 	private static final double EARTH_RADIUS_KM = 6371.0;
 
-	public static double distanceInKm(Double lon1, Double lat1, Double lon2, Double lat2) {
+	public static double distanceInKm(Double lat1, Double lon1, Double lat2, Double lon2) {
 		double dLat = Math.toRadians(lat2 - lat1);
 		double dLon = Math.toRadians(lon2 - lon1);
 

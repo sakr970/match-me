@@ -39,9 +39,7 @@ public class ConnectionService {
       connection.setUser2Accept(true);
     }
 
-    // Update connection status if both users accept
-    if (Boolean.TRUE.equals(connection.getUser1Accept())
-        && Boolean.TRUE.equals(connection.getUser2Accept())) {
+    if (connection.getUser1Accept() && connection.getUser2Accept()) {
       connection.setStatus("ACCEPTED");
     } else {
       connection.setStatus("PENDING");
@@ -50,14 +48,22 @@ public class ConnectionService {
   }
 
   public void declineConnection(Long userId1, Long userId2) {
-    User user1 = userRepository.findById(userId1)
-        .orElseThrow(() -> new IllegalArgumentException("User 1 not found"));
-    User user2 = userRepository.findById(userId2)
-        .orElseThrow(() -> new IllegalArgumentException("User 2 not found"));
-    Connection connection = new Connection();
-    connection.setUser1(user1);
-    connection.setUser2(user2);
-    connection.setStatus("declined");
+    Connection connection = connectionRepository.findByUsers(userId1, userId2)
+        .orElseGet(() -> {
+          Connection c = new Connection();
+          User user1 = userRepository.findById(userId1)
+              .orElseThrow(() -> new ResourceNotFoundException("User 1 not found"));
+          User user2 = userRepository.findById(userId2)
+              .orElseThrow(() -> new ResourceNotFoundException("User 2 not found"));
+          c.setUser1(user1);
+          c.setUser2(user2);
+          return c;
+        });
+
+    connection.setStatus("DECLINED");
+    connection.setUser1Accept(false);
+    connection.setUser2Accept(false);
+
     connectionRepository.save(connection);
   }
 }

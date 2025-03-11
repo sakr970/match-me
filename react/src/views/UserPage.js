@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/UserPage.css";
 import { authFetch } from "../auth/authFetch.js";
-import RecommendationPage from "../RecommendationPage.jsx";
+import RecommendationPage from "../recommendation.js";
 
 const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
 

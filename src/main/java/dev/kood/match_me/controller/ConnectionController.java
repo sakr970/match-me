@@ -31,5 +31,4 @@ public class ConnectionController {
         connectionService.declineConnection(currentUserId, userId);
         return ResponseEntity.ok("Connection request declined");
     }
-
 }
