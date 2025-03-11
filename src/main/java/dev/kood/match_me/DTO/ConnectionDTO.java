@@ -1,6 +1,6 @@
 package dev.kood.match_me.DTO;
 
-public class RecommendationDTO {
+public class ConnectionDTO {
 	private Long userId;
 	private int score; // number of matching interests
 	private double distance; // calculated distance between users

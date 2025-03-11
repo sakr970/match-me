@@ -2,7 +2,7 @@ package dev.kood.match_me.entities;
 
 import java.util.List;
 
-import dev.kood.match_me.configuration.StringListConverter;
+//import dev.kood.match_me.configuration.StringListConverter;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -26,7 +26,8 @@ public class User {
 	private String bio;
 
 	// Exactly 5 interests stored in a single column as a comma-separated string.
-	@Convert(converter = StringListConverter.class)
+	// @Convert(converter = StringListConverter.class)
+	@Column(name = "interests")
 	private List<String> interests;
 
 	// Getters and setters

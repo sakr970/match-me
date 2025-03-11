@@ -1,14 +1,13 @@
 package dev.kood.match_me.controller;
 
 import java.security.Principal;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
+import dev.kood.match_me.DTO.ConnectionDTO;
 import dev.kood.match_me.service.ConnectionService;
 
 @RestController
@@ -16,19 +15,26 @@ import dev.kood.match_me.service.ConnectionService;
 public class ConnectionController {
 
     @Autowired
-    private ConnectionService connectionService;
+    private ConnectionService recommendationService;
+
+    @GetMapping
+    public ResponseEntity<List<ConnectionDTO>> getRecommendations(Principal principal) {
+        Long currentUserId = Long.parseLong(principal.getName());
+        List<ConnectionDTO> recommendations = recommendationService.getRecommendations(currentUserId);
+        return ResponseEntity.ok(recommendations);
+    }
 
     @PostMapping("/accept/{userId}")
-    public ResponseEntity<?> acceptConnection(@PathVariable Long userId, Principal principal) {
+    public ResponseEntity<?> acceptRecommendation(@PathVariable Long userId, Principal principal) {
         Long currentUserId = Long.parseLong(principal.getName());
-        connectionService.acceptConnection(currentUserId, userId);
-        return ResponseEntity.ok("Connection request accepted");
+        recommendationService.acceptRecommendations(currentUserId, userId);
+        return ResponseEntity.ok("Recommendation accepted (pending mutual acceptance).");
     }
 
     @PostMapping("/decline/{userId}")
-    public ResponseEntity<?> declineConnection(@PathVariable Long userId, Principal principal) {
+    public ResponseEntity<?> declineRecommendation(@PathVariable Long userId, Principal principal) {
         Long currentUserId = Long.parseLong(principal.getName());
-        connectionService.declineConnection(currentUserId, userId);
-        return ResponseEntity.ok("Connection request declined");
+        recommendationService.declineRecommendations(currentUserId, userId);
+        return ResponseEntity.ok("Recommendation declined.");
     }
 }
