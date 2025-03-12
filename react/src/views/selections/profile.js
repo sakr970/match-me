@@ -36,7 +36,7 @@ function Profile() {
         const likes = [selectedFood, selectedSport];
         const formData = new FormData();
 
-        formData.append("likes", JSON.stringify(likes));
+        formData.append("likes", likes);
 
         if (file) {
             formData.append("file", file);

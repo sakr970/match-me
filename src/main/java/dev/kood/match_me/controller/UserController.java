@@ -77,7 +77,7 @@ public class UserController {
     public ResponseEntity<?> updateUser(
             @RequestHeader("Authorization") String token,
             @RequestParam(value = "file", required = false) MultipartFile file,
-            @RequestParam(value = "username", required = false) String username) {
+            @RequestParam(value = "likes", required = false) List<String> likes) {
         
         try {
             String jwtToken = token.replace("Bearer ", "");
@@ -102,8 +102,8 @@ public class UserController {
             }
 
             // Update username if provided
-            if (username != null && !username.isEmpty()) {
-                user.setUsername(username);
+            if (likes != null && !likes.isEmpty()) {
+                user.setLikes(likes);
             }
 
             userService.updateUser(user);
