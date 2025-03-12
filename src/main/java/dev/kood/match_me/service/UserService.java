@@ -1,11 +1,17 @@
 package dev.kood.match_me.service;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import dev.kood.match_me.entities.User;
 import dev.kood.match_me.repository.UserRepository;
@@ -15,6 +21,7 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+
 
     @Autowired
     public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
@@ -47,18 +54,15 @@ public class UserService {
         return "Invalid email or password";
     }
 
-    // Check if the password matches the stored hash
     public boolean checkPassword(String password, String email) {
         User user = userRepository.findByEmail(email);
         return user != null && passwordEncoder.matches(password, user.getPassword());
     }
 
-    // Get all users
     public List<User> getAllUsers() {
-        return userRepository.findAll(); // Fetch all users from the database
+        return userRepository.findAll();
     }
 
-    // Delete a user by ID
     public boolean deleteUser(Long id) {
         Optional<User> user = userRepository.findById(id);
         if (user.isPresent()) {
@@ -73,5 +77,21 @@ public class UserService {
     public String updateUser(User user) {
         userRepository.save(user);
         return "Update successful!";
+    }
+    
+    public String saveImage(MultipartFile file) throws IOException {
+        String staticDir = "src/main/resources/static/profile_pictures/";
+    
+        File uploadDir = new File(staticDir);
+        if (!uploadDir.exists()) {
+            uploadDir.mkdirs();
+        }
+    
+        String fileName = UUID.randomUUID().toString() + "_" + file.getOriginalFilename();
+        String filePath = staticDir + fileName;
+    
+        Files.write(Paths.get(filePath), file.getBytes());
+    
+        return fileName;
     }
 }

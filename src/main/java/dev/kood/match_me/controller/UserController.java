@@ -1,5 +1,9 @@
 package dev.kood.match_me.controller;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 
@@ -7,11 +11,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import dev.kood.match_me.DTO.UserDTO;
 import dev.kood.match_me.configuration.JwtUtil;
 import dev.kood.match_me.entities.User;
 import dev.kood.match_me.service.UserService;
+
 
 @CrossOrigin(origins = "*")
 @RestController
@@ -68,9 +74,15 @@ public class UserController {
     }
 
     @PutMapping("/update")
-    public ResponseEntity<?> updateUser(@RequestHeader("Authorization") String token, @RequestBody UserDTO updateRequest) {
+    public ResponseEntity<?> updateUser(
+            @RequestHeader("Authorization") String token,
+            @RequestParam(value = "file", required = false) MultipartFile file,
+            @RequestParam(value = "username", required = false) String username) {
+        
         try {
             String jwtToken = token.replace("Bearer ", "");
+            System.out.println("File received: " + (file != null ? file.getOriginalFilename() : "No file uploaded"));
+
 
             if (!jwtUtil.validateToken(jwtToken)) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid or expired token");
@@ -83,8 +95,17 @@ public class UserController {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
             }
 
-            user.setLikes(updateRequest.getLikes());
-            
+            // Save new profile picture if provided
+            if (file != null && !file.isEmpty()) {
+                String imagePath = userService.saveImage(file);
+                user.setProfilePicture(imagePath);
+            }
+
+            // Update username if provided
+            if (username != null && !username.isEmpty()) {
+                user.setUsername(username);
+            }
+
             userService.updateUser(user);
 
             return ResponseEntity.ok("User updated successfully");
@@ -96,18 +117,28 @@ public class UserController {
 
 
     @GetMapping("/me")
-    public ResponseEntity<UserDTO> getUser(@RequestHeader("Authorization") String token) {
-        String jwtToken = token.replace("Bearer ", "");
-        
-        if (!jwtUtil.validateToken(jwtToken)) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
-        }
-        
-        String email = jwtUtil.extractEmail(jwtToken);
-        
+    public ResponseEntity<UserDTO> getUserDetails(@RequestHeader("Authorization") String token) {
+        String email = jwtUtil.extractEmail(token.replace("Bearer ", ""));
         User user = userService.getUserByEmail(email);
         
-        UserDTO userDTO = new UserDTO(user.getUsername(), user.getEmail(), user.getLikes());
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        // Convert profile picture to base64 if it exists
+        String profilePictureBase64 = null;
+        if (user.getProfilePicture() != null) {
+            try {
+                // Read the image from the file path
+                byte[] imageBytes = Files.readAllBytes(Paths.get("src/main/resources/static/profile_pictures/" + user.getProfilePicture()));
+                // Convert to Base64
+                profilePictureBase64 = Base64.getEncoder().encodeToString(imageBytes);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+        
+        UserDTO userDTO = new UserDTO(user.getUsername(), user.getEmail(), user.getLikes(), profilePictureBase64);
         
         return ResponseEntity.ok(userDTO);
     }

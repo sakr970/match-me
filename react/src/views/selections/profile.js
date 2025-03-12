@@ -1,4 +1,4 @@
-import React, { useState, useEffect , useCallback } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { authFetch } from "../../auth/authFetch";
 import { backendUrl } from "../../config";
@@ -9,6 +9,8 @@ function Profile() {
     const [selectedFood, setSelectedFood] = useState("");
     const [selectedSport, setSelectedSport] = useState("");
     const [user, setUser] = useState(null);
+    const [file, setFile] = useState(null);
+    const [preview, setPreview] = useState(null);
 
     const handleChange = (event) => {
         const { name, value } = event.target;
@@ -19,23 +21,40 @@ function Profile() {
             setSelectedSport(value);
         }
     };
+    const handleFileChange = (event) => {
+        const uploadedFile = event.target.files[0];
+        setFile(uploadedFile);
 
-    const handleEditProfile = () => {
+        // Create preview
+        if (uploadedFile) {
+            const objectUrl = URL.createObjectURL(uploadedFile);
+            setPreview(objectUrl);
+        }
+    };
+
+    const handleEditProfile = async () => {
         const likes = [selectedFood, selectedSport];
+        const formData = new FormData();
 
-        console.log("Selected values: ", likes);
-        authFetch(`${backendUrl}/users/update`, {
-            method: 'PUT',
-            body: JSON.stringify({ likes }),
-            headers: { 'Content-Type': 'application/json' },
-        }).then((response) => {
+        formData.append("likes", JSON.stringify(likes));
+
+        if (file) {
+            formData.append("file", file);
+        }
+
+        try {
+            const response = await fetch(`${backendUrl}/users/update`, {
+                method: "PUT",
+                headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+                body: formData,
+            });
+
             if (response.ok) {
-                console.log("Profile updated successfully!");
                 fetchUserData();
-            } else {
-                console.error("Failed to update profile.");
             }
-        });
+        } catch (error) {
+            console.error("Error updating profile:", error);
+        }
     };
     const fetchUserData = useCallback(async () => {
         try {
@@ -65,11 +84,24 @@ function Profile() {
     return (
         <div>
             <h1>Profile</h1>
-            <div>{user ? (
-                <p>Username: {user.username} <br/>Email: {user.email} <br/>Likes: {user.likes?.join(", ") || "None"}</p>
-            ) : (
-                <p>Loading user data...</p>
-            )}
+            <div>
+                {user ? (
+                    <div>
+                        <p>
+                            Username: {user.username} <br />
+                            Email: {user.email} <br />
+                            Likes: {user.likes?.join(", ") || "None"}
+                        </p>
+                        {user.profilePicture && !preview && (
+                            <img src={`data:image/png;base64, ${user.profilePicture}`} alt="Profile" />
+                        )}
+                        {preview && (
+                            <img src={preview} alt="Preview" width="150" />
+                        )}
+                    </div>
+                ) : (
+                    <p>Loading user data...</p>
+                )}
             </div>
             <fieldset>
                 <legend>Favourite food type</legend>
@@ -94,8 +126,7 @@ function Profile() {
                     Food 2
                 </label>
                 <label>
-                    <input
-                        type="radio"
+                    <input type="radio"
                         name="food"
                         value="Food3"
                         onChange={handleChange}
@@ -138,7 +169,7 @@ function Profile() {
                     Sport 2
                 </label>
             </fieldset>
-
+            <input type="file" onChange={handleFileChange} />
             <button onClick={handleEditProfile}>Edit Profile</button>
         </div>
     );
