@@ -1,36 +1,15 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/UserPage.css";
-import { authFetch } from "../auth/authFetch.js";
 import Options from "./selections/options.js";
 import Chat from "./selections/chat.js";
 import Connections from "./selections/connections.js";
 import Profile from "./selections/profile.js";
 import Swal from "sweetalert2";
 
-const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
-
 function UserPage() {
   const navigate = useNavigate();
   const [screen, setScreen] = useState('profile');
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const response = await authFetch(`${backendUrl}/users/me`);
-        if (!response.ok) {
-          console.log("Unauthorized or expired token. Redirecting to login.");
-          localStorage.removeItem("token");
-          navigate("/login");
-          return;
-        }
-      } catch (error) {
-        console.error("Error fetching user data:", error);
-      }
-    };
-
-    fetchData();
-  }, [navigate]);
 
   const handleLogout = async () => {
     const result = await Swal.fire({

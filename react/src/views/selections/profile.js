@@ -1,8 +1,8 @@
 import React, { useState, useEffect , useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { authFetch } from "../../auth/authFetch";
+import { backendUrl } from "../../config";
 
-const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
 
 function Profile() {
     const navigate = useNavigate();

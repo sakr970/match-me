@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import "../styles/Login.css";
 import { useNavigate } from "react-router-dom";
+import { backendUrl } from "../config.js";
 
 function SignIn() {
   const [email, setEmail] = useState("");
@@ -8,7 +9,6 @@ function SignIn() {
   const [password, setPassword] = useState("");
   const [isSignUp, setIsSignUp] = useState(false);
   const navigate = useNavigate();
-  const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
 
   // Toggle between Sign In and Sign Up
   const toggleForm = () => {

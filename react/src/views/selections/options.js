@@ -1,8 +1,8 @@
 import { useNavigate } from "react-router-dom";
 import { authFetch } from "../../auth/authFetch";
 import Swal from 'sweetalert2';
+import { backendUrl } from "../../config";
 
-const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
 function Options() {
     const navigate = useNavigate();
 
