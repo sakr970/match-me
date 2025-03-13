@@ -33,6 +33,10 @@ public class Connection {
 		return id;
 	}
 
+	public void setId(Long id) {
+		this.id = id;
+	}
+
 	public User getUser1() {
 		return user1;
 	}

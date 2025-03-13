@@ -19,9 +19,4 @@ public interface ConnectionRepository extends JpaRepository<Connection, Long> {
 	Optional<Connection> findByUsers(@Param("userId1") Long userId1,
 			@Param("userId2") Long userId2);
 
-	@Query("SELECT c FROM Connection c " +
-			"WHERE (c.user1.userId = :userId OR c.user2.userId = :userId) " +
-			"AND c.status = 'ACCEPTED'")
-	List<Connection> findAcceptedConnections(@Param("userId") Long userId);
-
 }

@@ -49,7 +49,7 @@ public class ConnectionService {
       double distance = GeoUtils.distanceInKm(
           currentUser.getLatitude(), currentUser.getLongitude(),
           other.getLatitude(), other.getLongitude());
-      if (distance > 100) {
+      if (distance > 10) {
         continue;
       }
 
@@ -72,6 +72,13 @@ public class ConnectionService {
       dto.setScore(matchCount);
       dto.setDistance(distance);
       recommendations.add(dto);
+
+      // Save connection to repository
+      Connection connection = new Connection();
+      connection.setUser1(currentUser);
+      connection.setUser2(other);
+      connection.setStatus("PENDING");
+      connectionRepository.save(connection);
     }
 
     // Sort recommendations by score

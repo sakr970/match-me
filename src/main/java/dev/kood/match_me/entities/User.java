@@ -19,6 +19,7 @@ public class User {
 	private String password;
 
 	// Store lat/long for location
+	private String city;
 	private Double latitude;
 	private Double longitude;
 
@@ -35,11 +36,10 @@ public class User {
 		return userId;
 	}
 
-	/*
-	 * public void setUserid(Long userId) {
-	 * this.userId = userId;
-	 * }
-	 */
+	public void setUserid(Long userId) {
+		this.userId = userId;
+	}
+
 	public String getEmail() {
 		return email;
 	}
@@ -62,6 +62,14 @@ public class User {
 
 	public void setPassword(String password) {
 		this.password = password;
+	}
+
+	public String getCity() {
+		return city;
+	}
+
+	public void setCity(String city) {
+		this.city = city;
 	}
 
 	public Double getLatitude() {

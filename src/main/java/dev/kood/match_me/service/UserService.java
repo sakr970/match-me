@@ -38,7 +38,7 @@ public class UserService {
 
     // Login a user
     public String loginUser(String email, String password) {
-        User user = userRepository.findByEmail(email);
+        Optional<User> user = userRepository.findByEmail(email);
         if (user != null && passwordEncoder.matches(password, user.getPassword())) {
             return "Login successful";
         }
@@ -47,7 +47,7 @@ public class UserService {
 
     // Check if the password matches the stored hash
     public boolean checkPassword(String password, String email) {
-        User user = userRepository.findByEmail(email);
+        Optional<User> user = userRepository.findByEmail(email);
         return user != null && passwordEncoder.matches(password, user.getPassword());
     }
 
