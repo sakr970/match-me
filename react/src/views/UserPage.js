@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/UserPage.css";
 import { authFetch } from "../auth/authFetch.js";
-import RecommendationPage from "../recommendation.js";
+import Recommendation from "../Recommendation.js";
 
 const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
 
@@ -67,7 +67,7 @@ function UserPage() {
           <img src="/logout.png" alt="Logout" />
         </button>
       </header>
-      {recommendations && <RecommendationPage />}
+      {recommendations && <Recommendation />}
     </div>
   );
 }

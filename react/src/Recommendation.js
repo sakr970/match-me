@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 
-const RecommendationPage = () => {
+const Recommendation = () => {
   const [recommendations, setRecommendations] = useState([]);
   const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
 
@@ -59,4 +59,4 @@ const RecommendationPage = () => {
   );
 };
 
-export default RecommendationPage;
+export default Recommendation;

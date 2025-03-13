@@ -19,14 +19,14 @@ public class User {
 	private String password;
 
 	// Store lat/long for location
+	private String city;
 	private Double latitude;
 	private Double longitude;
 
 	@Column(length = 1024)
 	private String bio;
 
-	// Exactly 5 interests stored in a single column as a comma-separated string.
-	@Convert(converter = StringListConverter.class)
+	@Column(name = "interests")
 	private List<String> interests;
 
 	// Getters and setters
@@ -34,11 +34,10 @@ public class User {
 		return userId;
 	}
 
-	/*
-	 * public void setUserid(Long userId) {
-	 * this.userId = userId;
-	 * }
-	 */
+	public void setUserid(Long userId) {
+		this.userId = userId;
+	}
+
 	public String getEmail() {
 		return email;
 	}
@@ -63,6 +62,14 @@ public class User {
 		this.password = password;
 	}
 
+	public String getCity() {
+		return city;
+	}
+
+	public void setCity(String city) {
+		this.city = city;
+	}
+
 	public Double getLatitude() {
 		return latitude;
 	}
@@ -77,6 +84,14 @@ public class User {
 
 	public void setLongitude(Double longitude) {
 		this.longitude = longitude;
+	}
+
+	public String getBio() {
+		return bio;
+	}
+
+	public void setBio(String bio) {
+		this.bio = bio;
 	}
 
 	public List<String> getInterests() {
