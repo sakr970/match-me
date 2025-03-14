@@ -1,6 +1,7 @@
 .userPage img {
-    width: 4svh;
-    height: 4svh;
+    width: 3.5svh;
+    height: 3.5svh;
+    margin-bottom: 2svh;
 }
 
 .userPage {
@@ -11,7 +12,6 @@
 }
 
 .userPage button {
-    padding: 2svh;
     margin: 0;
     background-color: transparent;
     border: 0;
@@ -25,8 +25,8 @@
     flex-grow: 1;
     background-color: rgba(197, 211, 219, 0.377);
     overflow: auto;
-    padding: 10px;
     width: 100%;
+    margin:0;
 }
 
 .userPage .buttons {
@@ -44,8 +44,8 @@
 }
 @media (max-height: 15cm) and (min-aspect-ratio: 1/1) {
     .userPage img {
-        width: 7svh;
-        height: 7svh;
+        width: 6svh;
+        height: 6svh;
     }
     .userPage .screen {
         height:100svh;

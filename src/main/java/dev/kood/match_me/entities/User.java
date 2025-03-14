@@ -22,4 +22,5 @@ public class User {
     private String password;
     private List<String> likes;
     private String profilePicture;
+    private String bio;
 }

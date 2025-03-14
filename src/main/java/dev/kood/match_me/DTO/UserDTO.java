@@ -9,11 +9,13 @@ public class UserDTO {
     private String username;
     private List<String> likes;
     private String profilePicture;
+    private String bio;
 
-    public UserDTO(String username, String email, List<String> likes, String profilePicture) {
+    public UserDTO(String username, String email, List<String> likes, String profilePicture, String bio) {
         this.username = username;
         this.email = email;
         this.likes = likes;
         this.profilePicture = profilePicture;
+        this.bio = bio;
     }
 }

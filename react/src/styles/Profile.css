@@ -1,0 +1,38 @@
+.page{
+    height:100%;
+    width:100%;
+    margin: 0;
+    padding:0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    align-items: center;
+    font-size: 3svh;
+}
+#profile{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.page img{
+    width: 20svh;
+    height:20svh;
+    margin:3svh;
+}
+#data{
+    background-color: aliceblue;
+    padding:10svh;
+    border-radius: 20px;
+}
+#edit{
+    height:100svh;
+    overflow: auto;
+    display: hidden;
+}
+#data{
+    display: grid;
+    grid-template-columns: repeat(2, 2fr);
+    align-items: center;
+}
+#bio{
+    padding:3svh;
+}
