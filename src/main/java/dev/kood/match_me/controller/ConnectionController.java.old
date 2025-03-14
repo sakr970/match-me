@@ -1,0 +1,36 @@
+package dev.kood.match_me.controller;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import dev.kood.match_me.service.ConnectionService;
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequestMapping("/connections")
+@RequiredArgsConstructor
+public class ConnectionController {
+    private final ConnectionService connectionService;
+
+    @PostMapping("/{receiverId}")
+    public ResponseEntity<String> sendConnectionRequest(@RequestParam Long requesterId, @PathVariable Long receiverId) {
+        connectionService.sendConnectionRequest(requesterId, receiverId);
+        return ResponseEntity.ok("Connection request sent");
+    }
+
+    @PostMapping("/{connectionId}/accept")
+    public ResponseEntity<String> acceptConnection(@PathVariable Long connectionId) {
+        connectionService.acceptConnection(connectionId);
+        return ResponseEntity.ok("Connection accepted");
+    }
+
+    @PostMapping("{connectioId}/decline")
+    public ResponseEntity<String> declineConnection(@PathVariable Long connectionId) {
+        connectionService.declineConnection(connectionId);
+        return ResponseEntity.ok("Connection declined");
+    }
+}

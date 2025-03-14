@@ -1,21 +1,18 @@
 package dev.kood.match_me.repository;
 
 import dev.kood.match_me.entities.Connection;
-
+import dev.kood.match_me.entities.User;
+import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.List;
 import java.util.Optional;
 
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
-import org.springframework.stereotype.Repository;
-
-@Repository
 public interface ConnectionRepository extends JpaRepository<Connection, Long> {
 
-	// Check if connection between two users exists
-	@Query("SELECT c FROM Connection c " +
-			"WHERE (c.user1.id = :userId1 AND c.user2.id = :userId2) " +
-			"   OR (c.user1.id = :userId2 AND c.user2.id = :userId1)")
-	Optional<Connection> findByUsers(@Param("userId1") Long userId1,
-			@Param("userId2") Long userId2);
+	// Find connection by ordered pair
+	Optional<Connection> findByUser1AndUser2(User user1, User user2);
+
+	List<Connection> findByUser1AndResponseUser1(User user, String response);
+
+	List<Connection> findByUser2AndResponseUser2(User user, String response);
+
 }

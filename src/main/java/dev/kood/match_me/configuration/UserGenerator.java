@@ -40,9 +40,9 @@ public class UserGenerator {
 	public void generateUsers() {
 		for (int i = 0; i < 100; i++) {
 			String email = "user" + i + "@example.com";
-			if (userRepository.findByEmail(email) != null) {
-				continue;
-			}
+			// if (userRepository.findByEmail(email) != null) {
+			// continue;
+			// }
 
 			// Create and save the basic User data.
 			User user = new User();

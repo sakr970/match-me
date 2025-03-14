@@ -3,14 +3,14 @@ package dev.kood.match_me.entities;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "connections")
+@Table(uniqueConstraints = @UniqueConstraint(columnNames = { "user1_id", "user2_id" }))
 public class Connection {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
-	// two user in potintial connection
+	// Always store the lower user id as user1 to enforce uniqueness.
 	@ManyToOne
 	@JoinColumn(name = "user1_id")
 	private User user1;
@@ -19,16 +19,20 @@ public class Connection {
 	@JoinColumn(name = "user2_id")
 	private User user2;
 
-	// Flags for each user's acceptance
-	private boolean user1Accept = false;
-	private boolean user2Accept = false;
+	// Matching score based on common interests
+	private int score;
 
-	// Status: "PENDING", "ACCEPTED", "DECLINED"
-	private String status = "PENDING";
+	private String responseUser1; // "PENDING", "ACCEPT", or "DECLINE"
+	private String responseUser2; // "PENDING", "ACCEPT", or "DECLINE"
+	private String connectionStatus; // "PENDING", "ACCEPT", or "DECLINE"
 
 	// Getters and setters
 	public Long getId() {
 		return id;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
 	}
 
 	public User getUser1() {
@@ -47,27 +51,35 @@ public class Connection {
 		this.user2 = user2;
 	}
 
-	public boolean getUser1Accept() {
-		return user1Accept;
+	public int getScore() {
+		return score;
 	}
 
-	public void setUser1Accept(boolean user1Accept) {
-		this.user1Accept = user1Accept;
+	public void setScore(int score) {
+		this.score = score;
 	}
 
-	public boolean getUser2Accept() {
-		return user2Accept;
+	public String getResponseUser1() {
+		return responseUser1;
 	}
 
-	public void setUser2Accept(boolean user2Accept) {
-		this.user2Accept = user2Accept;
+	public void setResponseUser1(String responseUser1) {
+		this.responseUser1 = responseUser1;
 	}
 
-	public String getStatus() {
-		return status;
+	public String getResponseUser2() {
+		return responseUser2;
 	}
 
-	public void setStatus(String status) {
-		this.status = status;
+	public void setResponseUser2(String responseUser2) {
+		this.responseUser2 = responseUser2;
+	}
+
+	public String getConnectionStatus() {
+		return connectionStatus;
+	}
+
+	public void setConnectionStatus(String connectionStatus) {
+		this.connectionStatus = connectionStatus;
 	}
 }

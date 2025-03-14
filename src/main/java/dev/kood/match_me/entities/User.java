@@ -2,20 +2,22 @@ package dev.kood.match_me.entities;
 
 import java.util.List;
 
-import dev.kood.match_me.configuration.StringListConverter;
 import jakarta.persistence.*;
-import lombok.Data;
 
 @Entity
-@Data
 @Table(name = "users")
 public class User {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long userId;
 
+	@Column(unique = true, nullable = false)
 	private String email;
+
+	@Column(unique = true, nullable = false)
 	private String username;
+
+	@Column(nullable = false)
 	private String password;
 
 	// Store lat/long for location
@@ -26,8 +28,11 @@ public class User {
 	@Column(length = 1024)
 	private String bio;
 
-	@Column(name = "interests")
+	@ElementCollection
 	private List<String> interests;
+
+	// Indicates if the user has completed their profile (bio, interests, etc.)
+	// private boolean profileComplete;
 
 	// Getters and setters
 	public Long getUserId() {
@@ -101,4 +106,13 @@ public class User {
 	public void setInterests(List<String> interests) {
 		this.interests = interests;
 	}
+	/*
+	 * public boolean isProfileComplete() {
+	 * return profileComplete;
+	 * }
+	 * 
+	 * public void setProfileComplete(boolean profileComplete) {
+	 * this.profileComplete = profileComplete;
+	 * }
+	 */
 }

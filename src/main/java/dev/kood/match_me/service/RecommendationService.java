@@ -1,16 +1,16 @@
 package dev.kood.match_me.service;
 
-import java.util.*;
-
+import dev.kood.match_me.configuration.GeoUtils;
+import dev.kood.match_me.configuration.ScoreUtils;
+import dev.kood.match_me.entities.Connection;
 import dev.kood.match_me.entities.User;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.*;
 import java.util.stream.Collectors;
-
-import dev.kood.match_me.DTO.RecommendationDTO;
-import dev.kood.match_me.configuration.GeoUtils;
 import dev.kood.match_me.repository.*;
-import dev.kood.match_me.exception.*;
 
 @Service
 public class RecommendationService {
@@ -20,70 +20,115 @@ public class RecommendationService {
 	@Autowired
 	private ConnectionRepository connectionRepository;
 
-	public List<RecommendationDTO> getRecommendations(Long currentUserId) {
-		// Get current user's profile and intereest
-		User currentUser = userRepository.findById(currentUserId)
-				.orElseThrow(() -> new ResourceNotFoundException("User not found"));
+	// Generate a list of 10 highest matching users for the given user
+	@Transactional
+	public void generateConnections(User currentUser) {
+		// if (!currentUser.isProfileComplete()) return;
 
 		List<User> allUsers = userRepository.findAll();
-		List<RecommendationDTO> recommendations = new ArrayList<>();
+		List<Connection> newConnections = new ArrayList<>();
 
 		for (User other : allUsers) {
-			if (other.getUserId().equals(currentUserId))
+			if (other.getUserId().equals(currentUser.getUserId()))
+				continue;
+			// if (!other.isProfileComplete()) continue;
+
+			// Check distance within 200 km
+			double distance = GeoUtils.distanceInKm(
+					currentUser.getLatitude(),
+					currentUser.getLongitude(),
+					other.getLatitude(),
+					other.getLongitude());
+			if (distance > 200)
 				continue;
 
-			// Skip if there is already connection
-			if (connectionRepository.findByUsers(currentUserId, other.getUserId()).isPresent()) {
+			int score = ScoreUtils.matchingScore(currentUser, other);
+			if (score < 2)
 				continue;
-			}
 
-			User otherUser = userRepository.findById(other.getUserId())
-					.orElseThrow(() -> new ResourceNotFoundException("Profile not found"));
+			// Always store the pair in the same order (lower userId first)
+			User user1 = currentUser.getUserId() < other.getUserId() ? currentUser : other;
+			User user2 = currentUser.getUserId() < other.getUserId() ? other : currentUser;
 
-			// check location
-			if (currentUser.getLongitude() == null || currentUser.getLatitude() == null ||
-					otherUser.getLongitude() == null || otherUser.getLatitude() == null) {
+			// Check if connection already exists
+			Optional<Connection> existingConnection = connectionRepository.findByUser1AndUser2(user1, user2);
+			if (existingConnection.isPresent())
 				continue;
-			}
 
-			double distance = GeoUtils.distanceInKm(currentUser.getLatitude(), currentUser.getLongitude(),
-					otherUser.getLatitude(), otherUser.getLongitude());
-			// Skip if distance is more than 100 km
-			if (distance > 100.0) {
-				continue;
-			}
-
-			// Compare interests
-			List<String> currentInterests = currentUser.getInterests();
-			List<String> otherInterests = otherUser.getInterests();
-			int matchCount = 0;
-			for (String interest : currentInterests) {
-				if (otherInterests.contains(interest)) {
-					matchCount++;
-				}
-			}
-			if (matchCount == 0) {
-				continue;
-			}
-
-			// Build recommendation DTO
-			RecommendationDTO dto = new RecommendationDTO();
-			dto.setUserId(other.getUserId());
-			dto.setScore(matchCount);
-			dto.setDistance(distance);
-			recommendations.add(dto);
+			Connection connection = new Connection();
+			connection.setUser1(user1);
+			connection.setUser2(user2);
+			connection.setScore(score);
+			connection.setResponseUser1("PENDING");
+			connection.setResponseUser2("PENDING");
+			connection.setConnectionStatus("PENDING");
+			newConnections.add(connection);
 		}
 
-		// Sort recommendations by score in descending order
-		recommendations.sort((a, b) -> {
-			int scoreCompare = Integer.compare(b.getScore(), a.getScore());
-			if (scoreCompare == 0) {
-				return Double.compare(a.getDistance(), b.getDistance());
-			}
-			return scoreCompare;
-		});
+		// Sort connections by score and select highest 15 score
+		List<Connection> sortedConnections = newConnections.stream()
+				.sorted(Comparator.comparingInt(Connection::getScore).reversed())
+				.limit(15)
+				.collect(Collectors.toList());
 
-		// Limit to top 10 recommendations
-		return recommendations.stream().limit(10).collect(Collectors.toList());
+		connectionRepository.saveAll(sortedConnections);
+	}
+
+	// Get a list of all connections for the given user
+	// Only connections that are still "pending" overall are promoted.
+	public List<Connection> getRecommendations(User currentUser) {
+		// Generate connections if they have not been created yet.
+		generateConnections(currentUser);
+
+		List<Connection> pendingForUser = new ArrayList<>();
+		pendingForUser.addAll(connectionRepository.findByUser1AndResponseUser1(currentUser, "PENDING"));
+		pendingForUser.addAll(connectionRepository.findByUser2AndResponseUser2(currentUser, "PENDING"));
+
+		pendingForUser = pendingForUser.stream()
+				.sorted(Comparator.comparingInt(Connection::getScore).reversed())
+				.limit(10)
+				.collect(Collectors.toList());
+
+		return pendingForUser;
+	}
+
+	// Process user response to recommendations
+	@Transactional
+	public void respondToConnection(User currentUser, Long connectionId, boolean accept) {
+		Optional<Connection> optionalConnection = connectionRepository.findById(connectionId);
+		if (!optionalConnection.isPresent()) {
+			throw new RuntimeException("Connection not found");
+		}
+		Connection connection = optionalConnection.get();
+
+		// Determine which user is responding and update their response accordingly.
+		if (connection.getUser1().getUserId().equals(currentUser.getUserId())) {
+			if (accept) {
+				connection.setResponseUser1("ACCEPT");
+			} else {
+				connection.setResponseUser1("DECLINE");
+			}
+
+		} else if (connection.getUser2().getUserId().equals(currentUser.getUserId())) {
+			if (accept) {
+				connection.setResponseUser2("ACCEPT");
+			} else {
+				connection.setResponseUser2("DECLINE");
+			}
+
+		} else {
+			throw new RuntimeException("User not part of connection");
+		}
+
+		// If both users have accepted, update connection status to "ACCEPT"
+		if (connection.getResponseUser1().equals("ACCEPT") && connection.getResponseUser2().equals("ACCEPT")) {
+			connection.setConnectionStatus("ACCEPT");
+		} else if (connection.getResponseUser1().equals("DECLINE") || connection.getResponseUser2().equals("DECLINE")) {
+			connection.setConnectionStatus("DECLINE");
+		} else {
+			connection.setConnectionStatus("PENDING");
+		}
+		// Update connection in the database.
+		connectionRepository.save(connection);
 	}
 }
