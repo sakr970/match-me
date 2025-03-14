@@ -22,6 +22,8 @@ public class User {
     private String username;
     private String password;
 
+    private Inbox inbox;
+
     // Getters and setters
     public String getEmail() {
         return email;
@@ -54,5 +56,13 @@ public class User {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public Inbox geInbox() {
+        return inbox;
+    }
+
+    public void setInbox(Inbox inbox) {
+        this.inbox = inbox;
     }
 }
