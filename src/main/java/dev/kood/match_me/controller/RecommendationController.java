@@ -2,28 +2,45 @@ package dev.kood.match_me.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
+import dev.kood.match_me.configuration.JwtUtil;
 import dev.kood.match_me.entities.Connection;
 import dev.kood.match_me.entities.User;
-import dev.kood.match_me.repository.UserRepository;
 import dev.kood.match_me.service.RecommendationService;
+import dev.kood.match_me.service.UserService;
+
 import java.util.*;
 
+@CrossOrigin(origins = "*")
 @RestController
+@RequestMapping("/recommendations")
 public class RecommendationController {
     @Autowired
     private RecommendationService recommendationService;
 
     @Autowired
-    private UserRepository userRepository;
+    private UserService userService;
 
-    private User getCurrentUser() {
-        Long currentUserId = 1L; // Replace with the actual current user ID
-        return userRepository.findById(currentUserId).orElseThrow(() -> new RuntimeException("User not found"));
+    @Autowired
+    private JwtUtil jwtUtil;
+
+    public RecommendationController(RecommendationService recommendationService,
+            UserService userService,
+            JwtUtil jwtUtil) {
+        this.recommendationService = recommendationService;
+        this.userService = userService;
+        this.jwtUtil = jwtUtil;
     }
 
-    @GetMapping("/recommendations")
-    public List<Map<String, Object>> getRecommendations() {
-        User currentUser = getCurrentUser();
+    private User getCurrentUser(String token) {
+        String jwtToken = token.replace("Bearer ", "");
+        String email = jwtUtil.extractEmail(jwtToken);
+        return userService.getUserByEmail(email);
+    }
+
+    @GetMapping
+    public List<Map<String, Object>> getRecommendations(@RequestHeader("Authorization") String token) {
+        User currentUser = getCurrentUser(token);
         List<Connection> recommendations = recommendationService.getRecommendations(currentUser);
 
         List<Map<String, Object>> response = new ArrayList<>();
@@ -40,9 +57,10 @@ public class RecommendationController {
         return response;
     }
 
-    @PostMapping("/connections/{connectionId}/response")
-    public String respondToConnection(@PathVariable Long connectionId, @RequestParam boolean accept) {
-        User currentUser = getCurrentUser();
+    @PostMapping("/connections/{connectionId}")
+    public String respondToConnection(@RequestHeader("Authorization") String token, @PathVariable Long connectionId,
+            @RequestParam boolean accept) {
+        User currentUser = getCurrentUser(token);
         recommendationService.respondToConnection(currentUser, connectionId, accept);
         return "Response recorded";
     }
