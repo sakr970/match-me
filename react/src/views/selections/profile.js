@@ -127,11 +127,11 @@ function Profile() {
                                 <img src={`data:image/png;base64, ${user.profilePicture}`} alt="Profile" />
                             )}
                             <div id="contact">
-                                Username: <br />{user.username} <br />
-                                Email: <br />{user.email}
+                                <b>Username:</b> <br />{user.username} <br />
+                                <b>Email:</b> <br />{user.email}
                             </div>
                             <div id="bio">"{user.bio || "None"}"</div>
-                            <div id="likes">Likes: {user.likes?.join(", ") || "None"}</div>
+                            <div id="likes"><b>Likes:</b> {user.likes?.join(", ") || "None"}</div>
                             <div>
                             <button id="change" onClick={() => document.getElementById('edit').scrollIntoView({ behavior: 'smooth' })}>Edit Profile</button>
                             </div>
