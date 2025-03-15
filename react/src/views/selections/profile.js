@@ -21,6 +21,8 @@ function Profile() {
     const [user, setUser] = useState(null);
     const [file, setFile] = useState(null);
     const [preview, setPreview] = useState(null);
+    const [location, setLocation] = useState({ latitude: null, longitude: null });
+
 
     const handleChange = (event) => {
         const { name, value } = event.target;
@@ -116,11 +118,27 @@ function Profile() {
     useEffect(() => {
         fetchUserData();
     }, [fetchUserData]);
-
+    useEffect(() => {
+        const fetchLocation = () => {
+          fetch('https://get.geojs.io/v1/ip/geo.json')
+            .then((response) => response.json())
+            .then((data) => {
+              setLocation(data);
+            })
+            .catch((error) => {
+              console.error('Error fetching location data:', error);
+            });
+        };
+      
+        fetchLocation();
+        const interval = setInterval(fetchLocation, 10000);
+      
+        return () => clearInterval(interval);
+      }, []);
     return (
         <div>
             <div className="page">
-                <div id="profile">
+                <section id="profile">
                     {user ? (
                         <div id="data">
                             {user.profilePicture && (
@@ -133,14 +151,21 @@ function Profile() {
                             <div id="bio">"{user.bio || "None"}"</div>
                             <div id="likes"><b>Likes:</b> {user.likes?.join(", ") || "None"}</div>
                             <div>
-                            <button id="change" onClick={() => document.getElementById('edit').scrollIntoView({ behavior: 'smooth' })}>Edit Profile</button>
+                                <button id="change" onClick={() => document.getElementById('edit').scrollIntoView({ behavior: 'smooth' })}>Edit Profile</button>
+                            </div>
+                            <div id="location">
+                                {location ? (
+                                    <>
+                                        <b>City:</b> {location.city}
+                                    </>
+                                ) : "Fetching location..."}
                             </div>
                         </div>
                     ) : (
                         <p>Loading user data...</p>
                     )}
-                </div>
-                <div id="edit">
+                </section>
+                <section id="edit">
                     <fieldset>
                         {preview ? (
                             <img src={preview} alt="Preview" />
@@ -317,7 +342,7 @@ function Profile() {
                     </fieldset>
 
                     <button onClick={handleEditProfile}>Edit Profile</button>
-                </div>
+                </section>
             </div>
         </div>
     );
