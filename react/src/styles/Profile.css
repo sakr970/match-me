@@ -1,12 +1,10 @@
 .page{
-    height:100%;
-    width:100%;
-    margin: 0;
-    padding:0;
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(1, 1fr);
     align-items: center;
     font-size: 3svh;
+    margin:0;
+    padding:0;
 }
 #profile{
     display: flex;
@@ -16,17 +14,20 @@
 .page img{
     width: 20svh;
     height:20svh;
+}
+.page #data img{
     margin:3svh;
 }
 #data{
-    background-color: aliceblue;
+    background-color: rgba(241, 241, 241, 0.247);
     padding:10svh;
     border-radius: 20px;
-}
-#edit{
+    border: 2px solid rgba(216, 193, 193, 0.425);
     height:100svh;
-    overflow: auto;
-    display: hidden;
+}
+#change{
+    display: flex;
+    width:auto;
 }
 #data{
     display: grid;
@@ -34,5 +35,12 @@
     align-items: center;
 }
 #bio{
+    padding:3svh;
+}
+#contact{
+    padding:3svh;
+    background-color: rgba(241, 241, 241, 0.096);
+}
+#likes{
     padding:3svh;
 }
