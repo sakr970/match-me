@@ -78,7 +78,8 @@ public class UserController {
             @RequestHeader("Authorization") String token,
             @RequestParam(value = "file", required = false) MultipartFile file,
             @RequestParam(value = "likes", required = false) List<String> likes,
-            @RequestParam(value = "bio", required = false) String bio) {
+            @RequestParam(value = "bio", required = false) String bio,
+            @RequestParam(value = "location", required = false) String location) {
         
         try {
             String jwtToken = token.replace("Bearer ", "");
@@ -108,6 +109,9 @@ public class UserController {
             }
             if (bio != null && !bio.isEmpty()) {
                 user.setBio(bio);
+            }
+            if (location != null && !location.isEmpty()) {
+                user.setLocation(location);
             }
             userService.updateUser(user);
 
@@ -141,7 +145,7 @@ public class UserController {
             }
         }
         
-        UserDTO userDTO = new UserDTO(user.getUsername(), user.getEmail(), user.getLikes(), profilePictureBase64, user.getBio());
+        UserDTO userDTO = new UserDTO(user.getUsername(), user.getEmail(), user.getLikes(), profilePictureBase64, user.getBio(), user.getLocation());
         
         return ResponseEntity.ok(userDTO);
     }

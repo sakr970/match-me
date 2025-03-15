@@ -64,9 +64,11 @@ function Profile() {
     const handleEditProfile = async () => {
         const likes = [selectedFood, selectedSport, selectedMovie, selectedMusic, selectedAnimal, selectedVacation, selectedSeason, selectedCar, selectedPet, selectedBeverage];
         const formData = new FormData();
+        const city = location.city;
 
         formData.append("likes", likes);
         formData.append("bio", bio)
+        formData.append("location", city);
 
         if (file) {
             formData.append("file", file);
