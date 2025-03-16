@@ -3,7 +3,6 @@ package dev.kood.match_me.entities;
 import jakarta.persistence.*;
 
 @Entity
-@Table(uniqueConstraints = @UniqueConstraint(columnNames = { "user1_id", "user2_id" }))
 public class Connection {
 
 	@Id
@@ -12,15 +11,15 @@ public class Connection {
 
 	// Always store the lower user id as user1 to enforce uniqueness.
 	@ManyToOne
-	@JoinColumn(name = "user1_id")
+	@JoinColumn(name = "user1_id", nullable = false)
 	private User user1;
 
 	@ManyToOne
-	@JoinColumn(name = "user2_id")
+	@JoinColumn(name = "user2_id", nullable = false)
 	private User user2;
 
-	// Matching score based on common interests
-	private int score;
+	private int matchScore;
+	private double distance;
 
 	private String responseUser1; // "PENDING", "ACCEPT", or "DECLINE"
 	private String responseUser2; // "PENDING", "ACCEPT", or "DECLINE"
@@ -52,11 +51,19 @@ public class Connection {
 	}
 
 	public int getScore() {
-		return score;
+		return matchScore;
 	}
 
-	public void setScore(int score) {
-		this.score = score;
+	public void setMatchScore(int score) {
+		this.matchScore = score;
+	}
+
+	public double getDistance() {
+		return distance;
+	}
+
+	public void setDistance(double distance) {
+		this.distance = distance;
 	}
 
 	public String getResponseUser1() {
