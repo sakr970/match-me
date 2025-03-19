@@ -1,4 +1,5 @@
 package dev.kood.match_me.entities;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -23,7 +24,8 @@ public class Message {
 
     private String messageContent;
 
-    private LocalDateTime messageTime;
+    @Column(name = "timestamp")
+    private LocalDateTime timestamp;
 
     public Long getId() {
         return id;
@@ -37,12 +39,12 @@ public class Message {
         this.messageContent = messageContent;
     }
 
-    public LocalDateTime getMessageTime() {
-        return messageTime;
+    public LocalDateTime getTimestamp() {
+        return timestamp;
     }
 
-    public void setMessageTime(LocalDateTime messageTime) {
-        this.messageTime = messageTime;
+    public void setTimestamp(LocalDateTime timestamp) {
+        this.timestamp = timestamp;
     }
 
     public User getSender() {

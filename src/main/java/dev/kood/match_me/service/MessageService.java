@@ -51,7 +51,7 @@ public class MessageService {
         message.setConversation(conversation);
         message.setSender(sender);
         message.setMessageContent(content);
-        message.setMessageTime(LocalDateTime.now());
+        message.setTimestamp(LocalDateTime.now());
 
         return messageRepository.save(message);
 
