@@ -6,7 +6,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import dev.kood.match_me.entities.Connection;
 import dev.kood.match_me.entities.User;
+import dev.kood.match_me.repository.ConnectionRepository;
 import dev.kood.match_me.repository.UserRepository;
 import jakarta.annotation.PostConstruct;
 
@@ -15,6 +17,9 @@ public class UserGenerator {
 
 	@Autowired
 	private UserRepository userRepository;
+
+	@Autowired
+	private ConnectionRepository connectionRepository;
 
 	@Autowired
 	private BCryptPasswordEncoder passwordEncoder;
@@ -38,11 +43,14 @@ public class UserGenerator {
 
 	@PostConstruct
 	public void generateUsers() {
+
+		if (userRepository.count() > 0)
+			return; // Skip if users already exist
+
+		List<User> users = new ArrayList<>();
+
 		for (int i = 0; i < 100; i++) {
 			String email = "user" + i + "@example.com";
-			// if (userRepository.findByEmail(email) != null) {
-			// continue;
-			// }
 
 			// Create and save the basic User data.
 			User user = new User();
@@ -62,9 +70,12 @@ public class UserGenerator {
 			List<String> interests = getRandomInterests();
 			user.setInterests(interests);
 
-			userRepository.save(user);
-
+			users.add(user);
 		}
+		userRepository.saveAll(users);
+
+		// Create connections between users
+		generateConnections(users);
 	}
 
 	private double[] getLatLong(String city) {
@@ -98,5 +109,40 @@ public class UserGenerator {
 		List<String> shuffledInterests = new ArrayList<>(INTERESTS);
 		Collections.shuffle(shuffledInterests);
 		return shuffledInterests.subList(0, 5);
+	}
+
+	private void generateConnections(List<User> users) {
+		List<Connection> possibleConnections = new ArrayList<>();
+
+		for (User user1 : users) {
+			for (User user2 : users) {
+				if (user1.getUserId() < user2.getUserId()) {
+					int score = ScoreUtils.matchingScore(user1, user2);
+					double distance = calculateDistance(user1, user2);
+
+					Connection connection = new Connection();
+					connection.setUser1(user1);
+					connection.setUser2(user2);
+					connection.setMatchScore(score);
+					connection.setDistance(distance);
+
+					if (score == 0) {
+						connection.setResponseUser1("DECLINED");
+						connection.setResponseUser2("DECLINED");
+						connection.setConnectionStatus("DECLINED");
+					} else {
+						connection.setResponseUser1("PENDING");
+						connection.setResponseUser2("PENDING");
+						connection.setConnectionStatus("PENDING");
+					}
+					possibleConnections.add(connection);
+				}
+			}
+			connectionRepository.saveAll(possibleConnections);
+		}
+	}
+
+	private double calculateDistance(User user1, User user2) {
+		return GeoUtils.distanceInKm(user1.getLatitude(), user1.getLongitude(), user2.getLatitude(), user2.getLongitude());
 	}
 }

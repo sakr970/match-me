@@ -59,6 +59,7 @@ public class RecommendationService {
 			connection.setUser1(user1);
 			connection.setUser2(user2);
 			connection.setMatchScore(score);
+			connection.setDistance(distance);
 			connection.setResponseUser1("PENDING");
 			connection.setResponseUser2("PENDING");
 			connection.setConnectionStatus("PENDING");
