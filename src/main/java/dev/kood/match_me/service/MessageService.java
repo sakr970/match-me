@@ -1,27 +1,63 @@
 package dev.kood.match_me.service;
-import org.springframework.stereotype.Service;
-import dev.kood.match_me.repository.MessageRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import dev.kood.match_me.entities.Conversation;
 import dev.kood.match_me.entities.Message;
+import dev.kood.match_me.repository.ConversationRepository;
+import dev.kood.match_me.repository.MessageRepository;
+import dev.kood.match_me.repository.UserRepository;
+import dev.kood.match_me.entities.User;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
+
 
 @Service
 public class MessageService {
 
     private final MessageRepository messageRepository;
+    private final ConversationRepository conversationRepository;
+    private final UserRepository userRepository;
 
     @Autowired
-    public MessageService(MessageRepository messageRepository) {
+    public MessageService(MessageRepository messageRepository,
+                          ConversationRepository conversationRepository,
+                          UserRepository userRepository) {
         this.messageRepository = messageRepository;
+        this.conversationRepository = conversationRepository;
+        this.userRepository = userRepository;
     }
 
-    //create a message
-    public Message createMessage(Message message) { 
-        Message newMessage = new Message();
+    //method to send and save message
+    public Message sendMessage(Long conversationId, Long senderId, String content) {
+        //if statement to check that thereis content in the message
+        if (content == null || content.trim().isEmpty()) {
+            throw new IllegalArgumentException("Message content cannot be empty");
+        }
 
-        newMessage.setMessageContent(message.getMessageContent());
-        newMessage.setMessageTime(message.getMessageTime());
-        newMessage.setSender(message.getSender());
+        //retrieving the conversation
+        Conversation conversation = conversationRepository.findById(conversationId).orElseThrow(() -> new IllegalArgumentException("Conversation not found"));
 
-        return messageRepository.save(newMessage);
+        //ensuring sender is a participant in the conversation
+        if(!conversation.getUser1().getId().equals(senderId) && !conversation.getUser2().getId().equals(senderId)) {
+            throw new SecurityException("User is not a participant in this conversation");
+        }
+
+        //retrieving the sender
+        User sender = userRepository.findById(senderId).orElseThrow(() -> new IllegalArgumentException("Sender not found"));
+
+        //creating and saving the message
+        Message message = new Message();
+        message.setConversation(conversation);
+        message.setSender(sender);
+        message.setMessageContent(content);
+        message.setMessageTime(LocalDateTime.now());
+
+        return messageRepository.save(message);
+
+    }
+
+    public List<Message> getMessages(Long conversationId) {
+
     }
 }

@@ -53,4 +53,12 @@ public class Message {
         this.sender = sender;
     }
 
+    public Conversation getConversation() {
+        return conversation;
+    }
+
+    public void setConversation(Conversation conversation) {
+        this.conversation = conversation;
+    }
+
 }
