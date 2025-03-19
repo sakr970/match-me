@@ -57,7 +57,11 @@ public class MessageService {
 
     }
 
+    //method to fetch all messages in a conversation
     public List<Message> getMessages(Long conversationId) {
+        //Finding the conversation
+        Conversation conversation = conversationRepository.findById(conversationId).orElseThrow(() -> new IllegalArgumentException("Conversation not found"));
 
+        return messageRepository.findByConversationOrderByTimestampAsc(conversation);
     }
 }
