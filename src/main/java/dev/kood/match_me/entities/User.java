@@ -4,9 +4,11 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.Data;
+import java.util.List;
 
 @Entity
 @Data
@@ -16,13 +18,21 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-
     private String email;
     private String username;
     private String password;
 
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
     private Inbox inbox;
+
+    //conversations where user is 'user1'
+    @OneToMany(mappedBy = "user1")
+    private List<Conversation> conversationsInitiated;
+
+    //conversations where the user is 'user2'
+    @OneToMany(mappedBy = "user2")
+    private List<Conversation> conversationsReceived;
+
 
     // Getters and setters
     public String getEmail() {
@@ -64,5 +74,13 @@ public class User {
 
     public void setInbox(Inbox inbox) {
         this.inbox = inbox;
+    }
+
+    public List<Conversation> getConversationsInitiated() {
+        return conversationsInitiated;
+    }
+
+    public List<Conversation> getConversationsReceived() {
+        return conversationsReceived;
     }
 }
