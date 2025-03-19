@@ -7,9 +7,16 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+
 import java.util.List;
 
+// Added @UniqueConstraint annotation to prevent duplicate conversations from being created so that there can only be one between two specific users
 @Entity
+@Table(uniqueConstraints = {
+    @UniqueConstraint(columnNames = {"user1_id", "user2_id"})
+})
 public class Conversation {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
