@@ -61,35 +61,38 @@
 }
 @media(max-aspect-ratio: 1/1) {
     .userPage img {
-        width: 6svw;
-        height: 6svw;
+        width: 3.5svh;
+        height: 3.5svh;
     }
 
     .userPage {
-        display: flex;
-        flex-direction: column;
+        display: grid;
+
         height: 100svh;
         width: 100svw;
         align-items: center;
     }
-
+    .userPage .screen {
+        height: 90svh;
+        border-radius: 0;
+    }
     .userPage button {
         padding: 4svw;
         margin: 0;
         background-color: transparent;
         border: 0;
     }
-
+  
     .userPage .buttons {
         display: flex;
         justify-content: center;
         flex-direction: row;
         position: sticky;
-        gap: 3svw;
+        gap: 1svh;
         width: 100svw;
-        height:15svw;
-        padding: 1svw;
-        margin: 0 2svw;
+        height:10svh;
+        padding: 1svh;
+        margin:0;
         background-color: rgba(202, 194, 194, 0.137);
     }
 }

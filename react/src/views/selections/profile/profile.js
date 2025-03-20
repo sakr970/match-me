@@ -187,15 +187,16 @@ function Profile() {
                     </div>
                     <div id="bio">"{user.bio || "None"}"</div>
                     <div id="likes"><b>Likes:</b> {user.likes?.join(", ") || "None"}</div>
-                    <div>
-                        <button id="change" onClick={() => document.getElementById('edit').scrollIntoView({ behavior: 'smooth' })}>Edit Profile</button>
-                    </div>
+                    
                     <div id="location">
                         {location ? (
                             <>
                                 <b>City:</b> {location.city}
                             </>
                         ) : "Fetching location..."}
+                    </div>
+                    <div>
+                        <button id="change" onClick={() => document.getElementById('edit').scrollIntoView({ behavior: 'smooth' })}>Edit Profile</button>
                     </div>
                 </div>
             ) : (
@@ -218,6 +219,7 @@ function Profile() {
     const Photo = () => {
         return (
             <fieldset>
+                <legend>Picture</legend>
                 {preview ? (
                     <img src={preview} alt="Preview" />
                 ) : user?.profilePicture ? (
