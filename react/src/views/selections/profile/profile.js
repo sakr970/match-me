@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { authFetch } from "../../auth/authFetch";
-import { backendUrl } from "../../config";
-import "../../styles/Profile.css"
+import { authFetch } from "../../../auth/authFetch";
+import { backendUrl } from "../../../config";
+import "../../../styles/Profile.css"
+import { bioOptions } from "./options";
 
 
 function Profile() {
@@ -23,48 +24,6 @@ function Profile() {
     const [preview, setPreview] = useState(null);
     const [location, setLocation] = useState({ latitude: null, longitude: null });
 
-
-    
-    const handleFileChange = (event) => {
-        const uploadedFile = event.target.files[0];
-        setFile(uploadedFile);
-
-        if (uploadedFile) {
-            const objectUrl = URL.createObjectURL(uploadedFile);
-            setPreview(objectUrl);
-        }
-    };
-    const handleBio = (event) => {
-        setBio(event.target.value)
-    }
-    const handleEditProfile = async () => {
-        const likes = [selectedFood, selectedSport, selectedMovie, selectedMusic, selectedAnimal, selectedVacation, selectedSeason, selectedCar, selectedPet, selectedBeverage];
-        const formData = new FormData();
-        const city = location.city;
-
-        formData.append("likes", likes);
-        formData.append("bio", bio);
-        formData.append("location", city);
-
-        if (file) {
-            formData.append("file", file);
-        }
-
-        try {
-            const response = await fetch(`${backendUrl}/users/update`, {
-                method: "PUT",
-                headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-                body: formData,
-            });
-
-            if (response.ok) {
-                fetchUserData();
-                document.getElementById('profile').scrollIntoView({ behavior: 'smooth' })
-            }
-        } catch (error) {
-            console.error("Error updating profile:", error);
-        }
-    };
     const fetchUserData = useCallback(async () => {
         try {
             const response = await authFetch(`${backendUrl}/users/me`);
@@ -96,6 +55,7 @@ function Profile() {
     useEffect(() => {
         fetchUserData();
     }, [fetchUserData]);
+
     useEffect(() => {
         const fetchLocation = () => {
             fetch('https://get.geojs.io/v1/ip/geo.json')
@@ -113,22 +73,11 @@ function Profile() {
 
         return () => clearInterval(interval);
     }, []);
-    const bioOptions = [
-        { name: "Favourite food type", options: ["Pizza", "Sushi", "Burger", "Pasta"] },
-        { name: "Favourite sport", options: ["Football", "Basketball", "Tennis", "Volleyball"] },
-        { name: "Favourite movie genre", options: ["Action", "Comedy", "Drama", "Horror"] },
-        { name: "Favourite music genre", options: ["Pop", "Rock", "Jazz", "Electronic"] },
-        { name: "Favourite animal", options: ["Dog", "Cat", "Horse", "Bird"] },
-        { name: "Favourite vacation destination", options: ["Beach", "Mountain", "City", "Desert"] },
-        { name: "Favourite season", options: ["Spring", "Summer", "Fall", "Winter"] },
-        { name: "Favourite car brand", options: ["Toyota", "Honda", "Ford", "Chevrolet"] },
-        { name: "Favourite pet", options: ["Dog", "Cat", "Hamster", "Rabbit"] },
-        { name: "Favourite beverage", options: ["Coffee", "Tea", "Milk", "Water"] },
-    ];
+
     const Options = () => {
         const handleChange = (event) => {
             const { name, value } = event.target;
-    
+
             switch (name) {
                 case "Favourite food type":
                     setSelectedFood(value);
@@ -164,7 +113,7 @@ function Profile() {
                     break;
             }
         };
-    
+
         return (
             bioOptions.map((option) => (
                 <fieldset key={option.name}>
@@ -173,7 +122,7 @@ function Profile() {
                         <label key={index}>
                             <input
                                 type="radio"
-                                name={option.name} 
+                                name={option.name}
                                 value={opt}
                                 onChange={handleChange}
                                 checked={
@@ -196,53 +145,111 @@ function Profile() {
             ))
         );
     };
-    
+
+    const handleEditProfile = async () => {
+        const likes = [selectedFood, selectedSport, selectedMovie, selectedMusic, selectedAnimal, selectedVacation, selectedSeason, selectedCar, selectedPet, selectedBeverage];
+        const formData = new FormData();
+        const city = location.city;
+
+        formData.append("likes", likes);
+        formData.append("bio", bio);
+        formData.append("location", city);
+
+        if (file) {
+            formData.append("file", file);
+        }
+
+        try {
+            const response = await fetch(`${backendUrl}/users/update`, {
+                method: "PUT",
+                headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+                body: formData,
+            });
+
+            if (response.ok) {
+                fetchUserData();
+                document.getElementById('profile').scrollIntoView({ behavior: 'smooth' })
+            }
+        } catch (error) {
+            console.error("Error updating profile:", error);
+        }
+    };
+    const User = () => {
+        return (
+            user ? (
+                <div id="data">
+                    {user.profilePicture && (
+                        <img src={`data:image/png;base64, ${user.profilePicture}`} alt="Profile" />
+                    )}
+                    <div id="contact">
+                        <b>Username:</b> <br />{user.username} <br />
+                        <b>Email:</b> <br />{user.email}
+                    </div>
+                    <div id="bio">"{user.bio || "None"}"</div>
+                    <div id="likes"><b>Likes:</b> {user.likes?.join(", ") || "None"}</div>
+                    <div>
+                        <button id="change" onClick={() => document.getElementById('edit').scrollIntoView({ behavior: 'smooth' })}>Edit Profile</button>
+                    </div>
+                    <div id="location">
+                        {location ? (
+                            <>
+                                <b>City:</b> {location.city}
+                            </>
+                        ) : "Fetching location..."}
+                    </div>
+                </div>
+            ) : (
+                <p>Loading user data...</p>
+            )
+        )
+    }
+    const AboutMe = () => {
+        return (
+            <fieldset>
+                <legend>About me</legend>
+                <textarea value={bio} onChange={handleBio}></textarea>
+            </fieldset>
+        )
+    }
+    const handleBio = (event) => {
+        setBio(event.target.value)
+    }
+
+    const Photo = () => {
+        return (
+            <fieldset>
+                {preview ? (
+                    <img src={preview} alt="Preview" />
+                ) : user?.profilePicture ? (
+                    <img src={`data:image/png;base64, ${user.profilePicture}`} alt="Profile" />
+                ) : (
+                    <p>No profile picture</p>
+                )}
+                <input type="file" onChange={handleFileChange} />
+
+            </fieldset>
+        )
+    }
+
+    const handleFileChange = (event) => {
+        const uploadedFile = event.target.files[0];
+        setFile(uploadedFile);
+
+        if (uploadedFile) {
+            const objectUrl = URL.createObjectURL(uploadedFile);
+            setPreview(objectUrl);
+        }
+    };
+
     return (
         <div>
             <div className="page">
                 <section id="profile">
-                    {user ? (
-                        <div id="data">
-                            {user.profilePicture && (
-                                <img src={`data:image/png;base64, ${user.profilePicture}`} alt="Profile" />
-                            )}
-                            <div id="contact">
-                                <b>Username:</b> <br />{user.username} <br />
-                                <b>Email:</b> <br />{user.email}
-                            </div>
-                            <div id="bio">"{user.bio || "None"}"</div>
-                            <div id="likes"><b>Likes:</b> {user.likes?.join(", ") || "None"}</div>
-                            <div>
-                                <button id="change" onClick={() => document.getElementById('edit').scrollIntoView({ behavior: 'smooth' })}>Edit Profile</button>
-                            </div>
-                            <div id="location">
-                                {location ? (
-                                    <>
-                                        <b>City:</b> {location.city}
-                                    </>
-                                ) : "Fetching location..."}
-                            </div>
-                        </div>
-                    ) : (
-                        <p>Loading user data...</p>
-                    )}
+                    <User></User>
                 </section>
                 <section id="edit">
-                    <fieldset>
-                        {preview ? (
-                            <img src={preview} alt="Preview" />
-                        ) : user?.profilePicture ? (
-                            <img src={`data:image/png;base64, ${user.profilePicture}`} alt="Profile" />
-                        ) : (
-                            <p>No profile picture</p>
-                        )}
-                        <input type="file" onChange={handleFileChange} />
-
-                    </fieldset>
-                    <fieldset>
-                        <legend>About me</legend>
-                        <textarea value={bio} onChange={handleBio}></textarea>
-                    </fieldset>
+                    <Photo></Photo>
+                    <AboutMe></AboutMe>
                     <Options></Options>
                     <button onClick={handleEditProfile}>Edit Profile</button>
                 </section>

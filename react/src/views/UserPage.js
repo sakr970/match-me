@@ -4,7 +4,7 @@ import "../styles/UserPage.css";
 import Options from "./selections/options.js";
 import Chat from "./selections/chat.js";
 import Connections from "./selections/connections.js";
-import Profile from "./selections/profile.js";
+import Profile from "./selections/profile/profile.js";
 import Swal from "sweetalert2";
 
 function UserPage() {
