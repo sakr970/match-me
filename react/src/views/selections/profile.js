@@ -24,31 +24,7 @@ function Profile() {
     const [location, setLocation] = useState({ latitude: null, longitude: null });
 
 
-    const handleChange = (event) => {
-        const { name, value } = event.target;
-
-        if (name === "food") {
-            setSelectedFood(value);
-        } else if (name === "sport") {
-            setSelectedSport(value);
-        } else if (name === "movie") {
-            setSelectedMovie(value);
-        } else if (name === "music") {
-            setSelectedMusic(value);
-        } else if (name === "animal") {
-            setSelectedAnimal(value);
-        } else if (name === "vacation") {
-            setSelectedVacation(value);
-        } else if (name === "season") {
-            setSelectedSeason(value);
-        } else if (name === "car") {
-            setSelectedCar(value);
-        } else if (name === "pet") {
-            setSelectedPet(value);
-        } else if (name === "beverage") {
-            setSelectedBeverage(value);
-        }
-    };
+    
     const handleFileChange = (event) => {
         const uploadedFile = event.target.files[0];
         setFile(uploadedFile);
@@ -67,7 +43,7 @@ function Profile() {
         const city = location.city;
 
         formData.append("likes", likes);
-        formData.append("bio", bio)
+        formData.append("bio", bio);
         formData.append("location", city);
 
         if (file) {
@@ -122,21 +98,105 @@ function Profile() {
     }, [fetchUserData]);
     useEffect(() => {
         const fetchLocation = () => {
-          fetch('https://get.geojs.io/v1/ip/geo.json')
-            .then((response) => response.json())
-            .then((data) => {
-              setLocation(data);
-            })
-            .catch((error) => {
-              console.error('Error fetching location data:', error);
-            });
+            fetch('https://get.geojs.io/v1/ip/geo.json')
+                .then((response) => response.json())
+                .then((data) => {
+                    setLocation(data);
+                })
+                .catch((error) => {
+                    console.error('Error fetching location data:', error);
+                });
         };
-      
+
         fetchLocation();
         const interval = setInterval(fetchLocation, 10000);
-      
+
         return () => clearInterval(interval);
-      }, []);
+    }, []);
+    const bioOptions = [
+        { name: "Favourite food type", options: ["Pizza", "Sushi", "Burger", "Pasta"] },
+        { name: "Favourite sport", options: ["Football", "Basketball", "Tennis", "Volleyball"] },
+        { name: "Favourite movie genre", options: ["Action", "Comedy", "Drama", "Horror"] },
+        { name: "Favourite music genre", options: ["Pop", "Rock", "Jazz", "Electronic"] },
+        { name: "Favourite animal", options: ["Dog", "Cat", "Horse", "Bird"] },
+        { name: "Favourite vacation destination", options: ["Beach", "Mountain", "City", "Desert"] },
+        { name: "Favourite season", options: ["Spring", "Summer", "Fall", "Winter"] },
+        { name: "Favourite car brand", options: ["Toyota", "Honda", "Ford", "Chevrolet"] },
+        { name: "Favourite pet", options: ["Dog", "Cat", "Hamster", "Rabbit"] },
+        { name: "Favourite beverage", options: ["Coffee", "Tea", "Milk", "Water"] },
+    ];
+    const Options = () => {
+        const handleChange = (event) => {
+            const { name, value } = event.target;
+    
+            switch (name) {
+                case "Favourite food type":
+                    setSelectedFood(value);
+                    break;
+                case "Favourite sport":
+                    setSelectedSport(value);
+                    break;
+                case "Favourite movie genre":
+                    setSelectedMovie(value);
+                    break;
+                case "Favourite music genre":
+                    setSelectedMusic(value);
+                    break;
+                case "Favourite animal":
+                    setSelectedAnimal(value);
+                    break;
+                case "Favourite vacation destination":
+                    setSelectedVacation(value);
+                    break;
+                case "Favourite season":
+                    setSelectedSeason(value);
+                    break;
+                case "Favourite car brand":
+                    setSelectedCar(value);
+                    break;
+                case "Favourite pet":
+                    setSelectedPet(value);
+                    break;
+                case "Favourite beverage":
+                    setSelectedBeverage(value);
+                    break;
+                default:
+                    break;
+            }
+        };
+    
+        return (
+            bioOptions.map((option) => (
+                <fieldset key={option.name}>
+                    <legend>{option.name}</legend>
+                    {option.options.map((opt, index) => (
+                        <label key={index}>
+                            <input
+                                type="radio"
+                                name={option.name} 
+                                value={opt}
+                                onChange={handleChange}
+                                checked={
+                                    (option.name === "Favourite food type" && selectedFood === opt) ||
+                                    (option.name === "Favourite sport" && selectedSport === opt) ||
+                                    (option.name === "Favourite movie genre" && selectedMovie === opt) ||
+                                    (option.name === "Favourite music genre" && selectedMusic === opt) ||
+                                    (option.name === "Favourite animal" && selectedAnimal === opt) ||
+                                    (option.name === "Favourite vacation destination" && selectedVacation === opt) ||
+                                    (option.name === "Favourite season" && selectedSeason === opt) ||
+                                    (option.name === "Favourite car brand" && selectedCar === opt) ||
+                                    (option.name === "Favourite pet" && selectedPet === opt) ||
+                                    (option.name === "Favourite beverage" && selectedBeverage === opt)
+                                }
+                            />
+                            {opt}
+                        </label>
+                    ))}
+                </fieldset>
+            ))
+        );
+    };
+    
     return (
         <div>
             <div className="page">
@@ -183,166 +243,7 @@ function Profile() {
                         <legend>About me</legend>
                         <textarea value={bio} onChange={handleBio}></textarea>
                     </fieldset>
-                    <fieldset>
-                        <legend>Favourite Food Type</legend>
-                        <label>
-                            <input type="radio" name="food" value="Pizza" onChange={handleChange} checked={selectedFood === "Pizza"} /> Pizza
-                        </label>
-                        <label>
-                            <input type="radio" name="food" value="Sushi" onChange={handleChange} checked={selectedFood === "Sushi"} /> Sushi
-                        </label>
-                        <label>
-                            <input type="radio" name="food" value="Burger" onChange={handleChange} checked={selectedFood === "Burger"} /> Burger
-                        </label>
-                        <label>
-                            <input type="radio" name="food" value="Pasta" onChange={handleChange} checked={selectedFood === "Pasta"} /> Pasta
-                        </label>
-                    </fieldset>
-
-                    <fieldset>
-                        <legend>Favourite Sport</legend>
-                        <label>
-                            <input type="radio" name="sport" value="Football" onChange={handleChange} checked={selectedSport === "Football"} /> Football
-                        </label>
-                        <label>
-                            <input type="radio" name="sport" value="Basketball" onChange={handleChange} checked={selectedSport === "Basketball"} /> Basketball
-                        </label>
-                        <label>
-                            <input type="radio" name="sport" value="Tennis" onChange={handleChange} checked={selectedSport === "Tennis"} /> Tennis
-                        </label>
-                        <label>
-                            <input type="radio" name="sport" value="Swimming" onChange={handleChange} checked={selectedSport === "Swimming"} /> Swimming
-                        </label>
-                    </fieldset>
-
-                    <fieldset>
-                        <legend>Favourite Movie Genre</legend>
-                        <label>
-                            <input type="radio" name="movie" value="Action" onChange={handleChange} checked={selectedMovie === "Action"} /> Action
-                        </label>
-                        <label>
-                            <input type="radio" name="movie" value="Comedy" onChange={handleChange} checked={selectedMovie === "Comedy"} /> Comedy
-                        </label>
-                        <label>
-                            <input type="radio" name="movie" value="Drama" onChange={handleChange} checked={selectedMovie === "Drama"} /> Drama
-                        </label>
-                        <label>
-                            <input type="radio" name="movie" value="Horror" onChange={handleChange} checked={selectedMovie === "Horror"} /> Horror
-                        </label>
-                    </fieldset>
-
-                    <fieldset>
-                        <legend>Favourite Music Genre</legend>
-                        <label>
-                            <input type="radio" name="music" value="Rock" onChange={handleChange} checked={selectedMusic === "Rock"} /> Rock
-                        </label>
-                        <label>
-                            <input type="radio" name="music" value="Pop" onChange={handleChange} checked={selectedMusic === "Pop"} /> Pop
-                        </label>
-                        <label>
-                            <input type="radio" name="music" value="Jazz" onChange={handleChange} checked={selectedMusic === "Jazz"} /> Jazz
-                        </label>
-                        <label>
-                            <input type="radio" name="music" value="Classical" onChange={handleChange} checked={selectedMusic === "Classical"} /> Classical
-                        </label>
-                    </fieldset>
-
-                    <fieldset>
-                        <legend>Favourite Animal</legend>
-                        <label>
-                            <input type="radio" name="animal" value="Dog" onChange={handleChange} checked={selectedAnimal === "Dog"} /> Dog
-                        </label>
-                        <label>
-                            <input type="radio" name="animal" value="Cat" onChange={handleChange} checked={selectedAnimal === "Cat"} /> Cat
-                        </label>
-                        <label>
-                            <input type="radio" name="animal" value="Elephant" onChange={handleChange} checked={selectedAnimal === "Elephant"} /> Elephant
-                        </label>
-                        <label>
-                            <input type="radio" name="animal" value="Tiger" onChange={handleChange} checked={selectedAnimal === "Tiger"} /> Tiger
-                        </label>
-                    </fieldset>
-
-                    <fieldset>
-                        <legend>Favourite Vacation Type</legend>
-                        <label>
-                            <input type="radio" name="vacation" value="Beach" onChange={handleChange} checked={selectedVacation === "Beach"} /> Beach
-                        </label>
-                        <label>
-                            <input type="radio" name="vacation" value="Mountain" onChange={handleChange} checked={selectedVacation === "Mountain"} /> Mountain
-                        </label>
-                        <label>
-                            <input type="radio" name="vacation" value="City" onChange={handleChange} checked={selectedVacation === "City"} /> City
-                        </label>
-                        <label>
-                            <input type="radio" name="vacation" value="Countryside" onChange={handleChange} checked={selectedVacation === "Countryside"} /> Countryside
-                        </label>
-                    </fieldset>
-
-                    <fieldset>
-                        <legend>Favourite Season</legend>
-                        <label>
-                            <input type="radio" name="season" value="Spring" onChange={handleChange} checked={selectedSeason === "Spring"} /> Spring
-                        </label>
-                        <label>
-                            <input type="radio" name="season" value="Summer" onChange={handleChange} checked={selectedSeason === "Summer"} /> Summer
-                        </label>
-                        <label>
-                            <input type="radio" name="season" value="Fall" onChange={handleChange} checked={selectedSeason === "Fall"} /> Fall
-                        </label>
-                        <label>
-                            <input type="radio" name="season" value="Winter" onChange={handleChange} checked={selectedSeason === "Winter"} /> Winter
-                        </label>
-                    </fieldset>
-
-                    <fieldset>
-                        <legend>Favourite Car Type</legend>
-                        <label>
-                            <input type="radio" name="car" value="Sedan" onChange={handleChange} checked={selectedCar === "Sedan"} /> Sedan
-                        </label>
-                        <label>
-                            <input type="radio" name="car" value="SUV" onChange={handleChange} checked={selectedCar === "SUV"} /> SUV
-                        </label>
-                        <label>
-                            <input type="radio" name="car" value="Truck" onChange={handleChange} checked={selectedCar === "Truck"} /> Truck
-                        </label>
-                        <label>
-                            <input type="radio" name="car" value="Convertible" onChange={handleChange} checked={selectedCar === "Convertible"} /> Convertible
-                        </label>
-                    </fieldset>
-
-                    <fieldset>
-                        <legend>Favourite Pet</legend>
-                        <label>
-                            <input type="radio" name="pet" value="Dog" onChange={handleChange} checked={selectedPet === "Dog"} /> Dog
-                        </label>
-                        <label>
-                            <input type="radio" name="pet" value="Cat" onChange={handleChange} checked={selectedPet === "Cat"} /> Cat
-                        </label>
-                        <label>
-                            <input type="radio" name="pet" value="Fish" onChange={handleChange} checked={selectedPet === "Fish"} /> Fish
-                        </label>
-                        <label>
-                            <input type="radio" name="pet" value="Bird" onChange={handleChange} checked={selectedPet === "Bird"} /> Bird
-                        </label>
-                    </fieldset>
-
-                    <fieldset>
-                        <legend>Favourite Beverage</legend>
-                        <label>
-                            <input type="radio" name="beverage" value="Coffee" onChange={handleChange} checked={selectedBeverage === "Coffee"} /> Coffee
-                        </label>
-                        <label>
-                            <input type="radio" name="beverage" value="Tea" onChange={handleChange} checked={selectedBeverage === "Tea"} /> Tea
-                        </label>
-                        <label>
-                            <input type="radio" name="beverage" value="Juice" onChange={handleChange} checked={selectedBeverage === "Juice"} /> Juice
-                        </label>
-                        <label>
-                            <input type="radio" name="beverage" value="Soda" onChange={handleChange} checked={selectedBeverage === "Soda"} /> Soda
-                        </label>
-                    </fieldset>
-
+                    <Options></Options>
                     <button onClick={handleEditProfile}>Edit Profile</button>
                 </section>
             </div>
