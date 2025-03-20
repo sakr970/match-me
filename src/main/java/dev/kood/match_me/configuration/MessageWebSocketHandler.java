@@ -13,11 +13,17 @@ public class MessageWebSocketHandler extends TextWebSocketHandler {
 
     @Override
     public void handleTextMessage(@NonNull WebSocketSession session, @NonNull TextMessage message) throws Exception {
-        //Hnadling incoming WebSocket message
-        logger.info("Received message: " + message.getPayload());
+        try {
+            // logging the incoming message
+            logger.info("Received message: " + message.getPayload());
 
-        // sneding a response back to the client
-        session.sendMessage(new TextMessage("Message received: " + message.getPayload()));
+            TextMessage response = new TextMessage("Message received: " + message.getPayload());
+            session.sendMessage(response);
+            logger.info("Response sent successfully");
+        } catch (Exception e) {
+            logger.error("Error handling message: " + e.getMessage(), e);
+            throw e;
+        }
     }
 
     @Override
@@ -25,10 +31,11 @@ public class MessageWebSocketHandler extends TextWebSocketHandler {
         // called when a new WebSocket connection is established
         logger.info("Websocket connection established: " + session.getId());
     }
+
     
     @Override
     public void afterConnectionClosed(@NonNull WebSocketSession session, @NonNull CloseStatus status) throws Exception {
         // called when a websocket connection is closed
-        logger.info("Websocket connection closed: " + session.getId());
+        logger.info("Websocket connection closed: " + session.getId() + " with status: " + status);
     }
 }
