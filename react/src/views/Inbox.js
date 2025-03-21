@@ -3,6 +3,7 @@ import { authFetch } from "../auth/authFetch";
 
 function Inbox() {
     const [conversations, setConversations] = useState([]);
+    const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
 
     useEffect(() => {
         const fetchConversations = async () => {
