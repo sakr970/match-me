@@ -45,7 +45,7 @@ function SignIn() {
           localStorage.setItem("token", result.token);
         }
         console.log(`Success: ${result.message || "Operation successful"}`);
-        navigate("/users/me");
+        navigate("/home");
         setUsername("");
         setPassword("");
         setEmail("");

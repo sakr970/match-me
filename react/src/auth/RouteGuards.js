@@ -8,5 +8,5 @@ export const RouteToLogin = ({ children }) => {
 
 export const RouteToUser = ({ children }) => {
   const token = localStorage.getItem("token");
-  return token ? <Navigate to="/users/me" /> : children;
+  return token ? <Navigate to="/home" /> : children;
 };
