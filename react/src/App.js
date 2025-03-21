@@ -28,7 +28,7 @@ const AnimatedRoutes = () => {
     <div className={`page-container ${animationClass}`}>
       <Routes location={{ pathname: currentPath }}>
         <Route path="/" element={<MainPage />} />
-        <Route path="/login" element={<RouteToUser><SignIn /></RouteToUser>} />
+        <Route path="/signin" element={<RouteToUser><SignIn /></RouteToUser>} />
         <Route path="/home" element={<RouteToLogin><UserPage /></RouteToLogin>} />
       </Routes>
     </div>

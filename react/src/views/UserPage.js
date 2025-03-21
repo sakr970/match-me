@@ -22,7 +22,7 @@ function UserPage() {
     });
     if (result.isConfirmed) {
     localStorage.removeItem("token");
-    navigate("/login");
+    navigate("/signin");
     }
   };
 

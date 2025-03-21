@@ -21,7 +21,7 @@ function SignIn() {
 
     const endpoint = isSignUp
       ? `${backendUrl}/users/create`
-      : `${backendUrl}/users/login`;
+      : `${backendUrl}/users/signin`;
 
     const payload = isSignUp
       ? { username, email, password }

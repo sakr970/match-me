@@ -50,7 +50,7 @@ public class UserController {
     }
 
     // User Login
-    @PostMapping("/login")
+    @PostMapping("/signin")
     public ResponseEntity<?> loginUser(@RequestBody Map<String, String> credentials) {
         String email = credentials.get("email");
         String password = credentials.get("password");
