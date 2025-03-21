@@ -3,6 +3,8 @@ import dev.kood.match_me.entities.Conversation;
 import dev.kood.match_me.entities.User;
 import dev.kood.match_me.repository.ConversationRepository;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -30,6 +32,14 @@ public class ConversationService {
         conversation.setUser1(userA);
         conversation.setUser2(userB);
         return conversationRepository.save(conversation);
+    }
+
+    public List<Conversation> getUserConversations(User user) {
+        List<Conversation> initiatedConversations = conversationRepository.findByUser1(user);
+        List<Conversation> receivedConversations = conversationRepository.findByUser2(user);
+
+        initiatedConversations.addAll(receivedConversations);
+        return initiatedConversations;
     }
 
 

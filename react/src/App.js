@@ -5,6 +5,7 @@ import SignIn from "./views/LogIn.js";
 import UserPage from "./views/UserPage.js";
 import "./styles/App.css";
 import { RouteToUser, RouteToLogin } from "./auth/RouteGuards.js";
+import Inbox from "./views/Inbox.js";
 
 const AnimatedRoutes = () => {
   const location = useLocation();
@@ -30,6 +31,7 @@ const AnimatedRoutes = () => {
         <Route path="/" element={<MainPage />} />
         <Route path="/login" element={<RouteToUser><SignIn /></RouteToUser>} />
         <Route path="/users/me" element={<RouteToLogin><UserPage /></RouteToLogin>} />
+        <Route path="/inbox" element={<Inbox/>} />
       </Routes>
     </div>
   );

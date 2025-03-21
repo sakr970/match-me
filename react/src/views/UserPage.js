@@ -53,7 +53,7 @@ function UserPage() {
         <button>
           <img src="/profile.png" alt="Profile" />
         </button>
-        <button>
+        <button onClick={() => navigate("/inbox")}>
           <img src="/chat.png" alt="Chat" />
         </button>
         <button>

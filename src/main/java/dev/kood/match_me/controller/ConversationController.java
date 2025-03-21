@@ -1,5 +1,48 @@
 package dev.kood.match_me.controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import dev.kood.match_me.entities.Conversation;
+import dev.kood.match_me.entities.User;
+import dev.kood.match_me.service.ConversationService;
+import dev.kood.match_me.service.UserService;
+import dev.kood.match_me.configuration.JwtUtil;
+import org.springframework.http.HttpStatus;
 
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+
+@RestController
+@RequestMapping("/inbox")
 public class ConversationController {
+    private final ConversationService conversationService;
+    private final JwtUtil jwtUtil;
+    private final UserService userService;
+
+    @Autowired
+    public ConversationController(ConversationService conversationService, JwtUtil jwtUtil, UserService userService) {
+        this.conversationService = conversationService;
+        this.jwtUtil = jwtUtil;
+        this.userService = userService;
+    }
+
+    @GetMapping("/conversations")
+    public ResponseEntity<List<Conversation>> getUserConversations(@RequestHeader("Authorization") String token) {
+        String jwtToken = token.replace("Bearer ", "");
+
+        if (!jwtUtil.validateToken(jwtToken)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+        }
+
+        String email = jwtUtil.extractEmail(jwtToken);
+        User currentUser = userService.getUserByEmail(email);
+
+        List<Conversation> conversations = conversationService.getUserConversations(currentUser);
+        return ResponseEntity.ok(conversations);
     
+    }
+
 }
