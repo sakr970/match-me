@@ -1,22 +1,23 @@
 package dev.kood.match_me.controller;
+import dev.kood.match_me.DTO.ConversationDTO;
+import dev.kood.match_me.DTO.CreateConversation;
+import dev.kood.match_me.entities.Conversation;
+import dev.kood.match_me.service.ConversationService;
+import dev.kood.match_me.entities.User;
+import dev.kood.match_me.service.UserService;
+import dev.kood.match_me.configuration.JwtUtil;
+
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import dev.kood.match_me.entities.Conversation;
-import dev.kood.match_me.entities.User;
-import dev.kood.match_me.service.ConversationService;
-import dev.kood.match_me.service.UserService;
-import dev.kood.match_me.configuration.JwtUtil;
-import org.springframework.http.HttpStatus;
-import dev.kood.match_me.DTO.CreateConversation;
-
-import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/inbox")
@@ -33,7 +34,7 @@ public class ConversationController {
     }
 
     @GetMapping("/conversations")
-    public ResponseEntity<List<Conversation>> getUserConversations(@RequestHeader("Authorization") String token) {
+    public ResponseEntity<List<ConversationDTO>> getUserConversations(@RequestHeader("Authorization") String token) {
         String jwtToken = token.replace("Bearer ", "");
 
         if (!jwtUtil.validateToken(jwtToken)) {
@@ -44,12 +45,14 @@ public class ConversationController {
         User currentUser = userService.getUserByEmail(email);
 
         List<Conversation> conversations = conversationService.getUserConversations(currentUser);
-        return ResponseEntity.ok(conversations);
-    
+        List<ConversationDTO> conversationDTOs = conversations.stream()
+            .map(ConversationDTO::new)
+            .collect(Collectors.toList());
+        return ResponseEntity.ok(conversationDTOs);
     }
 
     @PostMapping("/createconvo")
-    public ResponseEntity<Conversation> createConversation(@RequestBody CreateConversation request) {
+    public ResponseEntity<ConversationDTO> createConversation(@RequestBody CreateConversation request) {
         try {
             User user1 = userService.getUserById(request.getUser1Id());
             User user2 = userService.getUserById(request.getUser2Id());
@@ -59,7 +62,7 @@ public class ConversationController {
             }
 
             Conversation conversation = conversationService.createConversation(user1, user2);
-            return ResponseEntity.ok(conversation);
+            return ResponseEntity.ok(new ConversationDTO(conversation));
         } catch (IllegalStateException e) {
             return ResponseEntity.badRequest().body(null);
         }
