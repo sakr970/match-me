@@ -22,11 +22,11 @@ public class Conversation {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "use1_id", nullable = false)
+    @JoinColumn(name = "user1_id", nullable = false)
     private User user1;
 
     @ManyToOne
-    @JoinColumn(name = "use2_id", nullable = false)
+    @JoinColumn(name = "user2_id", nullable = false)
     private User user2;
 
     @OneToMany(mappedBy = "conversation", cascade = CascadeType.ALL)
