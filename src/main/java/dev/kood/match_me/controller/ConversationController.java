@@ -6,7 +6,6 @@ import dev.kood.match_me.service.ConversationService;
 import dev.kood.match_me.entities.User;
 import dev.kood.match_me.service.UserService;
 import dev.kood.match_me.configuration.JwtUtil;
-
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
