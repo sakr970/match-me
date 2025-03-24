@@ -3,9 +3,25 @@ import { authFetch } from "../auth/authFetch";
 
 function Inbox() {
     const [conversations, setConversations] = useState([]);
+    const [userData, setUserData] = useState(null);
     const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
+    
 
     useEffect(() => {
+        const fetchUserData = async () => {
+            try {
+                const response = await authFetch(`${backendUrl}/users/me`);
+                if (response.ok) {
+                    const data = await response.json();
+                    setUserData(data);
+                }
+            } catch (error) {
+                console.error("Error fetching user data: ", error);
+            }
+        };
+
+        fetchUserData();
+
         const fetchConversations = async () => {
             try {
                 const response = await authFetch(`${backendUrl}/inbox/conversations`);
@@ -21,7 +37,7 @@ function Inbox() {
         };
 
         fetchConversations();
-    }, []);
+    }, [backendUrl]);
 
     return (
         <div className="inbox">
@@ -29,7 +45,11 @@ function Inbox() {
             {conversations.length > 0 ? (
                 <ul>
                     {conversations.map((conversation) => (
-                        <li key={conversation.id}>{conversation.title}</li>
+                        <li key={conversation.id}>
+                            {conversation.user1Username === userData?.username
+                                ? conversation.user2Username
+                                : conversation.user1Username}
+                        </li>
                     ))}
                 </ul>
             ) : (

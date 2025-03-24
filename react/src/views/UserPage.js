@@ -30,7 +30,7 @@ function UserPage() {
     
 
     fetchData();
-  });
+  }, [navigate]);
   
 
   const handleLogout = () => {
