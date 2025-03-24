@@ -7,6 +7,7 @@ import dev.kood.match_me.entities.User;
 import dev.kood.match_me.service.UserService;
 import dev.kood.match_me.configuration.JwtUtil;
 
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,6 +22,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/inbox")
+@CrossOrigin(origins = "*")
 public class ConversationController {
     private final ConversationService conversationService;
     private final JwtUtil jwtUtil;
@@ -35,6 +37,7 @@ public class ConversationController {
 
     @GetMapping("/conversations")
     public ResponseEntity<List<ConversationDTO>> getUserConversations(@RequestHeader("Authorization") String token) {
+        System.out.println("getUserConversations has been called in ConversationController.java");
         String jwtToken = token.replace("Bearer ", "");
 
         if (!jwtUtil.validateToken(jwtToken)) {
