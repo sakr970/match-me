@@ -1,11 +1,9 @@
 package dev.kood.match_me.entities;
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.Data;
 import java.util.List;
@@ -21,9 +19,6 @@ public class User {
     private String email;
     private String username;
     private String password;
-
-    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
-    private Inbox inbox;
 
     //conversations where user is 'user1'
     @OneToMany(mappedBy = "user1")
@@ -66,14 +61,6 @@ public class User {
 
     public void setPassword(String password) {
         this.password = password;
-    }
-
-    public Inbox geInbox() {
-        return inbox;
-    }
-
-    public void setInbox(Inbox inbox) {
-        this.inbox = inbox;
     }
 
     public List<Conversation> getConversationsInitiated() {

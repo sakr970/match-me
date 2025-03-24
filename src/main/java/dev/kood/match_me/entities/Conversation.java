@@ -9,7 +9,6 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
-
 import java.util.List;
 
 // Added @UniqueConstraint annotation to prevent duplicate conversations from being created so that there can only be one between two specific users
@@ -33,9 +32,6 @@ public class Conversation {
     @OneToMany(mappedBy = "conversation", cascade = CascadeType.ALL)
     private List<Message> messages;
 
-    @ManyToOne
-    @JoinColumn(name = "inbox_id", nullable = false)
-    private Inbox inbox;
 
     public Long getId() {
         return id;
