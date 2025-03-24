@@ -67,7 +67,12 @@ public class UserService {
         }
         return false;
     }
+
     public User getUserByEmail(String email) {
         return userRepository.findByEmail(email);
+    }
+
+    public User getUserById(Long id) {
+        return userRepository.findById(id).orElse(null);
     }
 }

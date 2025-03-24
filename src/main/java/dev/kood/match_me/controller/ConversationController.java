@@ -11,6 +11,7 @@ import dev.kood.match_me.service.ConversationService;
 import dev.kood.match_me.service.UserService;
 import dev.kood.match_me.configuration.JwtUtil;
 import org.springframework.http.HttpStatus;
+import dev.kood.match_me.DTO.CreateConversation;
 
 import java.util.List;
 
@@ -48,6 +49,20 @@ public class ConversationController {
     }
 
     @PostMapping("/createconvo")
-    public ResponseEntity<Conversation> createConversation(@RequestBody Convers)
+    public ResponseEntity<Conversation> createConversation(@RequestBody CreateConversation request) {
+        try {
+            User user1 = userService.getUserById(request.getUser1Id());
+            User user2 = userService.getUserById(request.getUser2Id());
+
+            if (user1 == null || user2 == null) {
+                return ResponseEntity.badRequest().body(null);
+            }
+
+            Conversation conversation = conversationService.createConversation(user1, user2);
+            return ResponseEntity.ok(conversation);
+        } catch (IllegalStateException e) {
+            return ResponseEntity.badRequest().body(null);
+        }
+    }
 
 }
