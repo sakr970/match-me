@@ -2,19 +2,13 @@ package dev.kood.match_me.controller;
 import dev.kood.match_me.entities.Message;
 import dev.kood.match_me.service.MessageService;
 
-import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.messaging.handler.annotation.DestinationVariable;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.SendTo;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-
+import java.util.List;
 
 @RestController
 @RequestMapping("/conversations")
@@ -27,11 +21,10 @@ public class MessageController {
         this.messageService = messageService;
     }
 
-    //Exposing the getMessages method from MessageService via REST API
-    @GetMapping("/{conversationId}/messages")
-    public ResponseEntity<List<Message>> getMessages(@PathVariable Long conversationId) {
-        List<Message> messages = messageService.getMessages(conversationId);
-        return ResponseEntity.ok(messages);
+    @MessageMapping("/conversation/{conversationId}/messages")
+    @SendTo("topic/conversation/{conversationId}/messages")
+    public List<Message> getMessages(@DestinationVariable Long conversationId) {
+        return messageService.getMessages(conversationId);
     }
 
     @MessageMapping("/{conversationId}")
