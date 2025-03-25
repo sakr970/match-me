@@ -17,7 +17,7 @@ function Chat() {
             try {
                 const response = await fetch(`${backendUrl}/chat/messages/${conversationId}`);
                 const data = await response.json();
-                setNewMessage(data);
+                setMessages(data);
             } catch (error) {
                 console.log("Error fetching messages: ", error);
             }
