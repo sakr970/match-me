@@ -6,8 +6,11 @@ import dev.kood.match_me.service.ConversationService;
 import dev.kood.match_me.entities.User;
 import dev.kood.match_me.service.UserService;
 import dev.kood.match_me.configuration.JwtUtil;
+import dev.kood.match_me.entities.Message;
+import dev.kood.match_me.service.MessageService;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -26,12 +29,14 @@ public class ConversationController {
     private final ConversationService conversationService;
     private final JwtUtil jwtUtil;
     private final UserService userService;
+    private final MessageService messageService;
 
     @Autowired
-    public ConversationController(ConversationService conversationService, JwtUtil jwtUtil, UserService userService) {
+    public ConversationController(ConversationService conversationService, JwtUtil jwtUtil, UserService userService, MessageService messageService) {
         this.conversationService = conversationService;
         this.jwtUtil = jwtUtil;
         this.userService = userService;
+        this.messageService = messageService;
     }
 
     @GetMapping("/conversations")
@@ -68,6 +73,18 @@ public class ConversationController {
         } catch (IllegalStateException e) {
             return ResponseEntity.badRequest().body(null);
         }
+    }
+
+    @GetMapping("/conversation/{conversationId}/messages")
+    public ResponseEntity<List<Message>> getConversationMessages(@PathVariable Long conversationId, @RequestHeader("Authorization") String token) {
+        String jwtToken = token.replace("Bearer ", "");
+
+        if (!jwtUtil.validateToken(jwtToken)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+        }
+
+        List<Message> messages = messageService.getMessages(conversationId);
+        return ResponseEntity.ok(messages);
     }
 
 }

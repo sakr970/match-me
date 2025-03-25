@@ -5,17 +5,33 @@ function Chat() {
     const { conversationId } = useParams();
     const [messages, setMessages] = useState([]);
     const [newMessage, setNewMessage] = useState('');
-    const backendUrl = `ws://${window.location.protocol}//${window.location.hostname}:8080`;
+    const backendUrl = `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.hostname}:8080`;
     const socket = useRef(null);
 
     useEffect(() => {
 
         //websocket connection
-        socket.current = new WebSocket(`ws://${window.location.hostname}:8080/chat/${conversationId}`);
+        const token = localStorage.getItem('token');
+        socket.current = new WebSocket(`${backendUrl}/chat/${conversationId}?token=${token}`);
+
+        socket.current.onerror = (error) => {
+            console.error('Websocket error: ', error);
+        }
+
+        socket.current.onclose = (event) => {
+            console.log('Websocket closed: ', event.code, event.reason);
+        }
+
+        socket.current.onopen = () => {
+            console.log('Websocket connection established');
+        }
 
         const fetchMessages = async () => {
             try {
-                const response = await fetch(`${backendUrl}/chat/messages/${conversationId}`);
+                const response = await fetch(`${window.location.protocol}//${window.location.hostname}:8080/inbox/conversation/${conversationId}/messages`, {headers: {'Authorization': `Bearer ${token}`}});
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
                 const data = await response.json();
                 setMessages(data);
             } catch (error) {
@@ -27,22 +43,24 @@ function Chat() {
         fetchMessages();
 
         //listemer for incoming messages
-        socket.onmessage = (event) => {
+        socket.current.onmessage = (event) => {
             const message = JSON.parse(event.data);
             setMessages((prevMessages) => [...prevMessages, message]);
         }
 
         return () => {
-            socket.current.close();
+            if(socket.current) {
+                socket.current.close();
+            }
         }
 
 
-    }, [backendUrl, conversationId]);
+    }, [conversationId, backendUrl]);
 
     const sendMessage = () => {
         if (newMessage.trim()) {
             const message = { content: newMessage };
-            socket.send(JSON.stringify(message));
+            socket.current.send(JSON.stringify(message));
             setNewMessage('');
         }
     };
