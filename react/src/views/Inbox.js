@@ -54,9 +54,17 @@ function Inbox() {
                 <ul>
                     {conversations.map((conversation) => (
                         <li key={conversation.id}>
-                            {conversation.user1Username === userData?.username
-                                ? conversation.user2Username
-                                : conversation.user1Username}
+                            <img src="/profile.png" alt="Profile" className="profile-pic"/>
+                            <div className="conversation-details">
+                                <span className="username">
+                                    {conversation.user1Username === userData?.username
+                                        ? conversation.user2Username
+                                        : conversation.user1Username}
+                                </span>
+                                <span className="message-preview">
+                                    <p>Latest message preview placeholder</p>
+                                </span>
+                            </div>
                         </li>
                     ))}
                 </ul>
