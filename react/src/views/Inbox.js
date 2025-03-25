@@ -53,7 +53,7 @@ function Inbox() {
             {conversations.length > 0 ? (
                 <ul>
                     {conversations.map((conversation) => (
-                        <li key={conversation.id}>
+                        <li key={conversation.id} onClick={() => navigate(`/chat/${conversation.id}`)}>
                             <img src="/profile.png" alt="Profile" className="profile-pic"/>
                             <div className="conversation-details">
                                 <span className="username">

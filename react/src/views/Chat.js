@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-
+import { useParams } from 'react-router-dom';
 
 function Chat() {
+    const { conversationId } = useParams();
     const [messages, setMessages] = useState([]);
     const [newMessage, setNewMessage] = useState('');
     const backendUrl = `ws://${window.location.protocol}//${window.location.hostname}:8080`;
@@ -9,11 +10,11 @@ function Chat() {
     useEffec(() => {
 
         //websocket connection
-        socket = new WebSocket(`ws://${window.location.hostname}:8080/chat`);
+        socket = new WebSocket(`ws://${window.location.hostname}:8080/chat/${conversationId}`);
 
         const fetchMessages = async () => {
             try {
-                const response = await fetch(`${backendUrl}/chat/messages`);
+                const response = await fetch(`${backendUrl}/chat/messages/${conversationId}`);
                 const data = await response.json();
                 setNewMessage(data);
             } catch (error) {
@@ -35,7 +36,7 @@ function Chat() {
         }
 
 
-    }, [backendUrl]);
+    }, [backendUrl, conversationId]);
 
     const sendMessage = () => {
         if (newMessage.trim()) {
@@ -51,7 +52,7 @@ function Chat() {
             <div className='messages'>
                 {messages.map((msg, index) => {
                     <div key={index} className='message'>
-                        {meg.content}
+                        {msg.content}
                     </div>
                 })}
             </div>
