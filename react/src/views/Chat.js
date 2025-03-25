@@ -7,10 +7,10 @@ function Chat() {
     const [newMessage, setNewMessage] = useState('');
     const backendUrl = `ws://${window.location.protocol}//${window.location.hostname}:8080`;
 
-    useEffec(() => {
+    useEffect(() => {
 
         //websocket connection
-        socket = new WebSocket(`ws://${window.location.hostname}:8080/chat/${conversationId}`);
+        const socket = new WebSocket(`ws://${window.location.hostname}:8080/chat/${conversationId}`);
 
         const fetchMessages = async () => {
             try {
