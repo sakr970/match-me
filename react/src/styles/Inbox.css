@@ -1,0 +1,32 @@
+.inbox {
+    padding: 2rem;
+    background-color: #f9f9f9;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.inbox h1 {
+    font-size: 2rem;
+    color: #333;
+    margin-bottom: 1rem;
+}
+
+.inbox ul {
+    list-style: none;
+    padding: 0;
+}
+
+.inbox li {
+    padding: 1rem;
+    border-bottom: 1px solid #ddd;
+    transition: background-color 0.3s;
+}
+
+.inbox li:hover {
+    background-color: #f0f0f0;
+}
+
+.inbox p {
+    color: #666;
+    font-size: 1rem;
+}

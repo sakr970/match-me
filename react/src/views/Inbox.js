@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { authFetch } from "../auth/authFetch";
+import "../styles/Inbox.css";
 
 function Inbox() {
     const [conversations, setConversations] = useState([]);
