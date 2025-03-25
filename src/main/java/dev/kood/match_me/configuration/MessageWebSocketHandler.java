@@ -39,6 +39,7 @@ public class MessageWebSocketHandler extends TextWebSocketHandler {
     }
 
     private String extractToken(WebSocketSession session) {
+        @SuppressWarnings("null")
         String query = session.getUri().getQuery();
         if (query != null && query.startsWith("token=")) {
             return query.substring(6);

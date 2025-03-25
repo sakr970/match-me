@@ -41,7 +41,6 @@ public class ConversationController {
 
     @GetMapping("/conversations")
     public ResponseEntity<List<ConversationDTO>> getUserConversations(@RequestHeader("Authorization") String token) {
-        System.out.println("getUserConversations has been called in ConversationController.java");
         String jwtToken = token.replace("Bearer ", "");
 
         if (!jwtUtil.validateToken(jwtToken)) {
