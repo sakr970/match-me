@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { authFetch } from "../auth/authFetch";
 import "../styles/Inbox.css";
 
@@ -6,6 +7,7 @@ function Inbox() {
     const [conversations, setConversations] = useState([]);
     const [userData, setUserData] = useState(null);
     const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
+    const navigate = useNavigate();
     
 
     useEffect(() => {
@@ -40,6 +42,11 @@ function Inbox() {
         fetchConversations();
     }, [backendUrl]);
 
+    const handleLogout = () => {
+        localStorage.removeItem("token");
+        navigate("/login");
+    };
+
     return (
         <div className="inbox">
             <h1>Inbox</h1>
@@ -56,7 +63,27 @@ function Inbox() {
             ) : (
                 <p>No conversations found.</p>
             )}
+
+            <header className="buttons">
+                <button>
+                    <img src="/profile.png" alt="Profile" />
+                </button>
+                <button onClick={() => navigate("/inbox")}>
+                    <img src="/chat.png" alt="Chat" />
+                </button>
+                <button>
+                    <img src="/connections.png" alt="Connections" />
+                </button>
+                <button>
+                    <img src="/options.png" alt="Options" />
+                </button>
+                <button onClick={handleLogout}>
+                    <img src="/logout.png" alt="Logout" />
+                </button>
+            </header>
         </div>
+
+        
     );
 }
 
