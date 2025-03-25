@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef} from 'react';
 import { useParams } from 'react-router-dom';
 
 function Chat() {
@@ -6,11 +6,12 @@ function Chat() {
     const [messages, setMessages] = useState([]);
     const [newMessage, setNewMessage] = useState('');
     const backendUrl = `ws://${window.location.protocol}//${window.location.hostname}:8080`;
+    const socket = useRef(null);
 
     useEffect(() => {
 
         //websocket connection
-        const socket = new WebSocket(`ws://${window.location.hostname}:8080/chat/${conversationId}`);
+        socket.current = new WebSocket(`ws://${window.location.hostname}:8080/chat/${conversationId}`);
 
         const fetchMessages = async () => {
             try {
@@ -32,7 +33,7 @@ function Chat() {
         }
 
         return () => {
-            socket.close();
+            socket.current.close();
         }
 
 
@@ -50,11 +51,11 @@ function Chat() {
     return (
         <div className='chat'>
             <div className='messages'>
-                {messages.map((msg, index) => {
+                {messages.map((msg, index) => (
                     <div key={index} className='message'>
                         {msg.content}
                     </div>
-                })}
+                ))}
             </div>
             <input 
                 type='text'
