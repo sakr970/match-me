@@ -27,6 +27,11 @@ function Recommendations() {
 
   const handleResponse = async (userId, response) => {
     try {
+      setRecommendations((prev) =>
+        prev.map((rec) =>
+          rec.userId === userId ? { ...rec, status: "processing" } : rec
+        )
+      );
       const responseApi = await authFetch(
         `${backendUrl}/connections/respond?otherUserId=${userId}&response=${response}`,
         {
@@ -36,7 +41,10 @@ function Recommendations() {
       if (!responseApi.ok) {
         throw new Error(`HTTP error! Status: ${responseApi.status}`);
       }
-      fetchRecommendations(); // Refresh recommendations after response.
+      const data = await responseApi.json();
+      console.log("Response received:", data);
+
+      setRecommendations((prev) => prev.filter((rec) => rec.userId !== userId)); // Refresh recommendations after response.
       window.dispatchEvent(new Event("updateConnections")); // Notify connections to update
     } catch (error) {
       console.error("Error sending response", error);

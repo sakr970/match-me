@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import dev.kood.match_me.configuration.JwtUtil;
 import dev.kood.match_me.entities.Connection;
 import dev.kood.match_me.entities.Connection.ConnectionStatus;
+import dev.kood.match_me.entities.Connection.ResponseStatus;
 import dev.kood.match_me.entities.User;
 import dev.kood.match_me.service.*;
 
@@ -81,28 +82,32 @@ public class RecommendationController {
 
     // POST endpoint to respond to recommendation
     @PostMapping("/connections/respond")
-    public ResponseEntity<Connection> responseToRecommendation(@RequestHeader("Authorization") String token,
+    public ResponseEntity<Map<String, Object>> responseToRecommendation(@RequestHeader("Authorization") String token,
             @RequestParam Long otherUserId, @RequestParam String response) {
         User user = getCurrentUser(token);
         ResponseStatus status;
         try {
-            status = ResponseStatus.StringOf(response);
+            status = ResponseStatus.valueOf(response.toUpperCase());
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("error", "Invalid response value"));
         }
         List<Connection> pending = connectionService.getPendingRecommendation(user);
-        Connection target = pending.stream().filter(c -> {
-            if (c.getUser1().getUserId().equals(user.getUserId())) {
-                return c.getUser2().getUserId().equals(otherUserId);
-            } else {
-                return c.getUser1().getUserId().equals(otherUserId);
-            }
-        }).findFirst().orElse(null);
+        Connection target = pending.stream().filter(c -> (c.getUser1().getUserId().equals(user.getUserId())
+                && c.getUser2().getUserId().equals(otherUserId)) ||
+                (c.getUser2().getUserId().equals(user.getUserId()) && c.getUser1().getUserId().equals(otherUserId)))
+                .findFirst().orElse(null);
         if (target == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", "Connection not found"));
         }
         Connection updated = connectionService.updateResponse(target, user.getUserId(), status);
-        return ResponseEntity.ok(updated);
+        // Response object
+        Map<String, Object> responseBody = new HashMap<>();
+        responseBody.put("message", "Response recorded successfully");
+        responseBody.put("connectionStatus", updated.getStatus().toString());
+
+        return ResponseEntity.ok(responseBody);
     }
 
 }

@@ -127,16 +127,10 @@ public class UserGenerator {
 					connection.setUser2(user2);
 					connection.setMatchingScore(score);
 					connection.setDistance(distance);
+					connection.setUser1Response(ResponseStatus.PENDING);
+					connection.setUser2Response(ResponseStatus.PENDING);
+					connection.setStatus(ConnectionStatus.WAITING);
 
-					if (score == 0) {
-						connection.setUser1Response(ResponseStatus.DECLINED);
-						connection.setUser2Response(ResponseStatus.DECLINED);
-						connection.setStatus(ConnectionStatus.REJECTED);
-					} else {
-						connection.setUser1Response(ResponseStatus.PENDING);
-						connection.setUser2Response(ResponseStatus.PENDING);
-						connection.setStatus(ConnectionStatus.WAITING);
-					}
 					possibleConnections.add(connection);
 				}
 			}

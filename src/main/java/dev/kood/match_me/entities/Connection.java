@@ -36,11 +36,11 @@ public class Connection {
 	private ConnectionStatus status;
 
 	public enum ResponseStatus {
-		PENDING, ACCEPTED, DECLINED
+		PENDING, ACCEPTED, DECLINED;
 	}
 
 	public enum ConnectionStatus {
-		WAITING, CONNECTED, REJECTED
+		WAITING, CONNECTED, REJECTED;
 	}
 
 	// Getters and setters
