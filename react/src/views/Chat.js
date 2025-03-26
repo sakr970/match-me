@@ -59,8 +59,9 @@ function Chat() {
 
     const sendMessage = () => {
         if (newMessage.trim()) {
-            const message = { content: newMessage };
+            const message = { content: newMessage, sender: 'me' };
             socket.current.send(JSON.stringify(message));
+            setMessages((prevMessages) => [...prevMessages, message]);
             setNewMessage('');
         }
     };
@@ -70,7 +71,7 @@ function Chat() {
         <div className='chat'>
             <div className='messages'>
                 {messages.map((msg, index) => (
-                    <div key={index} className='message'>
+                    <div key={index} className={`message ${msg.sender === 'me' ? 'sent' : 'received'}`}>
                         {msg.content}
                     </div>
                 ))}
@@ -80,6 +81,11 @@ function Chat() {
                 value={newMessage}
                 onChange={(e) => setNewMessage(e.target.value)}
                 placeholder='Type a message...'
+                onKeyDown={(e) => {
+                    if(e.key === 'Enter') {
+                        sendMessage();
+                    }
+                }}
             />
             <button onClick={sendMessage}>Send</button>
         </div>
