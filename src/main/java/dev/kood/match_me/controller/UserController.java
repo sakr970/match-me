@@ -13,7 +13,7 @@ import dev.kood.match_me.configuration.JwtUtil;
 import dev.kood.match_me.entities.User;
 import dev.kood.match_me.service.UserService;
 
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = "http://localhost:3000", allowCredentials = "true")
 @RestController
 @RequestMapping("/users")
 public class UserController {

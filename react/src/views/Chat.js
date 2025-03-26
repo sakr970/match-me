@@ -1,70 +1,98 @@
 import React, { useEffect, useState, useRef} from 'react';
 import { useParams } from 'react-router-dom';
+import { authFetch } from '../auth/authFetch'
+import SockJS from 'sockjs-client';
+import { Client } from '@stomp/stompjs';
 import '../styles/Chat.css';
 
 function Chat() {
     const { conversationId } = useParams();
     const [messages, setMessages] = useState([]);
     const [newMessage, setNewMessage] = useState('');
-    const backendUrl = `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.hostname}:8080`;
-    const socket = useRef(null);
+    const [currentUser, setCurrentUser] = useState(null);
+    const stompClient = useRef(null);
+    // const backendUrl = `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.hostname}:8080`;
+    const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
+    
 
     useEffect(() => {
 
-        //websocket connection
-        const token = localStorage.getItem('token');
-        socket.current = new WebSocket(`${backendUrl}/chat/${conversationId}?token=${token}`);
-
-        socket.current.onerror = (error) => {
-            console.error('Websocket error: ', error);
-        }
-
-        socket.current.onclose = (event) => {
-            console.log('Websocket closed: ', event.code, event.reason);
-        }
-
-        socket.current.onopen = () => {
-            console.log('Websocket connection established');
+        const fetchCurrentUser = async () => {
+            try {
+                const response = await authFetch(`${backendUrl}/users/me`);
+                if (response.ok) {
+                    const userData = await response.json();
+                    setCurrentUser(userData);
+                }
+            } catch (error) {
+                console.error("Error fetching current user:", error);
+            }
         }
 
         const fetchMessages = async () => {
             try {
-                const response = await fetch(`${window.location.protocol}//${window.location.hostname}:8080/inbox/conversation/${conversationId}/messages`, {headers: {'Authorization': `Bearer ${token}`}});
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
+                const response = await authFetch(`${backendUrl}/inbox/conversation/${conversationId}/messages`);
+                if (response.ok) {
+                    const data = await response.json();
+                    setMessages(data);
                 }
-                const data = await response.json();
-                setMessages(data);
             } catch (error) {
-                console.log("Error fetching messages: ", error);
+                console.error("Error fetching messages: ", error);
             }
+            
         }
 
-        //fetching messages from the backend
+        const connectWebSocket = () => {
+            stompClient.current = new Client({
+                webSocketFactory: () => new SockJS(`${backendUrl}/ws`),
+                onConnect: () => {
+                    console.log("Connected to STOMP WebSocket");
+
+                    stompClient.current.subscribe(`/topic/conversation/${conversationId}`, (message) => {
+                        const receivedMessage = JSON.parse(message.body);
+                        setMessages((preMessages) => [...preMessages, receivedMessage]);
+                    });
+                },
+                onStompError: (error) => {
+                    console.error("STOMP connection error: ", error);
+                }
+            });
+
+            stompClient.current.activate();
+        }
+        
+        fetchCurrentUser();
         fetchMessages();
-
-        //listemer for incoming messages
-        socket.current.onmessage = (event) => {
-            const message = JSON.parse(event.data);
-            setMessages((prevMessages) => [...prevMessages, message]);
-        }
+        connectWebSocket();
 
         return () => {
-            if(socket.current) {
-                socket.current.close();
+            if(stompClient.current) {
+                stompClient.current.deactivate();
             }
         }
 
 
     }, [conversationId, backendUrl]);
 
-    const sendMessage = () => {
-        if (newMessage.trim()) {
-            const message = { content: newMessage, sender: 'me' };
-            socket.current.send(JSON.stringify(message));
-            setMessages((prevMessages) => [...prevMessages, message]);
+    const sendMessage = async () => {
+        if (!newMessage.trim() || !currentUser) return; //this is to prevent sending empty messages
+
+        if (stompClient.current && stompClient.current.connected) {
+            const messageToSend = {
+                senderId: currentUser.id,
+                content: newMessage
+            };
+
+            stompClient.current.publish({
+                destination: `app/conversation/${conversationId}/send`,
+                body: JSON.stringify(messageToSend)
+            });
+
             setNewMessage('');
+        } else {
+            console.error("STOMP client not connected");
         }
+        
     };
 
 
@@ -72,23 +100,29 @@ function Chat() {
         <div className='chat'>
             <div className='messages'>
                 {messages.map((msg, index) => (
-                    <div key={index} className={`message ${msg.sender === 'me' ? 'sent' : 'received'}`}>
-                        {msg.content}
+                    <div key={index} className={`message ${msg.sender === currentUser?.id ? 'sent' : 'received'}`}>
+                        <div className='message-sender'>{msg.sender.username}</div>
+                        <div className='message-content'>{msg.messageContent}</div>
+                        <div className='message-time'>
+                            {new Date(msg.timestamp).toLocaleTimeString()}
+                        </div>
                     </div>
                 ))}
             </div>
-            <input 
-                type='text'
-                value={newMessage}
-                onChange={(e) => setNewMessage(e.target.value)}
-                placeholder='Type a message...'
-                onKeyDown={(e) => {
-                    if(e.key === 'Enter') {
-                        sendMessage();
-                    }
-                }}
-            />
-            <button onClick={sendMessage}>Send</button>
+            <div className='chat-input-container'>
+                <input 
+                    type='text'
+                    value={newMessage}
+                    onChange={(e) => setNewMessage(e.target.value)}
+                    placeholder='Type a message...'
+                    onKeyDown={(e) => {
+                        if(e.key === 'Enter') {
+                            sendMessage();
+                        }
+                    }}
+                />
+                <button onClick={sendMessage}>Send</button>
+            </div>
         </div>
     );
 }
