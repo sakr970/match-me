@@ -27,16 +27,20 @@ public class Connection {
 
 	// Response status for each user (pending, accepted, declined)
 	@Enumerated(EnumType.STRING)
-	private ConnectionStatus user1Response;
+	private ResponseStatus user1Response;
 
 	@Enumerated(EnumType.STRING)
-	private ConnectionStatus user2Response;
+	private ResponseStatus user2Response;
 
 	@Enumerated(EnumType.STRING)
 	private ConnectionStatus status;
 
-	public enum ConnectionStatus {
+	public enum ResponseStatus {
 		PENDING, ACCEPTED, DECLINED
+	}
+
+	public enum ConnectionStatus {
+		WAITING, CONNECTED, REJECTED
 	}
 
 	// Getters and setters
@@ -80,19 +84,19 @@ public class Connection {
 		this.distance = distance;
 	}
 
-	public ConnectionStatus getUser1Response() {
+	public ResponseStatus getUser1Response() {
 		return user1Response;
 	}
 
-	public void setUser1Response(ConnectionStatus user1Response) {
+	public void setUser1Response(ResponseStatus user1Response) {
 		this.user1Response = user1Response;
 	}
 
-	public ConnectionStatus getUser2Response() {
+	public ResponseStatus getUser2Response() {
 		return user2Response;
 	}
 
-	public void setUser2Response(ConnectionStatus user2Response) {
+	public void setUser2Response(ResponseStatus user2Response) {
 		this.user2Response = user2Response;
 	}
 

@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 
 import dev.kood.match_me.entities.Connection;
 import dev.kood.match_me.entities.Connection.ConnectionStatus;
+import dev.kood.match_me.entities.Connection.ResponseStatus;
 import dev.kood.match_me.entities.User;
 import dev.kood.match_me.repository.ConnectionRepository;
 import dev.kood.match_me.repository.UserRepository;
@@ -128,13 +129,13 @@ public class UserGenerator {
 					connection.setDistance(distance);
 
 					if (score == 0) {
-						connection.setUser1Response(ConnectionStatus.DECLINED);
-						connection.setUser2Response(ConnectionStatus.DECLINED);
-						connection.setStatus(ConnectionStatus.DECLINED);
+						connection.setUser1Response(ResponseStatus.DECLINED);
+						connection.setUser2Response(ResponseStatus.DECLINED);
+						connection.setStatus(ConnectionStatus.REJECTED);
 					} else {
-						connection.setUser1Response(ConnectionStatus.PENDING);
-						connection.setUser2Response(ConnectionStatus.PENDING);
-						connection.setStatus(ConnectionStatus.PENDING);
+						connection.setUser1Response(ResponseStatus.PENDING);
+						connection.setUser2Response(ResponseStatus.PENDING);
+						connection.setStatus(ConnectionStatus.WAITING);
 					}
 					possibleConnections.add(connection);
 				}

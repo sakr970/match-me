@@ -8,6 +8,7 @@ import dev.kood.match_me.configuration.GeoUtils;
 import dev.kood.match_me.configuration.ScoreUtils;
 import dev.kood.match_me.entities.*;
 import dev.kood.match_me.entities.Connection.ConnectionStatus;
+import dev.kood.match_me.entities.Connection.ResponseStatus;
 import dev.kood.match_me.repository.*;
 
 public class MatchingService {
@@ -29,7 +30,7 @@ public class MatchingService {
 
       Connection existing = connectionRepository.findByUser1AndUser2(user, other)
           .orElse(connectionRepository.findByUser1AndUser2(other, user).orElse(null));
-      if (existing != null && !existing.getStatus().equals(ConnectionStatus.PENDING)) {
+      if (existing != null && !existing.getStatus().equals(ConnectionStatus.WAITING)) {
         continue;
       }
 
@@ -51,11 +52,11 @@ public class MatchingService {
         connection.setUser1(other);
         connection.setUser2(user);
       }
-      connection.setUser1Response(ConnectionStatus.PENDING);
-      connection.setUser2Response(ConnectionStatus.PENDING);
+      connection.setUser1Response(ResponseStatus.PENDING);
+      connection.setUser2Response(ResponseStatus.PENDING);
       connection.setMatchingScore(score);
       connection.setDistance(distance);
-      connection.setStatus(ConnectionStatus.PENDING);
+      connection.setStatus(ConnectionStatus.WAITING);
       connectionRepository.save(connection);
     }
   }

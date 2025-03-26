@@ -34,8 +34,7 @@ public class RecommendationController {
 
     // GET /recommendations returns max 10 recommendations (only id)
     @GetMapping("/recommendations")
-    public ResponseEntity<List<Map<String, Object>>> getRecommendations(@RequestHeader("Authorization") String token,
-            @RequestParam(defaultValue = "0") int page) {
+    public ResponseEntity<List<Map<String, Object>>> getRecommendations(@RequestHeader("Authorization") String token) {
         User currentUser = getCurrentUser(token);
         List<Connection> pending = connectionService.getPendingRecommendation(currentUser);
         List<Map<String, Object>> recommendations = pending.stream()
@@ -65,8 +64,7 @@ public class RecommendationController {
 
     // GET /connections returns list of connected profiles (only id)
     @PostMapping("/connections")
-    public ResponseEntity<List<String>> getConnections(@RequestHeader("Authorization") String token,
-            @RequestParam(defaultValue = "0") int page) {
+    public ResponseEntity<List<String>> getConnections(@RequestHeader("Authorization") String token) {
         User currentUser = getCurrentUser(token);
         List<Connection> connections = connectionService.getConnectionForUser(currentUser);
         List<String> connUsernames = connections.stream()
@@ -86,7 +84,12 @@ public class RecommendationController {
     public ResponseEntity<Connection> responseToRecommendation(@RequestHeader("Authorization") String token,
             @RequestParam Long otherUserId, @RequestParam String response) {
         User user = getCurrentUser(token);
-        ConnectionStatus status = ConnectionStatus.valueOf(response.toUpperCase());
+        ResponseStatus status;
+        try {
+            status = ResponseStatus.StringOf(response);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
+        }
         List<Connection> pending = connectionService.getPendingRecommendation(user);
         Connection target = pending.stream().filter(c -> {
             if (c.getUser1().getUserId().equals(user.getUserId())) {
