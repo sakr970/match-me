@@ -35,7 +35,7 @@ public class UserController {
             return ResponseEntity.badRequest().body(result);
         }
 
-        String token = jwtUtil.generateToken(user.getEmail());
+        String token = jwtUtil.generateToken(user.getEmail(), user.getId());
 
         return ResponseEntity.ok(Map.of(
             "token", token,
@@ -48,12 +48,18 @@ public class UserController {
     public ResponseEntity<?> loginUser(@RequestBody Map<String, String> credentials) {
         String email = credentials.get("email");
         String password = credentials.get("password");
+        
 
         String result = userService.loginUser(email, password);
 
         if (result.equals("Login successful")) {
+
+            //getting the user and then the userId
+            User user = userService.getUserByEmail(email);
+            Long userId = user.getId();
+
             // Generate JWT token
-            String token = jwtUtil.generateToken(email);
+            String token = jwtUtil.generateToken(email, userId);
 
             // Return the token and a success message
             return ResponseEntity.ok(Map.of(

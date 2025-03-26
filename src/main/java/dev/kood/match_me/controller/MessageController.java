@@ -32,13 +32,16 @@ public class MessageController {
         return messageService.getMessages(conversationId);
     }
 
-    @MessageMapping("/{conversation/{conversationId/send}")
+    @MessageMapping("/conversation/{conversationId}/send")
     public void sendMessage(@DestinationVariable Long conversationId, MessageDTO messageDTO) {
+        System.out.println("SenderID in Controller DTO:" + messageDTO.getSenderId());
         Message newMessage = messageService.sendMessage(
             conversationId,
             messageDTO.getSenderId(),
             messageDTO.getContent()
         );
+
+        
 
         messagingTemplate.convertAndSend("/topic/conversation/" + conversationId, newMessage);
     }

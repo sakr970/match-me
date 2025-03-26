@@ -68,6 +68,7 @@ function Chat() {
         return () => {
             if(stompClient.current) {
                 stompClient.current.deactivate();
+                console.log("Disconnected from Websocket!!!");
             }
         }
 
@@ -75,16 +76,17 @@ function Chat() {
     }, [conversationId, backendUrl]);
 
     const sendMessage = async () => {
+        console.log('sendMessage() was called in Chat.js');
         if (!newMessage.trim() || !currentUser) return; //this is to prevent sending empty messages
 
         if (stompClient.current && stompClient.current.connected) {
             const messageToSend = {
-                senderId: currentUser.id,
+                senderId: currentUser.userId,
                 content: newMessage
             };
 
             stompClient.current.publish({
-                destination: `app/conversation/${conversationId}/send`,
+                destination: `/app/conversation/${conversationId}/send`,
                 body: JSON.stringify(messageToSend)
             });
 

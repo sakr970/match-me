@@ -38,8 +38,10 @@ public class MessageService {
         //retrieving the conversation
         Conversation conversation = conversationRepository.findById(conversationId).orElseThrow(() -> new IllegalArgumentException("Conversation not found"));
 
+        System.out.println("Sender ID: " + senderId);
+        
         //ensuring sender is a participant in the conversation
-        if(!conversation.getUser1().getId().equals(senderId) && !conversation.getUser2().getId().equals(senderId)) {
+        if(conversation.getUser1().getId() != senderId && conversation.getUser2().getId() != senderId) {
             throw new SecurityException("User is not a participant in this conversation");
         }
 

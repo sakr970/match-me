@@ -15,9 +15,10 @@ public class JwtUtil {
     private final long expirationTime = 86400000; // 1 day in milliseconds
 
     // Generate JWT token
-    public String generateToken(String email) {
+    public String generateToken(String email, Long userId) {
         return Jwts.builder()
                 .setSubject(email)
+                .claim("userId", userId)
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + expirationTime))
                 .signWith(secretKey)
