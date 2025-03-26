@@ -9,7 +9,4 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Optional<User> findByUsername(String username);
 
-    // comment
-    // User findById(Long userId);
-
 }

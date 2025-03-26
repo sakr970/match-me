@@ -3,12 +3,14 @@ import { useNavigate } from "react-router-dom";
 import "../styles/UserPage.css";
 import { authFetch } from "../auth/authFetch.js";
 import Recommendations from "../Recommendations.js";
+import Connections from "../Connections.js";
 
 const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
 
 function UserPage() {
   const [userData, setUserData] = useState(null);
   const [recommendations, setRecommendations] = useState(false);
+  const [connections, setConnections] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -54,7 +56,7 @@ function UserPage() {
         <button>
           <img src="/profile.png" alt="Profile" />
         </button>
-        <button>
+        <button onClick={() => setConnections(!connections)}>
           <img src="/chat.png" alt="Chat" />
         </button>
         <button onClick={() => setRecommendations(!recommendations)}>
@@ -68,6 +70,7 @@ function UserPage() {
         </button>
       </header>
       {recommendations && <Recommendations />}
+      {connections && <Connections />}
     </div>
   );
 }

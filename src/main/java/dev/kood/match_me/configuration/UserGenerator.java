@@ -7,6 +7,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import dev.kood.match_me.entities.Connection;
+import dev.kood.match_me.entities.Connection.ConnectionStatus;
 import dev.kood.match_me.entities.User;
 import dev.kood.match_me.repository.ConnectionRepository;
 import dev.kood.match_me.repository.UserRepository;
@@ -49,7 +50,7 @@ public class UserGenerator {
 
 		List<User> users = new ArrayList<>();
 
-		for (int i = 0; i < 100; i++) {
+		for (int i = 1; i < 101; i++) {
 			String email = "user" + i + "@example.com";
 
 			// Create and save the basic User data.
@@ -123,17 +124,17 @@ public class UserGenerator {
 					Connection connection = new Connection();
 					connection.setUser1(user1);
 					connection.setUser2(user2);
-					connection.setMatchScore(score);
+					connection.setMatchingScore(score);
 					connection.setDistance(distance);
 
 					if (score == 0) {
-						connection.setResponseUser1("DECLINED");
-						connection.setResponseUser2("DECLINED");
-						connection.setConnectionStatus("DECLINED");
+						connection.setUser1Response(ConnectionStatus.DECLINED);
+						connection.setUser2Response(ConnectionStatus.DECLINED);
+						connection.setStatus(ConnectionStatus.DECLINED);
 					} else {
-						connection.setResponseUser1("PENDING");
-						connection.setResponseUser2("PENDING");
-						connection.setConnectionStatus("PENDING");
+						connection.setUser1Response(ConnectionStatus.PENDING);
+						connection.setUser2Response(ConnectionStatus.PENDING);
+						connection.setStatus(ConnectionStatus.PENDING);
 					}
 					possibleConnections.add(connection);
 				}

@@ -3,27 +3,41 @@ package dev.kood.match_me.entities;
 import jakarta.persistence.*;
 
 @Entity
+@Table(name = "connection")
 public class Connection {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
-	// Always store the lower user id as user1 to enforce uniqueness.
+	// The two users involved in the connection
 	@ManyToOne
-	@JoinColumn(name = "user1_id", nullable = false)
 	private User user1;
 
 	@ManyToOne
-	@JoinColumn(name = "user2_id", nullable = false)
 	private User user2;
 
-	private int matchScore;
+	// Computed matching score (0-5)
+	@Column(nullable = false)
+	private int matchingScore;
+
+	// Distance (in kilometers) calculated via Haversine formula
+	@Column(nullable = false)
 	private double distance;
 
-	private String responseUser1; // "PENDING", "ACCEPT", or "DECLINE"
-	private String responseUser2; // "PENDING", "ACCEPT", or "DECLINE"
-	private String connectionStatus; // "PENDING", "ACCEPT", or "DECLINE"
+	// Response status for each user (pending, accepted, declined)
+	@Enumerated(EnumType.STRING)
+	private ConnectionStatus user1Response;
+
+	@Enumerated(EnumType.STRING)
+	private ConnectionStatus user2Response;
+
+	@Enumerated(EnumType.STRING)
+	private ConnectionStatus status;
+
+	public enum ConnectionStatus {
+		PENDING, ACCEPTED, DECLINED
+	}
 
 	// Getters and setters
 	public Long getId() {
@@ -50,12 +64,12 @@ public class Connection {
 		this.user2 = user2;
 	}
 
-	public int getScore() {
-		return matchScore;
+	public int getMatchingScore() {
+		return matchingScore;
 	}
 
-	public void setMatchScore(int score) {
-		this.matchScore = score;
+	public void setMatchingScore(int matchingScore) {
+		this.matchingScore = matchingScore;
 	}
 
 	public double getDistance() {
@@ -66,27 +80,28 @@ public class Connection {
 		this.distance = distance;
 	}
 
-	public String getResponseUser1() {
-		return responseUser1;
+	public ConnectionStatus getUser1Response() {
+		return user1Response;
 	}
 
-	public void setResponseUser1(String responseUser1) {
-		this.responseUser1 = responseUser1;
+	public void setUser1Response(ConnectionStatus user1Response) {
+		this.user1Response = user1Response;
 	}
 
-	public String getResponseUser2() {
-		return responseUser2;
+	public ConnectionStatus getUser2Response() {
+		return user2Response;
 	}
 
-	public void setResponseUser2(String responseUser2) {
-		this.responseUser2 = responseUser2;
+	public void setUser2Response(ConnectionStatus user2Response) {
+		this.user2Response = user2Response;
 	}
 
-	public String getConnectionStatus() {
-		return connectionStatus;
+	public ConnectionStatus getStatus() {
+		return status;
 	}
 
-	public void setConnectionStatus(String connectionStatus) {
-		this.connectionStatus = connectionStatus;
+	public void setStatus(ConnectionStatus status) {
+		this.status = status;
 	}
+
 }

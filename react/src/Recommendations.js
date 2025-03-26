@@ -1,87 +1,85 @@
 import React, { useState, useEffect } from "react";
+import { authFetch } from "./auth/authFetch";
+import "./styles/UserPage.css";
 
-const Recommendations = () => {
+const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
+
+function Recommendations() {
   const [recommendations, setRecommendations] = useState([]);
-  const [connections, setConnections] = useState([]);
-  const userId = 1; // TODO: Get the user ID from the session
-  const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
+
+  const fetchRecommendations = async () => {
+    try {
+      const response = await authFetch(`${backendUrl}/recommendations`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! Status: ${response.status}`);
+      }
+      const data = await response.json();
+      console.log("Recommendations fetched", data);
+      setRecommendations(data);
+    } catch (error) {
+      console.error("Error fetching recommendations:", error);
+    }
+  };
 
   useEffect(() => {
-    fetch(`${backendUrl}/recommendations`)
-      .then((response) => response.json())
-      .then((data) => setRecommendations(data))
-      .catch((error) =>
-        console.error("Error fetching recommendations:", error)
-      );
-
-    fetch(`${backendUrl}/connections`)
-      .then((response) => response.json())
-      .then((data) => setConnections(data))
-      .catch((error) => console.error("Error fetching connections:", error));
+    fetchRecommendations();
   }, []);
 
-  const handleConnect = (receiverId) => {
-    fetch(`${backendUrl}/connections/${receiverId}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ requesterId: userId }),
-    }).then(() => {
-      setRecommendations(recommendations.filter((r) => r.id !== receiverId));
-    });
-  };
-
-  const handleAccept = (connectionId) => {
-    fetch(`${backendUrl}/connection/${connectionId}/accept`, {
-      method: "POST",
-    }).then(() => {
-      setConnections(
-        connectionId.map((c) =>
-          c.id === connectionId ? { ...c, status: "CONNECTED" } : c
-        )
+  const handleResponse = async (userId, response) => {
+    try {
+      const responseApi = await authFetch(
+        `${backendUrl}/connections/respond?otherUserId=${userId}&response=${response}`,
+        {
+          method: "POST",
+        }
       );
-    });
-  };
-
-  const handleDecline = (connectionId) => {
-    fetch(`${backendUrl}/connection/${connectionId}/decline`, {
-      method: "POST",
-    }).then(() => {
-      setConnections(connectionId.filter((c) => c.id === connectionId));
-    });
+      if (!responseApi.ok) {
+        throw new Error(`HTTP error! Status: ${responseApi.status}`);
+      }
+      fetchRecommendations(); // Refresh recommendations after response.
+      window.dispatchEvent(new Event("updateConnections")); // Notify connections to update
+    } catch (error) {
+      console.error("Error sending response", error);
+    }
   };
 
   return (
-    <div>
-      <h2>Recommended Connections</h2>
-      {recommendations.map((user) => (
-        <div key={user.id} className="recommendation-card">
-          <p>{user.username}</p>
-          <button onClick={() => handleConnect(user.id)}>Connect</button>
-        </div>
-      ))}
-
-      <h2>Pending Connections</h2>
-      {connections.map((conn) =>
-        conn.status === "PENDING" ? (
-          <div key={conn.id} className="connection-card">
-            <p>{conn.requester.username}</p>
-            <button onClick={() => handleAccept(conn.id)}>Accept</button>
-            <button onClick={() => handleDecline(conn.id)}>Decline</button>
-          </div>
-        ) : null
-      )}
-
-      <h2>Connected Users</h2>
-      {connections.map((conn) =>
-        conn.status === "CONNECTED" ? (
-          <div key={conn.id} className="connection-card">
-            <p>{conn.requester.username}</p>
-            <span>✅ Connected</span>
-          </div>
-        ) : null
+    <div className="max-w-3xl mx-auto p-6 bg-white shadow-lg rounded-lg">
+      <h2 className="text-2xl font-semibold text-gray-800 mb-4">
+        Recommendations
+      </h2>
+      {recommendations.length === 0 ? (
+        <p className="text-gray-500">No recommendations available</p>
+      ) : (
+        <ul className="space-y-4">
+          {recommendations.map(({ userId, username }) => (
+            <li
+              key={userId}
+              className="flex justify-between items-center p-4 bg-gray-100 rounded-lg shadow"
+            >
+              <span className="text-lg font-medium text-gray-700">
+                {username}
+              </span>
+              <div className="flex space-x-3">
+                <button
+                  onClick={() => handleResponse(userId, "ACCEPTED")}
+                  className="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded-lg transition"
+                >
+                  Accept
+                </button>
+                <button
+                  onClick={() => handleResponse(userId, "DECLINED")}
+                  className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-lg transition"
+                >
+                  Decline
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );
-};
+}
 
 export default Recommendations;
