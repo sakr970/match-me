@@ -3,6 +3,7 @@ package dev.kood.match_me.service;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -15,6 +16,9 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private RecommendationService recommendationService;
 
     public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
@@ -34,6 +38,8 @@ public class UserService {
         // Hash the user's password before saving
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         userRepository.save(user);
+        // Trigger recommendations for all users including the new one
+        recommendationService.generateRecommendations(userRepository.save(user));
         return "User registered successfully";
     }
 
@@ -45,6 +51,14 @@ public class UserService {
             return "Login successful";
         }
         return "Invalid email or password";
+    }
+
+    // Update a user's profile
+    public User updateProfile(User user) {
+        User updatedUser = userRepository.save(user);
+        // Recalculate pending recommendations for this user and affected users
+        recommendationService.generateRecommendations(updatedUser);
+        return updatedUser;
     }
 
     // Check if the password matches the stored hash

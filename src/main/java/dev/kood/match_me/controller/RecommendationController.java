@@ -7,7 +7,6 @@ import org.springframework.web.bind.annotation.*;
 
 import dev.kood.match_me.configuration.JwtUtil;
 import dev.kood.match_me.entities.Connection;
-import dev.kood.match_me.entities.Connection.ConnectionStatus;
 import dev.kood.match_me.entities.User;
 import dev.kood.match_me.service.*;
 
@@ -21,7 +20,7 @@ public class RecommendationController {
     private UserService userService;
 
     @Autowired
-    private ConnectionService connectionService;
+    private RecommendationService recommendationService;
 
     @Autowired
     private JwtUtil jwtUtil;
@@ -36,7 +35,7 @@ public class RecommendationController {
     @GetMapping("/recommendations")
     public ResponseEntity<List<Map<String, Object>>> getRecommendations(@RequestHeader("Authorization") String token) {
         User currentUser = getCurrentUser(token);
-        List<Connection> pending = connectionService.getPendingRecommendation(currentUser);
+        List<Connection> pending = recommendationService.getPendingRecommendation(currentUser);
         List<Map<String, Object>> recommendations = pending.stream()
                 .sorted((c1, c2) -> {
                     // sort by matching score (desc) then by distance (asc)
@@ -61,48 +60,4 @@ public class RecommendationController {
                 .collect(Collectors.toList());
         return ResponseEntity.ok(recommendations);
     }
-
-    // GET /connections returns list of connected profiles (only id)
-    @PostMapping("/connections")
-    public ResponseEntity<List<String>> getConnections(@RequestHeader("Authorization") String token) {
-        User currentUser = getCurrentUser(token);
-        List<Connection> connections = connectionService.getConnectionForUser(currentUser);
-        List<String> connUsernames = connections.stream()
-                .map(c -> {
-                    if (c.getUser1().getUserId().equals(currentUser.getUserId())) {
-                        return c.getUser2().getUsername();
-                    } else {
-                        return c.getUser1().getUsername();
-                    }
-                })
-                .collect(Collectors.toList());
-        return ResponseEntity.ok(connUsernames);
-    }
-
-    // POST endpoint to respond to recommendation
-    @PostMapping("/connections/respond")
-    public ResponseEntity<Connection> responseToRecommendation(@RequestHeader("Authorization") String token,
-            @RequestParam Long otherUserId, @RequestParam String response) {
-        User user = getCurrentUser(token);
-        ResponseStatus status;
-        try {
-            status = ResponseStatus.StringOf(response);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
-        }
-        List<Connection> pending = connectionService.getPendingRecommendation(user);
-        Connection target = pending.stream().filter(c -> {
-            if (c.getUser1().getUserId().equals(user.getUserId())) {
-                return c.getUser2().getUserId().equals(otherUserId);
-            } else {
-                return c.getUser1().getUserId().equals(otherUserId);
-            }
-        }).findFirst().orElse(null);
-        if (target == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
-        }
-        Connection updated = connectionService.updateResponse(target, user.getUserId(), status);
-        return ResponseEntity.ok(updated);
-    }
-
 }

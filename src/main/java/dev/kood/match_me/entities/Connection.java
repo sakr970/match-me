@@ -25,13 +25,14 @@ public class Connection {
 	@Column(nullable = false)
 	private double distance;
 
-	// Response status for each user (pending, accepted, declined)
+	// Response status for each user
 	@Enumerated(EnumType.STRING)
 	private ResponseStatus user1Response;
 
 	@Enumerated(EnumType.STRING)
 	private ResponseStatus user2Response;
 
+	// Overall connection status
 	@Enumerated(EnumType.STRING)
 	private ConnectionStatus status;
 

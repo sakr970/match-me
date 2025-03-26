@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { authFetch } from "./auth/authFetch";
-import "./styles/UserPage.css";
 
 const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
 

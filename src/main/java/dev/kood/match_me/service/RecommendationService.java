@@ -3,26 +3,30 @@ package dev.kood.match_me.service;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import dev.kood.match_me.configuration.GeoUtils;
 import dev.kood.match_me.configuration.ScoreUtils;
-import dev.kood.match_me.entities.*;
+import dev.kood.match_me.entities.Connection;
 import dev.kood.match_me.entities.Connection.ConnectionStatus;
 import dev.kood.match_me.entities.Connection.ResponseStatus;
-import dev.kood.match_me.repository.*;
+import dev.kood.match_me.entities.User;
+import dev.kood.match_me.repository.ConnectionRepository;
+import dev.kood.match_me.repository.UserRepository;
 
-public class MatchingService {
+@Service
+public class RecommendationService {
+
   @Autowired
-  private UserRepository UserRepository;
+  private UserRepository userRepository;
 
   @Autowired
   private ConnectionRepository connectionRepository;
 
-  @Autowired
-  private ConnectionService connectionService;
-
+  @Transactional
   public void generateRecommendations(User user) {
-    List<User> allUsers = UserRepository.findAll();
+    List<User> allUsers = userRepository.findAll();
     for (User other : allUsers) {
       if (other.getUserId().equals(user.getUserId())) {
         continue;
@@ -61,4 +65,7 @@ public class MatchingService {
     }
   }
 
+  public List<Connection> getPendingRecommendation(User user) {
+    return connectionRepository.findByStatusAndUser(ConnectionStatus.WAITING, user);
+  }
 }
