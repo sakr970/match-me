@@ -32,13 +32,13 @@ function Connections() {
 
   return (
     <div>
-      <h2 className="text-xl mb-2">Connections</h2>
+      <h2>Connections</h2>
       {connections.length === 0 ? (
         <p>No connections found</p>
       ) : (
         <ul>
           {connections.map(({ userId, username }) => (
-            <li key={userId} className="p-2 border-b">
+            <li key={userId}>
               <span>{username}</span>
               <button onClick={() => navigate(`/profile/${userId}`)}>
                 View Profile

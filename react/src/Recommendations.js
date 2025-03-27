@@ -43,33 +43,20 @@ function Recommendations() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto p-6 bg-white shadow-lg rounded-lg">
-      <h2 className="text-2xl font-semibold text-gray-800 mb-4">
-        Recommendations
-      </h2>
+    <div>
+      <h2>Recommendations</h2>
       {recommendations.length === 0 ? (
-        <p className="text-gray-500">No recommendations available</p>
+        <p>No recommendations available</p>
       ) : (
-        <ul className="space-y-4">
+        <ul>
           {recommendations.map(({ userId, username }) => (
-            <li
-              key={userId}
-              className="flex justify-between items-center p-4 bg-gray-100 rounded-lg shadow"
-            >
-              <span className="text-lg font-medium text-gray-700">
-                {username}
-              </span>
-              <div className="flex space-x-3">
-                <button
-                  onClick={() => handleResponse(userId, "ACCEPTED")}
-                  className="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded-lg transition"
-                >
+            <li key={userId}>
+              <span>{username}</span>
+              <div>
+                <button onClick={() => handleResponse(userId, "ACCEPTED")}>
                   Connect
                 </button>
-                <button
-                  onClick={() => handleResponse(userId, "DECLINED")}
-                  className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-lg transition"
-                >
+                <button onClick={() => handleResponse(userId, "DECLINED")}>
                   Ignore
                 </button>
               </div>
