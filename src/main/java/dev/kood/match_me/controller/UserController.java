@@ -60,7 +60,6 @@ public class UserController {
 
             // Generate JWT token
             String token = jwtUtil.generateToken(email, userId);
-
             // Return the token and a success message
             return ResponseEntity.ok(Map.of(
                 "token", token,
@@ -82,10 +81,9 @@ public class UserController {
         }
         
         String email = jwtUtil.extractEmail(jwtToken);
-        
         User user = userService.getUserByEmail(email);
         
-        UserDTO userDTO = new UserDTO(user.getUsername(), user.getEmail());
+        UserDTO userDTO = new UserDTO(user.getId(), user.getUsername(), user.getEmail());
         
         return ResponseEntity.ok(userDTO);
     }

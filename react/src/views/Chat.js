@@ -81,7 +81,7 @@ function Chat() {
 
         if (stompClient.current && stompClient.current.connected) {
             const messageToSend = {
-                senderId: currentUser.userId,
+                senderId: currentUser.id,
                 content: newMessage
             };
 
