@@ -1,8 +1,6 @@
 package dev.kood.match_me.controller;
-import dev.kood.match_me.entities.Message;
 import dev.kood.match_me.service.MessageService;
 import dev.kood.match_me.DTO.MessageDTO;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.handler.annotation.DestinationVariable;
 import org.springframework.messaging.handler.annotation.MessageMapping;
@@ -34,8 +32,8 @@ public class MessageController {
 
     @MessageMapping("/conversation/{conversationId}/send")
     public void sendMessage(@DestinationVariable Long conversationId, MessageDTO messageDTO) {
-        System.out.println("SenderID in Controller DTO:" + messageDTO.getSenderId());
-        Message newMessage = messageService.sendMessage(
+        System.out.println("Controller received message" + messageDTO.getContent());
+        MessageDTO newMessage = messageService.sendMessage(
             conversationId,
             messageDTO.getSenderId(),
             messageDTO.getContent()

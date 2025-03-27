@@ -31,7 +31,7 @@ public class MessageService {
     }
 
     //method to send and save message
-    public Message sendMessage(Long conversationId, Long senderId, String content) {
+    public MessageDTO sendMessage(Long conversationId, Long senderId, String content) {
         //if statement to check that there is content in the message
         if (content == null || content.trim().isEmpty()) {
             throw new IllegalArgumentException("Message content cannot be empty");
@@ -39,8 +39,6 @@ public class MessageService {
 
         //retrieving the conversation
         Conversation conversation = conversationRepository.findById(conversationId).orElseThrow(() -> new IllegalArgumentException("Conversation not found"));
-
-        System.out.println("Sender ID: " + senderId);
         
         //ensuring sender is a participant in the conversation
         if(conversation.getUser1().getId() != senderId && conversation.getUser2().getId() != senderId) {
@@ -57,7 +55,14 @@ public class MessageService {
         message.setMessageContent(content);
         message.setTimestamp(LocalDateTime.now());
 
-        return messageRepository.save(message);
+        //creating a dto to return
+        MessageDTO messageDTO = new MessageDTO();
+        messageDTO.setSenderId(senderId);
+        messageDTO.setContent(content);
+        messageDTO.setTimestamp(LocalDateTime.now());
+
+        messageRepository.save(message);
+        return messageDTO;
 
     }
 

@@ -82,8 +82,10 @@ function Chat() {
         if (stompClient.current && stompClient.current.connected) {
             const messageToSend = {
                 senderId: currentUser.id,
-                messageContent: newMessage
+                content: newMessage
             };
+
+            
 
             stompClient.current.publish({
                 destination: `/app/conversation/${conversationId}/send`,
@@ -104,7 +106,7 @@ function Chat() {
                 {messages.map((msg, index) => (
                     <div key={index} className={`message ${msg.sender === currentUser?.id ? 'sent' : 'received'}`}>
                         <div className='message-sender'>{msg.senderId}</div>
-                        <div className='message-content'>{msg.messageContent}</div>
+                        <div className='message-content'>{msg.content}</div>
                         <div className='message-time'>
                             {new Date(msg.timestamp).toLocaleTimeString()}
                         </div>
