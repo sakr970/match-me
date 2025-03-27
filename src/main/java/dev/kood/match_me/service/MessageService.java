@@ -1,4 +1,5 @@
 package dev.kood.match_me.service;
+import dev.kood.match_me.DTO.MessageDTO;
 import dev.kood.match_me.entities.Conversation;
 import dev.kood.match_me.entities.Message;
 import dev.kood.match_me.repository.ConversationRepository;
@@ -8,6 +9,7 @@ import dev.kood.match_me.entities.User;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -30,7 +32,7 @@ public class MessageService {
 
     //method to send and save message
     public Message sendMessage(Long conversationId, Long senderId, String content) {
-        //if statement to check that thereis content in the message
+        //if statement to check that there is content in the message
         if (content == null || content.trim().isEmpty()) {
             throw new IllegalArgumentException("Message content cannot be empty");
         }
@@ -60,10 +62,20 @@ public class MessageService {
     }
 
     //method to fetch all messages in a conversation
-    public List<Message> getMessages(Long conversationId) {
+    public List<MessageDTO> getMessages(Long conversationId) {
         //Finding the conversation
         Conversation conversation = conversationRepository.findById(conversationId).orElseThrow(() -> new IllegalArgumentException("Conversation not found"));
 
-        return messageRepository.findByConversationOrderByTimestampAsc(conversation);
+        List<Message> messages = messageRepository.findByConversationOrderByTimestampAsc(conversation);
+        List<MessageDTO> messageDTOList = new ArrayList<>();
+
+        for (Message message : messages) {
+            MessageDTO messageDTO = new MessageDTO();
+            messageDTO.setSenderId(message.getSender().getId());
+            messageDTO.setContent(message.getMessageContent());
+            messageDTOList.add(messageDTO);
+        }
+
+        return messageDTOList;
     }
 }

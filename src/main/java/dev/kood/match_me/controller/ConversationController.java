@@ -1,12 +1,13 @@
 package dev.kood.match_me.controller;
 import dev.kood.match_me.DTO.ConversationDTO;
 import dev.kood.match_me.DTO.CreateConversation;
+import dev.kood.match_me.DTO.MessageDTO;
+import dev.kood.match_me.DTO.UserDTO;
 import dev.kood.match_me.entities.Conversation;
 import dev.kood.match_me.service.ConversationService;
 import dev.kood.match_me.entities.User;
 import dev.kood.match_me.service.UserService;
 import dev.kood.match_me.configuration.JwtUtil;
-import dev.kood.match_me.entities.Message;
 import dev.kood.match_me.service.MessageService;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -50,7 +51,9 @@ public class ConversationController {
         String email = jwtUtil.extractEmail(jwtToken);
         User currentUser = userService.getUserByEmail(email);
 
-        List<Conversation> conversations = conversationService.getUserConversations(currentUser);
+        UserDTO currentUserDTO = new UserDTO(currentUser.getId(), currentUser.getUsername(), currentUser.getEmail());
+
+        List<Conversation> conversations = conversationService.getUserConversations(currentUserDTO);
         List<ConversationDTO> conversationDTOs = conversations.stream()
             .map(ConversationDTO::new)
             .collect(Collectors.toList());
@@ -75,14 +78,14 @@ public class ConversationController {
     }
 
     @GetMapping("/conversation/{conversationId}/messages")
-    public ResponseEntity<List<Message>> getConversationMessages(@PathVariable Long conversationId, @RequestHeader("Authorization") String token) {
+    public ResponseEntity<List<MessageDTO>> getConversationMessages(@PathVariable Long conversationId, @RequestHeader("Authorization") String token) {
         String jwtToken = token.replace("Bearer ", "");
 
         if (!jwtUtil.validateToken(jwtToken)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
         }
 
-        List<Message> messages = messageService.getMessages(conversationId);
+        List<MessageDTO> messages = messageService.getMessages(conversationId);
         return ResponseEntity.ok(messages);
     }
 

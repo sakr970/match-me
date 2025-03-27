@@ -28,7 +28,7 @@ public class MessageController {
 
     @MessageMapping("/conversation/{conversationId}/messages")
     @SendTo("topic/conversation/{conversationId}/messages")
-    public List<Message> getMessages(@DestinationVariable Long conversationId) {
+    public List<MessageDTO> getMessages(@DestinationVariable Long conversationId) {
         return messageService.getMessages(conversationId);
     }
 
