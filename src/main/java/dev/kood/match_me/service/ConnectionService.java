@@ -1,6 +1,8 @@
 package dev.kood.match_me.service;
 
 import java.util.List;
+import java.util.stream.Collectors;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -19,15 +21,17 @@ public class ConnectionService {
   }
 
   public List<Connection> getConnectionForUser(User user) {
-    // fetch connection where status is ACCEPTED from either side
-    List<Connection> list1 = connectionRepository.findByUser1AndStatus(user, ConnectionStatus.CONNECTED);
-    List<Connection> list2 = connectionRepository.findByUser2AndStatus(user, ConnectionStatus.CONNECTED);
-    list1.addAll(list2);
-    return list1;
+    return connectionRepository.findByStatusAndUser(ConnectionStatus.CONNECTED, user);
   }
 
   public List<Connection> getPendingRecommendation(User user) {
-    return connectionRepository.findByStatusAndUser(ConnectionStatus.WAITING, user);
+    return connectionRepository.findByStatusAndUser(ConnectionStatus.WAITING, user)
+        .stream()
+        .filter(
+            c -> (c.getUser1().getUserId().equals(user.getUserId()) && c.getUser1Response() == ResponseStatus.PENDING)
+                ||
+                (c.getUser2().getUserId().equals(user.getUserId()) && c.getUser2Response() == ResponseStatus.PENDING))
+        .collect(Collectors.toList());
   }
 
   // Update user response on recommendation
@@ -44,6 +48,8 @@ public class ConnectionService {
     } else if (connection.getUser1Response() == ResponseStatus.DECLINED
         || connection.getUser2Response() == ResponseStatus.DECLINED) {
       connection.setStatus(ConnectionStatus.REJECTED);
+    } else {
+      connection.setStatus(ConnectionStatus.WAITING);
     }
     return connectionRepository.save(connection);
   }

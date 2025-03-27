@@ -9,8 +9,7 @@ const backendUrl = `${window.location.protocol}//${window.location.hostname}:808
 
 function UserPage() {
   const [userData, setUserData] = useState(null);
-  const [recommendations, setRecommendations] = useState(false);
-  const [connections, setConnections] = useState(false);
+  const [activeTab, setActiveTab] = useState("profile");
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -41,25 +40,30 @@ function UserPage() {
     navigate("/login");
   };
 
+  const handleTabClick = (tab) => {
+    setActiveTab((prevTab) => (prevTab === tab ? prevTab : tab));
+  };
+
   return (
     <div className="userPage">
       <h1>User Page</h1>
-      {userData ? (
+      {activeTab === "profile" && userData && (
         <div>
           <p>Welcome, {userData.username}!</p>
           <p>Email: {userData.email}</p>
         </div>
-      ) : (
-        <p>Loading user data...</p>
       )}
+      {activeTab === "connections" && <Connections />}
+      {activeTab === "recommendations" && <Recommendations />}
+
       <header className="buttons">
-        <button>
+        <button onClick={() => handleTabClick("profile")}>
           <img src="/profile.png" alt="Profile" />
         </button>
-        <button onClick={() => setConnections(!connections)}>
+        <button onClick={() => handleTabClick("connections")}>
           <img src="/chat.png" alt="Chat" />
         </button>
-        <button onClick={() => setRecommendations(!recommendations)}>
+        <button onClick={() => handleTabClick("recommendations")}>
           <img src="/connections.png" alt="Connections" />
         </button>
         <button>
@@ -69,8 +73,6 @@ function UserPage() {
           <img src="/logout.png" alt="Logout" />
         </button>
       </header>
-      {recommendations && <Recommendations />}
-      {connections && <Connections />}
     </div>
   );
 }

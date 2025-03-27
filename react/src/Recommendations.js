@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { authFetch } from "./auth/authFetch";
-import "./styles/UserPage.css";
 
 const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
 
@@ -27,11 +26,6 @@ function Recommendations() {
 
   const handleResponse = async (userId, response) => {
     try {
-      setRecommendations((prev) =>
-        prev.map((rec) =>
-          rec.userId === userId ? { ...rec, status: "processing" } : rec
-        )
-      );
       const responseApi = await authFetch(
         `${backendUrl}/connections/respond?otherUserId=${userId}&response=${response}`,
         {
@@ -41,10 +35,7 @@ function Recommendations() {
       if (!responseApi.ok) {
         throw new Error(`HTTP error! Status: ${responseApi.status}`);
       }
-      const data = await responseApi.json();
-      console.log("Response received:", data);
-
-      setRecommendations((prev) => prev.filter((rec) => rec.userId !== userId)); // Refresh recommendations after response.
+      fetchRecommendations(); // Refresh recommendations after response.
       window.dispatchEvent(new Event("updateConnections")); // Notify connections to update
     } catch (error) {
       console.error("Error sending response", error);
@@ -73,13 +64,13 @@ function Recommendations() {
                   onClick={() => handleResponse(userId, "ACCEPTED")}
                   className="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded-lg transition"
                 >
-                  Accept
+                  Connect
                 </button>
                 <button
                   onClick={() => handleResponse(userId, "DECLINED")}
                   className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-lg transition"
                 >
-                  Decline
+                  Ignore
                 </button>
               </div>
             </li>

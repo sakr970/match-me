@@ -18,9 +18,6 @@ public class MatchingService {
   @Autowired
   private ConnectionRepository connectionRepository;
 
-  @Autowired
-  private ConnectionService connectionService;
-
   public void generateRecommendations(User user) {
     List<User> allUsers = UserRepository.findAll();
     for (User other : allUsers) {

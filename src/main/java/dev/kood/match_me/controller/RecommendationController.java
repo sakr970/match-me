@@ -7,7 +7,6 @@ import org.springframework.web.bind.annotation.*;
 
 import dev.kood.match_me.configuration.JwtUtil;
 import dev.kood.match_me.entities.Connection;
-import dev.kood.match_me.entities.Connection.ConnectionStatus;
 import dev.kood.match_me.entities.Connection.ResponseStatus;
 import dev.kood.match_me.entities.User;
 import dev.kood.match_me.service.*;
@@ -64,20 +63,25 @@ public class RecommendationController {
     }
 
     // GET /connections returns list of connected profiles (only id)
-    @PostMapping("/connections")
-    public ResponseEntity<List<String>> getConnections(@RequestHeader("Authorization") String token) {
+    @GetMapping("/connections")
+    public ResponseEntity<List<Map<String, Object>>> getConnections(@RequestHeader("Authorization") String token) {
         User currentUser = getCurrentUser(token);
         List<Connection> connections = connectionService.getConnectionForUser(currentUser);
-        List<String> connUsernames = connections.stream()
+        List<Map<String, Object>> connectionList = connections.stream()
                 .map(c -> {
+                    // Create a map with userId and username
+                    Map<String, Object> userMap = new HashMap<>();
                     if (c.getUser1().getUserId().equals(currentUser.getUserId())) {
-                        return c.getUser2().getUsername();
+                        userMap.put("userId", c.getUser2().getUserId());
+                        userMap.put("username", c.getUser2().getUsername());
                     } else {
-                        return c.getUser1().getUsername();
+                        userMap.put("userId", c.getUser1().getUserId());
+                        userMap.put("username", c.getUser1().getUsername());
                     }
+                    return userMap;
                 })
                 .collect(Collectors.toList());
-        return ResponseEntity.ok(connUsernames);
+        return ResponseEntity.ok(connectionList);
     }
 
     // POST endpoint to respond to recommendation
