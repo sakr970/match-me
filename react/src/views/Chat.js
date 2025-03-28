@@ -11,10 +11,8 @@ function Chat() {
     const [newMessage, setNewMessage] = useState('');
     const [currentUser, setCurrentUser] = useState(null);
     const stompClient = useRef(null);
-    // const backendUrl = `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.hostname}:8080`;
     const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
     const messageEndRef = useRef(null);
-    
 
     useEffect(() => {
 
@@ -61,8 +59,6 @@ function Chat() {
 
             stompClient.current.activate();
         }
-
-        
         
         fetchCurrentUser();
         fetchMessages();
@@ -75,7 +71,6 @@ function Chat() {
             }
         }
 
-
     }, [conversationId, backendUrl]);
 
     const sendMessage = async () => {
@@ -87,8 +82,6 @@ function Chat() {
                 senderId: currentUser.id,
                 content: newMessage
             };
-
-            
 
             stompClient.current.publish({
                 destination: `/app/conversation/${conversationId}/send`,
@@ -106,10 +99,6 @@ function Chat() {
         messageEndRef.current?.scrollIntoView({ behavior: "smooth"});
     }, [messages]);
 
-    
-    const getOtherPartyInfo = () => {
-
-    }
 
     return (
         <div className='chat'>
