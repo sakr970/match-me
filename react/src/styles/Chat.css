@@ -77,17 +77,19 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 1rem;
+    padding: 0.75rem;
     width: 100%;
     box-sizing: border-box;
 }
 
 .chat-input-container button {
     display: none;
+    
 }
 
 .chat-input-container button.visible {
     display: flex;
+
 }
 
 
@@ -100,13 +102,15 @@ input[type='text'] {
     height: 2rem;
     max-width: 100%;
     word-wrap: break-word;
+    font-size: 1rem;
 }
 
 button {
-    height: 2rem;
+    height: 30px;
+    width: 30px;
     padding: 0 1rem;
     border: none;
-    border-radius: 20px;
+    border-radius: 50%;
     background-color: #007bff;
     color: white;
     cursor: pointer;
@@ -114,6 +118,8 @@ button {
     align-items: center;
     justify-content: center;
     white-space: nowrap;
+    font-size: 1.25rem;
+    font-weight: bold;
 }
 
 button:hover {

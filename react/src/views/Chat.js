@@ -150,7 +150,7 @@ function Chat() {
                     className={newMessage.trim() ? 'visible' : ''}
                     onClick={sendMessage}
                     
-                >Send</button>
+                >↑</button>
             </div>
         </div>
     );
