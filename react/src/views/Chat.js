@@ -107,14 +107,24 @@ function Chat() {
     }, [messages]);
 
     
+    const getOtherPartyInfo = () => {
 
+    }
 
     return (
         <div className='chat'>
+            <div className='profile-container'>
+                <div className='profile-pic'>
+                    <img src='/profile.png'/>
+                </div>
+                <div className='profile-info'>
+                    <span className='profile-name'>name placeholder</span>
+                </div>
+            </div>
+
             <div className='messages'>
                 {messages.map((msg, index) => (
                     <div key={index} className={`message ${msg.senderId === currentUser?.id ? 'sent' : 'received'}`}>
-                        <div className='message-sender'>{msg.senderId}</div>
                         <div className='message-content'>{msg.content}</div>
                         <div className='message-time'>
                             {new Date(msg.timestamp).toLocaleTimeString()}
@@ -123,6 +133,7 @@ function Chat() {
                 ))}
                 <div ref={messageEndRef}></div>
             </div>
+
             <div className='chat-input-container'>
                 <input 
                     type='text'

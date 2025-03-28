@@ -47,6 +47,8 @@ function Inbox() {
         navigate("/login");
     };
 
+    
+
     return (
         <div className="inbox">
             <h1>Inbox</h1>
