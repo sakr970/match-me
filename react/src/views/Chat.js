@@ -146,7 +146,11 @@ function Chat() {
                         }
                     }}
                 />
-                <button onClick={sendMessage}>Send</button>
+                <button 
+                    className={newMessage.trim() ? 'visible' : ''}
+                    onClick={sendMessage}
+                    
+                >Send</button>
             </div>
         </div>
     );

@@ -82,6 +82,14 @@
     box-sizing: border-box;
 }
 
+.chat-input-container button {
+    display: none;
+}
+
+.chat-input-container button.visible {
+    display: flex;
+}
+
 
 
 input[type='text'] {
