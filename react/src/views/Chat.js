@@ -104,7 +104,7 @@ function Chat() {
         <div className='chat'>
             <div className='messages'>
                 {messages.map((msg, index) => (
-                    <div key={index} className={`message ${msg.sender === currentUser?.id ? 'sent' : 'received'}`}>
+                    <div key={index} className={`message ${msg.senderId === currentUser?.id ? 'sent' : 'received'}`}>
                         <div className='message-sender'>{msg.senderId}</div>
                         <div className='message-content'>{msg.content}</div>
                         <div className='message-time'>
