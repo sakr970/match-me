@@ -89,10 +89,21 @@
 
 .chat-input-container button.visible {
     display: flex;
+    height: 30px;
+    width: 30px;
+    padding: 0 1rem;
+    border: none;
+    border-radius: 50%;
+    background-color: #007bff;
+    color: white;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    font-size: 1.25rem;
+    font-weight: bold;
 
 }
-
-
 
 input[type='text'] {
     flex: 1;
@@ -103,25 +114,4 @@ input[type='text'] {
     max-width: 100%;
     word-wrap: break-word;
     font-size: 1rem;
-}
-
-button {
-    height: 30px;
-    width: 30px;
-    padding: 0 1rem;
-    border: none;
-    border-radius: 50%;
-    background-color: #007bff;
-    color: white;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    white-space: nowrap;
-    font-size: 1.25rem;
-    font-weight: bold;
-}
-
-button:hover {
-    background-color: #0056b3;
 }
