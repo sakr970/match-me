@@ -13,6 +13,7 @@ function Chat() {
     const stompClient = useRef(null);
     // const backendUrl = `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.hostname}:8080`;
     const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
+    const messageEndRef = useRef(null);
     
 
     useEffect(() => {
@@ -60,6 +61,8 @@ function Chat() {
 
             stompClient.current.activate();
         }
+
+        
         
         fetchCurrentUser();
         fetchMessages();
@@ -99,6 +102,12 @@ function Chat() {
         
     };
 
+    useEffect(() => {
+        messageEndRef.current?.scrollIntoView({ behavior: "smooth"});
+    }, [messages]);
+
+    
+
 
     return (
         <div className='chat'>
@@ -112,6 +121,7 @@ function Chat() {
                         </div>
                     </div>
                 ))}
+                <div ref={messageEndRef}></div>
             </div>
             <div className='chat-input-container'>
                 <input 
