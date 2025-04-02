@@ -7,6 +7,7 @@ import "./styles/App.css";
 import { RouteToUser, RouteToLogin } from "./auth/RouteGuards.js";
 import Inbox from "./views/Inbox.js";
 import Chat from "./views/Chat.js"
+import { WebSocketProvider } from './WebSocketContext.js'
 
 const AnimatedRoutes = () => {
   const location = useLocation();
@@ -41,9 +42,11 @@ const AnimatedRoutes = () => {
 
 function App() {
   return (
-    <Router>
-      <AnimatedRoutes />
-    </Router>
+    <WebSocketProvider>
+      <Router>
+        <AnimatedRoutes />
+      </Router>
+    </WebSocketProvider>
   );
 }
 

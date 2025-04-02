@@ -1,32 +1,18 @@
 import React, { useEffect, useState, useRef} from 'react';
 import { useParams } from 'react-router-dom';
 import { authFetch } from '../auth/authFetch'
-import SockJS from 'sockjs-client';
-import { Client } from '@stomp/stompjs';
 import '../styles/Chat.css';
+import { useWebSocket } from '../WebSocketContext';
 
 function Chat() {
     const { conversationId } = useParams();
     const [messages, setMessages] = useState([]);
     const [newMessage, setNewMessage] = useState('');
-    const [currentUser, setCurrentUser] = useState(null);
-    const stompClient = useRef(null);
+    const { currentUser, subscribe, send, isConnected } = useWebSocket();
     const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
     const messageEndRef = useRef(null);
 
     useEffect(() => {
-
-        const fetchCurrentUser = async () => {
-            try {
-                const response = await authFetch(`${backendUrl}/users/me`);
-                if (response.ok) {
-                    const userData = await response.json();
-                    setCurrentUser(userData);
-                }
-            } catch (error) {
-                console.error("Error fetching current user:", error);
-            }
-        }
 
         const fetchMessages = async () => {
             try {
@@ -41,56 +27,30 @@ function Chat() {
             
         }
 
-        const connectWebSocket = () => {
-            stompClient.current = new Client({
-                webSocketFactory: () => new SockJS(`${backendUrl}/ws`),
-                onConnect: () => {
-                    console.log("Connected to STOMP WebSocket");
-
-                    stompClient.current.subscribe(`/topic/conversation/${conversationId}`, (message) => {
-                        const receivedMessage = JSON.parse(message.body);
-                        setMessages((preMessages) => [...preMessages, receivedMessage]);
-                    });
-                },
-                onStompError: (error) => {
-                    console.error("STOMP connection error: ", error);
-                }
-            });
-
-            stompClient.current.activate();
-        }
-        
-        fetchCurrentUser();
         fetchMessages();
-        connectWebSocket();
+
+        //subscibing to conversation updates
+        const unsubscibe = subscribe(`/topic/conversation/${conversationId}`, (message) => {
+            setMessages((prevMessages) => [...prevMessages, message]);
+        });
 
         return () => {
-            if(stompClient.current) {
-                stompClient.current.deactivate();
-                console.log("Disconnected from Websocket!!!");
-            }
-        }
+            if (unsubscibe) unsubscibe();
+        };
 
-    }, [conversationId, backendUrl]);
+    }, [conversationId, backendUrl, subscribe]);
 
     const sendMessage = async () => {
-        console.log('sendMessage() was called in Chat.js');
-        if (!newMessage.trim() || !currentUser) return; //this is to prevent sending empty messages
+        if (!newMessage.trim() || !currentUser || !isConnected) return;
 
-        if (stompClient.current && stompClient.current.connected) {
-            const messageToSend = {
-                senderId: currentUser.id,
-                content: newMessage
-            };
+        const messageToSend = {
+            senderId: currentUser.id,
+            content: newMessage
+        };
 
-            stompClient.current.publish({
-                destination: `/app/conversation/${conversationId}/send`,
-                body: JSON.stringify(messageToSend)
-            });
-
+        const success = send(`/app/conversation/${conversationId}/send`, messageToSend);
+        if (success) {
             setNewMessage('');
-        } else {
-            console.error("STOMP client not connected");
         }
         
     };
