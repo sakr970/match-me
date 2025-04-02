@@ -122,7 +122,7 @@ export const WebSocketProvider = ({ children }) => {
             return false;
         }
 
-        stompClient.current.publishj({
+        stompClient.current.publish({
             destination,
             body: JSON.stringify(body)
         })
