@@ -1,0 +1,71 @@
+/* Ensure consistency with main page */
+.connections-container {
+  max-width: 90svw;
+  margin: auto;
+  padding-bottom: 10svh; /* Prevent content from being hidden by nav */
+  font-family: Arial, sans-serif;
+  color: white;
+}
+
+/* Scrollable list */
+.scrollable-list {
+  max-height: 40svh; /* Adjustable */
+  overflow-y: auto;
+  padding: 1svh;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Section headers */
+.section-header {
+  font-size: 1.6rem;
+  font-weight: bold;
+  cursor: pointer;
+  padding: 1.5svh 0;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+  display: flex;
+  justify-content: space-between;
+}
+
+/* List item styles */
+.list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5svh;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  transition: background 0.3s;
+}
+
+.list-item:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Button styles */
+button {
+  background-color: rgba(166, 177, 187, 0.3);
+  color: white;
+  border: none;
+  padding: 1svh 2svh;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.3s;
+  font-size: 1rem;
+}
+
+button:hover {
+  background-color: rgba(166, 177, 187, 0.5);
+}
+
+/* Mobile Responsive */
+@media (max-width: 600px) {
+  .scrollable-list {
+    max-height: 50svh;
+  }
+
+  button {
+    font-size: 0.9rem;
+    padding: 1svh;
+  }
+}

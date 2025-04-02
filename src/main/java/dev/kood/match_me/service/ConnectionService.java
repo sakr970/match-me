@@ -27,10 +27,24 @@ public class ConnectionService {
   public List<Connection> getPendingRecommendation(User user) {
     return connectionRepository.findByStatusAndUser(ConnectionStatus.WAITING, user)
         .stream()
-        .filter(
-            c -> (c.getUser1().getUserId().equals(user.getUserId()) && c.getUser1Response() == ResponseStatus.PENDING)
-                ||
-                (c.getUser2().getUserId().equals(user.getUserId()) && c.getUser2Response() == ResponseStatus.PENDING))
+        .filter(c -> (c.getUser1().getUserId().equals(user.getUserId()) &&
+            c.getUser1Response() == ResponseStatus.PENDING)
+            ||
+            (c.getUser2().getUserId().equals(user.getUserId()) &&
+                c.getUser2Response() == ResponseStatus.PENDING))
+        .collect(Collectors.toList());
+  }
+
+  public List<Connection> getOutstandRecommendationForUser(User user) {
+    return connectionRepository.findByStatusAndUser(ConnectionStatus.WAITING, user)
+        .stream()
+        .filter(c -> (c.getUser1().getUserId().equals(user.getUserId()) &&
+            c.getUser1Response() == ResponseStatus.PENDING &&
+            c.getUser2Response() == ResponseStatus.ACCEPTED)
+            ||
+            (c.getUser2().getUserId().equals(user.getUserId()) &&
+                c.getUser2Response() == ResponseStatus.PENDING) &&
+                c.getUser1Response() == ResponseStatus.ACCEPTED)
         .collect(Collectors.toList());
   }
 

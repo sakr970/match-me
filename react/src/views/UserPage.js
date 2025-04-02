@@ -2,8 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/UserPage.css";
 import { authFetch } from "../auth/authFetch.js";
-import Recommendations from "../Recommendations.js";
-import Connections from "../Connections.js";
+import Connections from "./Connections.js";
 
 const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
 
@@ -54,16 +53,15 @@ function UserPage() {
         </div>
       )}
       {activeTab === "connections" && <Connections />}
-      {activeTab === "recommendations" && <Recommendations />}
 
       <header className="buttons">
         <button onClick={() => handleTabClick("profile")}>
           <img src="/profile.png" alt="Profile" />
         </button>
-        <button onClick={() => handleTabClick("connections")}>
+        <button>
           <img src="/chat.png" alt="Chat" />
         </button>
-        <button onClick={() => handleTabClick("recommendations")}>
+        <button onClick={() => handleTabClick("connections")}>
           <img src="/connections.png" alt="Connections" />
         </button>
         <button>

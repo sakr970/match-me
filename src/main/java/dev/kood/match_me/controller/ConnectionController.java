@@ -5,6 +5,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import dev.kood.match_me.DTO.ConnectionDTO;
 import dev.kood.match_me.configuration.JwtUtil;
 import dev.kood.match_me.entities.Connection;
 import dev.kood.match_me.entities.Connection.ResponseStatus;
@@ -16,7 +17,7 @@ import java.util.stream.Collectors;
 
 @CrossOrigin(origins = "*")
 @RestController
-public class RecommendationController {
+public class ConnectionController {
     @Autowired
     private UserService userService;
 
@@ -32,56 +33,61 @@ public class RecommendationController {
         return userService.getUserByEmail(email);
     }
 
-    // GET /recommendations returns max 10 recommendations (only id)
+    // GET /recommendations returns max 10 recommendations
     @GetMapping("/recommendations")
-    public ResponseEntity<List<Map<String, Object>>> getRecommendations(@RequestHeader("Authorization") String token) {
+    public ResponseEntity<List<ConnectionDTO>> getRecommendations(@RequestHeader("Authorization") String token) {
         User currentUser = getCurrentUser(token);
-        List<Connection> pending = connectionService.getPendingRecommendation(currentUser);
-        List<Map<String, Object>> recommendations = pending.stream()
+        List<ConnectionDTO> recommendations = connectionService.getPendingRecommendation(currentUser)
+                .stream()
                 .sorted((c1, c2) -> {
-                    // sort by matching score (desc) then by distance (asc)
                     int comp = Integer.compare(c2.getMatchingScore(), c1.getMatchingScore());
                     if (comp == 0)
                         comp = Double.compare(c1.getDistance(), c2.getDistance());
                     return comp;
                 })
+                .limit(5) // limit to 10 users only
                 .map(c -> {
-                    // Create a map with userId and username
-                    Map<String, Object> userMap = new HashMap<>();
-                    if (c.getUser1().getUserId().equals(currentUser.getUserId())) {
-                        userMap.put("userId", c.getUser2().getUserId());
-                        userMap.put("username", c.getUser2().getUsername());
-                    } else {
-                        userMap.put("userId", c.getUser1().getUserId());
-                        userMap.put("username", c.getUser1().getUsername());
-                    }
-                    return userMap;
+                    User recommendedUser = c.getUser1().getUserId().equals(currentUser.getUserId()) ? c.getUser2()
+                            : c.getUser1();
+                    return new ConnectionDTO(recommendedUser.getUserId(),
+                            recommendedUser.getUsername());
                 })
-                .limit(10) // limit to 10 users only
                 .collect(Collectors.toList());
         return ResponseEntity.ok(recommendations);
     }
 
-    // GET /connections returns list of connected profiles (only id)
-    @GetMapping("/connections")
-    public ResponseEntity<List<Map<String, Object>>> getConnections(@RequestHeader("Authorization") String token) {
+    // GET /outstanding connection returns list of connected profiles
+    @GetMapping("/outstanding")
+    public ResponseEntity<List<ConnectionDTO>> getOutstandRecommendation(@RequestHeader("Authorization") String token) {
         User currentUser = getCurrentUser(token);
-        List<Connection> connections = connectionService.getConnectionForUser(currentUser);
-        List<Map<String, Object>> connectionList = connections.stream()
+        List<ConnectionDTO> connections = connectionService.getOutstandRecommendationForUser(currentUser)
+                .stream()
                 .map(c -> {
-                    // Create a map with userId and username
-                    Map<String, Object> userMap = new HashMap<>();
-                    if (c.getUser1().getUserId().equals(currentUser.getUserId())) {
-                        userMap.put("userId", c.getUser2().getUserId());
-                        userMap.put("username", c.getUser2().getUsername());
-                    } else {
-                        userMap.put("userId", c.getUser1().getUserId());
-                        userMap.put("username", c.getUser1().getUsername());
-                    }
-                    return userMap;
+                    User connectedUser = c.getUser1().getUserId().equals(currentUser.getUserId()) ? c.getUser2()
+                            : c.getUser1();
+                    return new ConnectionDTO(connectedUser.getUserId(),
+                            connectedUser.getUsername());
+
                 })
                 .collect(Collectors.toList());
-        return ResponseEntity.ok(connectionList);
+        return ResponseEntity.ok(connections);
+    }
+
+    // GET /connections returns list of connected profiles
+    @GetMapping("/connections")
+    public ResponseEntity<List<ConnectionDTO>> getConnections(@RequestHeader("Authorization") String token) {
+        User currentUser = getCurrentUser(token);
+        List<ConnectionDTO> connections = connectionService.getConnectionForUser(currentUser)
+                .stream()
+                .map(c -> {
+                    User connectedUser = c.getUser1().getUserId().equals(currentUser.getUserId()) ? c.getUser2()
+                            : c.getUser1();
+                    return new ConnectionDTO(connectedUser.getUserId(),
+                            connectedUser.getUsername());
+
+                })
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(connections);
     }
 
     // POST endpoint to respond to recommendation
