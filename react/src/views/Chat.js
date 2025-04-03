@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { authFetch } from '../auth/authFetch'
 import '../styles/Chat.css';
 import { useWebSocket } from '../WebSocketContext';
+import StatusIndicator from '../resusable-components/StatusIndicator';
 
 function Chat() {
     const { conversationId } = useParams();
@@ -11,6 +12,34 @@ function Chat() {
     const { currentUser, subscribe, send, isConnected } = useWebSocket();
     const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
     const messageEndRef = useRef(null);
+    const [otherUser, setOtherUser] = useState(null);
+
+    useEffect(() => {
+        const fetchConversationDetails = async () => {
+            try {
+                const response = await authFetch(`${backendUrl}/inbox/conversation/${conversationId}`);
+                if (response.ok) {
+                    const conversation = await response.json();
+                    //determining which user is the other person in the conversation
+                    const otherUserId = currentUser.id === conversation.user1Id ? conversation.user2Id : conversation.user1Id;
+                    const otherUserName = currentUser.id === conversation.user1Id ? conversation.user2Username : conversation.user1Username;
+                    
+                    setOtherUser({
+                        id: otherUserId,
+                        username: otherUserName
+                    });
+                }
+            } catch (error) {
+                console.error("Error fetching conversation details: ", error);
+            }
+        };
+
+        if(currentUser) {
+            fetchConversationDetails();
+        }
+    }, [conversationId, currentUser, backendUrl]);
+
+
 
     useEffect(() => {
 
@@ -64,10 +93,11 @@ function Chat() {
         <div className='chat'>
             <div className='profile-container'>
                 <div className='profile-pic'>
-                    <img src='/profile.png'/>
+                    <img src='/profile.png' alt='profile-pic'/>
                 </div>
                 <div className='profile-info'>
-                    <span className='profile-name'>name placeholder</span>
+                    <span className='profile-name'>{otherUser?.username || 'Loading...'}</span>
+                    {otherUser && <StatusIndicator userId={otherUser.id} />}
                 </div>
             </div>
 
