@@ -13,31 +13,43 @@ export const WebSocketProvider = ({ children }) => {
     const [currentUser, setCurrentUser] = useState(null);
     const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
     const subscriptions = useRef(new Map());
-
-    useEffect(() => {
+    
+    // Only attempt to connect if there's a token
+    const initializeWebSocket = () => {
         const token = localStorage.getItem("token");
-        if (!token) return;
+        if (!token) {
+            // Clear any existing connection/state if we don't have a token
+            if(stompClient.current) {
+                stompClient.current.deactivate();
+                setIsConnected(false);
+                setCurrentUser(null);
+            }
+            return;
+        }
 
-        //fetching the logged in user info
+        // Only fetch user and connect if not already connected
         const fetchCurrentUser = async () => {
             try {
                 const response = await authFetch(`${backendUrl}/users/me`);
                 if (response.ok) {
                     const userData = await response.json();
                     setCurrentUser(userData);
-                    connectWebSocket();
+                    connectWebSocket(token);
                 }
             } catch (error) {
                 console.error("Error fetching current user: ", error);
             }
         }
 
-        //connecting to WebSocket
-        const connectWebSocket = () => {
+        // Only connect if not already connected
+        const connectWebSocket = (token) => {
             if (stompClient.current?.connected) return;
 
             stompClient.current = new Client({
                 webSocketFactory: () => new SockJS(`${backendUrl}/ws`),
+                connectHeaders: {
+                    Authorization: `Bearer ${token}`
+                },
                 onConnect: () => {
                     console.log("Connected to WebSocket!");
                     setIsConnected(true);
@@ -47,51 +59,44 @@ export const WebSocketProvider = ({ children }) => {
                         subscribe(destination, callback);
                     }
                 },
-
                 onStompError: (error) => {
-                    console.error("WebSocket connection error: " ,error);
+                    console.error("WebSocket connection error: ", error);
                     setIsConnected(false);
                 },
-
                 onDisconnect: () => {
                     console.log("Disconnected from Websocket!");
                     setIsConnected(false);
                 }
-                
             });
 
             stompClient.current.activate();
         }
 
         fetchCurrentUser();
+    }
 
+    // Initialize on component mount and token changes
+    useEffect(() => {
+        initializeWebSocket();
+        
+        // Setup listener for token changes (login/logout events)
+        const handleStorageChange = (e) => {
+            if (e.key === 'token') {
+                initializeWebSocket();
+            }
+        };
+        
+        window.addEventListener('storage', handleStorageChange);
+        
+        // Cleanup function
         return () => {
-            if(stompClient.current) {
+            window.removeEventListener('storage', handleStorageChange);
+            if (stompClient.current) {
                 stompClient.current.deactivate();
                 setIsConnected(false);
             }
         };
     }, [backendUrl]);
-
-    //another useEffect to check for token changes to reconnect or disconnect
-    useEffect(() => {
-        const handleStorageChange = (e) => {
-            if(e.key === 'token') {
-                if(!e.newValue && stompClient.current) {
-                    //user logged out
-                    stompClient.current.deactivate();
-                    setIsConnected(false);
-                    setCurrentUser(null);
-                } else if (e.newValue && !stompClient.current?.connected) {
-                    //user logged in
-                    window.location.reload(); //reload to connect
-                }
-            }
-        };
-
-        window.addEventListener('storage', handleStorageChange);
-        return () => window.removeEventListener('storage', handleStorageChange);
-    }, []);
 
     //subscribe to a topic
     const subscribe = (destination, callback) => {

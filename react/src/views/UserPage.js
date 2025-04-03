@@ -10,6 +10,9 @@ function UserPage() {
   const navigate = useNavigate();
 
   useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (!token) return;
+    
  
     const fetchData = async () => {
       try {
