@@ -5,6 +5,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import lombok.Data;
 import java.util.List;
 
@@ -20,7 +21,10 @@ public class User {
     private String username;
     private String password;
 
+    @Transient
     private OnlineStatus onlineStatus = OnlineStatus.OFFLINE;   
+
+    @Transient
     private long lastActiveTimestamp; 
 
     //conversations where user is 'user1'

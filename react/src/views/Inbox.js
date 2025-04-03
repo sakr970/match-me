@@ -65,7 +65,7 @@ function Inbox() {
                                         : conversation.user1Username}
                                 </span>
                                 <StatusIndicator
-                                    userId={conversation=user1Username === userData.username
+                                    userId={conversation.user1Username === userData.username
                                         ? conversation.user2Id
                                         : conversation.user2Id
                                     }

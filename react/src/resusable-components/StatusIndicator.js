@@ -42,3 +42,5 @@ const StatusIndicator = ({ userId }) => {
         </div>
     )
 }
+
+export default StatusIndicator;
