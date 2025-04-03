@@ -85,12 +85,18 @@ export const WebSocketProvider = ({ children }) => {
                 initializeWebSocket();
             }
         };
+
+        const handleTokenUpdated = () => {
+            initializeWebSocket();
+        }
         
         window.addEventListener('storage', handleStorageChange);
+        window.addEventListener('tokenUpdated', handleTokenUpdated);
         
         // Cleanup function
         return () => {
             window.removeEventListener('storage', handleStorageChange);
+            window.removeEventListener('tokenUpdated', handleTokenUpdated)
             if (stompClient.current) {
                 stompClient.current.deactivate();
                 setIsConnected(false);
