@@ -20,6 +20,9 @@ public class User {
     private String username;
     private String password;
 
+    private OnlineStatus onlineStatus = OnlineStatus.OFFLINE;   
+    private long lastActiveTimestamp; 
+
     //conversations where user is 'user1'
     @OneToMany(mappedBy = "user1")
     private List<Conversation> conversationsInitiated;
@@ -70,4 +73,22 @@ public class User {
     public List<Conversation> getConversationsReceived() {
         return conversationsReceived;
     }
+
+    public OnlineStatus getOnlineStatus() {
+        return onlineStatus;
+    }
+
+    public void setOnlineStatus(OnlineStatus onlineStatus) {
+        this.onlineStatus = onlineStatus;
+    }
+
+    public long getLastActiveTimestamp() {
+        return lastActiveTimestamp;
+    }
+
+    public void setLastActiveTimestamp(long lastActiveTimestamp) {
+        this.lastActiveTimestamp = lastActiveTimestamp;
+    }
+
+
 }
