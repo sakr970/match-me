@@ -43,6 +43,7 @@ function SignIn() {
       } else {
         if (result.token) {
           localStorage.setItem("token", result.token);
+          window.dispatchEvent(new Event('tokenUpdated'));// added custom event dispatch. Listener is in WebSocketContext. That way we can establish a connection when user logs in. [Oskar]
         }
         alert(`Success: ${result.message || "Operation successful"}`);
         navigate("/users/me");
