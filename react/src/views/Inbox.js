@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { authFetch } from "../auth/authFetch";
 import "../styles/Inbox.css";
+import StatusIndicator from '../resusable-components/StatusIndicator';
 
 function Inbox() {
     const [conversations, setConversations] = useState([]);
@@ -63,6 +64,12 @@ function Inbox() {
                                         ? conversation.user2Username
                                         : conversation.user1Username}
                                 </span>
+                                <StatusIndicator
+                                    userId={conversation=user1Username === userData.username
+                                        ? conversation.user2Id
+                                        : conversation.user2Id
+                                    }
+                                />
                                 <span className="message-preview">
                                     <p>Latest message preview placeholder</p>
                                 </span>
