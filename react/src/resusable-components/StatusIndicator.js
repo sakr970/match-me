@@ -12,6 +12,9 @@ const StatusIndicator = ({ userId }) => {
         const fetchUserStatus = async () => {
             try {
                 const response = await fetch(`${backendUrl}/user-status/${userId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
                 });
                 if (response.ok) {
                     const status = await response.json();
