@@ -20,6 +20,7 @@ public class WebSocketEventListener {
         this.jwtUtil = jwtUtil;
     }
 
+    @SuppressWarnings("null") //ignore the null pointer accessor warnings here 
     @EventListener
     public void handleWebSocketConnectListener (SessionConnectEvent event) {
         StompHeaderAccessor headerAccessor = StompHeaderAccessor.wrap(event.getMessage());
@@ -39,6 +40,7 @@ public class WebSocketEventListener {
     public void handleWebSocketDisconnectListener (SessionDisconnectEvent event) {
         StompHeaderAccessor headerAccessor = StompHeaderAccessor.wrap(event.getMessage());
 
+        @SuppressWarnings("null")
         Long userId = (Long) headerAccessor.getSessionAttributes().get("userId");
 
 
