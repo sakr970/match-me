@@ -1,0 +1,32 @@
+function User({ user, location }) {
+    return (
+        user ? (
+            <div id="data">
+                {user.profilePicture && (
+                    <img src={`data:image/png;base64, ${user.profilePicture}`} alt="Profile" />
+                )}
+                <div id="contact">
+                    <b>Username:</b> <br />{user.username} <br />
+                    <b>Email:</b> <br />{user.email}
+                </div>
+                <div id="bio">"{user.bio || "None"}"</div>
+                <div id="likes"><b>Likes:</b> {user.likes?.join(", ") || "None"}</div>
+                
+                <div id="location">
+                    {location ? (
+                        <>
+                            <b>City:</b> {location.city}
+                        </>
+                    ) : "Fetching location..."}
+                </div>
+                <div>
+                    <button id="change" onClick={() => document.getElementById('edit').scrollIntoView({ behavior: 'smooth' })}>Edit Profile</button>
+                </div>
+            </div>
+        ) : (
+            <p>Loading user data...</p>
+        )
+    )
+}  
+
+export default User

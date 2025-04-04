@@ -3,7 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { authFetch } from "../../../auth/authFetch";
 import { backendUrl } from "../../../config";
 import "../../../styles/Profile.css"
-import { bioOptions } from "./options";
+import Options from "./options";
+import Photo from "./photo";
+import AboutMe from "./aboutMe";
+import User from "./user";
 
 
 function Profile() {
@@ -74,77 +77,7 @@ function Profile() {
         return () => clearInterval(interval);
     }, []);
 
-    const Options = () => {
-        const handleChange = (event) => {
-            const { name, value } = event.target;
-
-            switch (name) {
-                case "Favourite food type":
-                    setSelectedFood(value);
-                    break;
-                case "Favourite sport":
-                    setSelectedSport(value);
-                    break;
-                case "Favourite movie genre":
-                    setSelectedMovie(value);
-                    break;
-                case "Favourite music genre":
-                    setSelectedMusic(value);
-                    break;
-                case "Favourite animal":
-                    setSelectedAnimal(value);
-                    break;
-                case "Favourite vacation destination":
-                    setSelectedVacation(value);
-                    break;
-                case "Favourite season":
-                    setSelectedSeason(value);
-                    break;
-                case "Favourite car brand":
-                    setSelectedCar(value);
-                    break;
-                case "Favourite pet":
-                    setSelectedPet(value);
-                    break;
-                case "Favourite beverage":
-                    setSelectedBeverage(value);
-                    break;
-                default:
-                    break;
-            }
-        };
-
-        return (
-            bioOptions.map((option) => (
-                <fieldset key={option.name}>
-                    <legend>{option.name}</legend>
-                    {option.options.map((opt, index) => (
-                        <label key={index}>
-                            <input
-                                type="radio"
-                                name={option.name}
-                                value={opt}
-                                onChange={handleChange}
-                                checked={
-                                    (option.name === "Favourite food type" && selectedFood === opt) ||
-                                    (option.name === "Favourite sport" && selectedSport === opt) ||
-                                    (option.name === "Favourite movie genre" && selectedMovie === opt) ||
-                                    (option.name === "Favourite music genre" && selectedMusic === opt) ||
-                                    (option.name === "Favourite animal" && selectedAnimal === opt) ||
-                                    (option.name === "Favourite vacation destination" && selectedVacation === opt) ||
-                                    (option.name === "Favourite season" && selectedSeason === opt) ||
-                                    (option.name === "Favourite car brand" && selectedCar === opt) ||
-                                    (option.name === "Favourite pet" && selectedPet === opt) ||
-                                    (option.name === "Favourite beverage" && selectedBeverage === opt)
-                                }
-                            />
-                            {opt}
-                        </label>
-                    ))}
-                </fieldset>
-            ))
-        );
-    };
+    
 
     const handleEditProfile = async () => {
         const likes = [selectedFood, selectedSport, selectedMovie, selectedMusic, selectedAnimal, selectedVacation, selectedSeason, selectedCar, selectedPet, selectedBeverage];
@@ -176,86 +109,28 @@ function Profile() {
             console.error("Error updating profile:", error);
         }
     };
-    const User = () => {
-        return (
-            user ? (
-                <div id="data">
-                    {user.profilePicture && (
-                        <img src={`data:image/png;base64, ${user.profilePicture}`} alt="Profile" />
-                    )}
-                    <div id="contact">
-                        <b>Username:</b> <br />{user.username} <br />
-                        <b>Email:</b> <br />{user.email}
-                    </div>
-                    <div id="bio">"{user.bio || "None"}"</div>
-                    <div id="likes"><b>Likes:</b> {user.likes?.join(", ") || "None"}</div>
-                    
-                    <div id="location">
-                        {location ? (
-                            <>
-                                <b>City:</b> {location.city}
-                            </>
-                        ) : "Fetching location..."}
-                    </div>
-                    <div>
-                        <button id="change" onClick={() => document.getElementById('edit').scrollIntoView({ behavior: 'smooth' })}>Edit Profile</button>
-                    </div>
-                </div>
-            ) : (
-                <p>Loading user data...</p>
-            )
-        )
-    }
-    const AboutMe = () => {
-        return (
-            <fieldset>
-                <legend>About me</legend>
-                <textarea value={bio} onChange={handleBio}></textarea>
-            </fieldset>
-        )
-    }
-    const handleBio = (event) => {
-        event.preventDefault();
-        setBio(event.target.value)
-    }
-
-    const Photo = () => {
-        return (
-            <fieldset>
-                <legend>Picture</legend>
-                {preview ? (
-                    <img src={preview} alt="Preview" />
-                ) : user?.profilePicture ? (
-                    <img src={`data:image/png;base64, ${user.profilePicture}`} alt="Profile" />
-                ) : (
-                    <p>No profile picture</p>
-                )}
-                <input type="file" onChange={handleFileChange} />
-
-            </fieldset>
-        )
-    }
-
-    const handleFileChange = (event) => {
-        const uploadedFile = event.target.files[0];
-        setFile(uploadedFile);
-
-        if (uploadedFile) {
-            const objectUrl = URL.createObjectURL(uploadedFile);
-            setPreview(objectUrl);
-        }
-    };
 
     return (
         <div>
             <div className="page">
                 <section id="profile">
-                    <User></User>
+                    <User user={user} location={location}></User>
                 </section>
                 <section id="edit">
-                    <Photo></Photo>
-                    <AboutMe></AboutMe>
-                    <Options></Options>
+                    <Photo user={user} preview={preview} setFile={setFile} setPreview={setPreview}></Photo>
+                    <AboutMe bio={bio} setBio={setBio}></AboutMe>
+                    <Options
+                        selectedFood={selectedFood} setSelectedFood={setSelectedFood}
+                        selectedSport={selectedSport} setSelectedSport={setSelectedSport}
+                        selectedMovie={selectedMovie} setSelectedMovie={setSelectedMovie}
+                        selectedMusic={selectedMusic} setSelectedMusic={setSelectedMusic}
+                        selectedAnimal={selectedAnimal} setSelectedAnimal={setSelectedAnimal}
+                        selectedVacation={selectedVacation} setSelectedVacation={setSelectedVacation}
+                        selectedSeason={selectedSeason} setSelectedSeason={setSelectedSeason}
+                        selectedCar={selectedCar} setSelectedCar={setSelectedCar}
+                        selectedPet={selectedPet} setSelectedPet={setSelectedPet}
+                        selectedBeverage={selectedBeverage} setSelectedBeverage={setSelectedBeverage}
+                    />
                     <button onClick={handleEditProfile}>Edit Profile</button>
                 </section>
             </div>
