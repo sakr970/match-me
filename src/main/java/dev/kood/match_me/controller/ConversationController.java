@@ -60,6 +60,15 @@ public class ConversationController {
         return ResponseEntity.ok(conversationDTOs);
     }
 
+    @GetMapping("/conversations/{conversationId}")
+    public ResponseEntity<ConversationDTO> getConversation(@PathVariable Long conversationId) {
+        Conversation conversation = conversationService.getConversation(conversationId);
+
+        ConversationDTO conversationDTO = new ConversationDTO(conversation);
+        return ResponseEntity.ok(conversationDTO);
+
+    }
+
     @PostMapping("/createconvo")
     public ResponseEntity<ConversationDTO> createConversation(@RequestBody CreateConversation request) {
         try {

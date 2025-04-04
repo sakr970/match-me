@@ -27,6 +27,10 @@ public class ConversationService {
         return conversationRepository.existsByUser1AndUser2(userA, userB) || conversationRepository.existsByUser1AndUser2(userB, userA);
     }
 
+    public Conversation getConversation(Long conversationID) {
+        return conversationRepository.findById(conversationID).get();
+    }
+
     public Conversation createConversation(User userA, User userB) {
         if(conversationExists(userA, userB)) {
             throw new IllegalStateException("Conversation already exists between these users.");

@@ -72,11 +72,15 @@ export const WebSocketProvider = ({ children }) => {
             stompClient.current.activate();
         }
 
-        fetchCurrentUser();
+        
+            fetchCurrentUser();
+        
+        
     }
 
     // Initialize on component mount and token changes
     useEffect(() => {
+        
         initializeWebSocket();
         
         // Setup listener for token changes (login/logout events)

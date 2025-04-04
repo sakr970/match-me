@@ -17,7 +17,7 @@ function Chat() {
     useEffect(() => {
         const fetchConversationDetails = async () => {
             try {
-                const response = await authFetch(`${backendUrl}/inbox/conversation/${conversationId}`);
+                const response = await authFetch(`${backendUrl}/inbox/conversations/${conversationId}`);
                 if (response.ok) {
                     const conversation = await response.json();
                     //determining which user is the other person in the conversation
