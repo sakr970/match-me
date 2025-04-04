@@ -1,71 +1,84 @@
-/* Ensure consistency with main page */
-.connections-container {
-  max-width: 90svw;
-  margin: auto;
-  padding-bottom: 10svh; /* Prevent content from being hidden by nav */
-  font-family: Arial, sans-serif;
+/*body {
+  background: linear-gradient(to bottom, #024059, #012535);
   color: white;
-}
-
-/* Scrollable list */
-.scrollable-list {
-  max-height: 40svh; /* Adjustable */
-  overflow-y: auto;
-  padding: 1svh;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 10px;
-  background-color: rgba(255, 255, 255, 0.1);
-}
-
-/* Section headers */
-.section-header {
-  font-size: 1.6rem;
-  font-weight: bold;
-  cursor: pointer;
-  padding: 1.5svh 0;
-  border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
   display: flex;
-  justify-content: space-between;
-}
-
-/* List item styles */
-.list-item {
-  display: flex;
+  flex-direction: column;
   align-items: center;
+  min-height: 100vh;
+}
+*/
+.container {
+  height: 80svh;
+  width: 90svw;
+  display: flex;
+  flex-direction: column;
+  gap: 1svh;
+}
+
+.section {
+  background-color: rgba(255, 255, 255, 0.1);
+  padding: 15px;
+  border-radius: 10px;
+  width: 100%;
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.section h2 {
+  cursor: pointer;
+  text-align: center;
+  font-size: 1rem;
+  margin-bottom: 10px;
+}
+
+.list-container {
+  max-height: 30svh; /* Limits height but adapts */
+  overflow-y: auto;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+li {
+  display: flex;
   justify-content: space-between;
-  padding: 1.5svh;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  align-items: center;
+  padding: 1svh;
+  margin: 5px 0;
+  border-radius: 30px;
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+button {
+  background-color: #0084ff;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 5px;
+  cursor: pointer;
   transition: background 0.3s;
 }
 
-.list-item:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-}
-
-/* Button styles */
-button {
-  background-color: rgba(166, 177, 187, 0.3);
-  color: white;
-  border: none;
-  padding: 1svh 2svh;
-  border-radius: 10px;
-  cursor: pointer;
-  transition: 0.3s;
-  font-size: 1rem;
-}
-
 button:hover {
-  background-color: rgba(166, 177, 187, 0.5);
+  background-color: #005bb5;
 }
+/*
+@media (max-height: 15cm) and (min-aspect-ratio: 1/1) {
+  .container {
+    width: 90svh;
+    padding: 10px;
+  }
 
-/* Mobile Responsive */
-@media (max-width: 600px) {
-  .scrollable-list {
-    max-height: 50svh;
+  .section {
+    padding: 10px;
   }
 
   button {
-    font-size: 0.9rem;
-    padding: 1svh;
+    padding: 6px 10px;
   }
 }
+*/

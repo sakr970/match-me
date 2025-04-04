@@ -85,87 +85,87 @@ function Connections() {
   };
 
   return (
-    <div className="connections-container">
+    <div className="container">
       {/* Recommendations Section */}
-      <h2
-        className="section-header"
-        onClick={() => setShowRecommendations(!showRecommendations)}
-      >
-        Recommendations ({recommendations.length})
-      </h2>
-      {showRecommendations && (
-        <ul className="scrollable-list">
-          {recommendations.length === 0 ? (
-            <p>No recommendations available</p>
-          ) : (
-            recommendations.map(({ userId, username }) => (
-              <li className="list-item" key={userId}>
-                <span>{username}</span>
-                <button onClick={() => handleResponse(userId, "ACCEPTED")}>
-                  Connect
-                </button>
-                <button onClick={() => handleResponse(userId, "DECLINED")}>
-                  Ignore
-                </button>
-              </li>
-            ))
-          )}
-        </ul>
-      )}
+      <div className="section">
+        <h2 onClick={() => setShowRecommendations(!showRecommendations)}>
+          Recommendations ({recommendations.length})
+        </h2>
+        {showRecommendations && (
+          <div className="list-container">
+            <ul>
+              {recommendations.length === 0 ? (
+                <p>No recommendations available</p>
+              ) : (
+                recommendations.map(({ userId, username }) => (
+                  <li key={userId}>
+                    <span>{username}</span>
+                    <button onClick={() => handleResponse(userId, "ACCEPTED")}>
+                      Connect
+                    </button>
+                    <button onClick={() => handleResponse(userId, "DECLINED")}>
+                      Ignore
+                    </button>
+                  </li>
+                ))
+              )}
+            </ul>
+          </div>
+        )}
+      </div>
 
       {/* Outstanding Section */}
-      <h2
-        className="section-header"
-        onClick={() => setShowOutstanding(!showOutstanding)}
-      >
-        Outstanding recommendations ({outstanding.length})
-      </h2>
-      {showOutstanding && (
-        <ul className="scrollable-list">
-          {outstanding.length === 0 ? (
-            <p>No outstanding recommendations available</p>
-          ) : (
-            outstanding.map(({ userId, username }) => (
-              <li className="list-item" key={userId}>
-                <span>{username}</span>
-                <button onClick={() => handleResponse(userId, "ACCEPTED")}>
-                  Connect
-                </button>
-                <button onClick={() => handleResponse(userId, "DECLINED")}>
-                  Ignore
-                </button>
-              </li>
-            ))
-          )}
-        </ul>
-      )}
+      <div className="section">
+        <h2 onClick={() => setShowOutstanding(!showOutstanding)}>
+          Outstanding ({outstanding.length})
+        </h2>
+        {showOutstanding && (
+          <div className="list-container">
+            <ul>
+              {outstanding.length === 0 ? (
+                <p>No outstanding recommendations available</p>
+              ) : (
+                outstanding.map(({ userId, username }) => (
+                  <li key={userId}>
+                    <span>{username}</span>
+                    <button onClick={() => navigate(`/profile/${userId}`)}>
+                      View Profile
+                    </button>
+                  </li>
+                ))
+              )}
+            </ul>
+          </div>
+        )}
+      </div>
 
       {/* Connections Section */}
-      <h2
-        className="section-header"
-        onClick={() => setShowConnections(!showConnections)}
-      >
-        Connections ({connections.length})
-      </h2>
-      {showConnections && (
-        <ul className="scrollable-list">
-          {connections.length === 0 ? (
-            <p>No connections found</p>
-          ) : (
-            connections.map(({ userId, username }) => (
-              <li className="list-item" key={userId}>
-                <span>{username}</span>
-                <button onClick={() => navigate(`/profile/${userId}`)}>
-                  View Profile
-                </button>
-                <button onClick={() => navigate(`/chat/${userId}`)}>
-                  Chat
-                </button>
-              </li>
-            ))
-          )}
-        </ul>
-      )}
+      <div className="section">
+        <h2 onClick={() => setShowConnections(!showConnections)}>
+          Connections ({connections.length})
+        </h2>
+        {showConnections && (
+          <div className="list-container">
+            <ul>
+              {connections.length === 0 ? (
+                <p>No connections found</p>
+              ) : (
+                connections.map(({ userId, username }) => (
+                  <li key={userId}>
+                    <span>{username}</span>
+                    <button onClick={() => navigate(`/profile/${userId}`)}>
+                      View Profile
+                    </button>
+                    <button onClick={() => navigate(`/chat/${userId}`)}>
+                      Chat
+                    </button>
+                  </li>
+                ))
+              )}
+            </ul>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
