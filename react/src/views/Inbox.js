@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { authFetch } from "../auth/authFetch";
 import "../styles/Inbox.css";
 import StatusIndicator from '../resusable-components/StatusIndicator';
+import NavButtons from "../resusable-components/NavButtons";
 
 function Inbox() {
     const [conversations, setConversations] = useState([]);
@@ -52,6 +53,7 @@ function Inbox() {
     
 
     return (
+        <div>
         <div className="inbox">
             <h1>Inbox</h1>
             {conversations.length > 0 ? (
@@ -82,23 +84,9 @@ function Inbox() {
                 <p>No conversations found.</p>
             )}
 
-            <header className="buttons">
-                <button>
-                    <img src="/profile.png" alt="Profile" />
-                </button>
-                <button onClick={() => navigate("/inbox")}>
-                    <img src="/chat.png" alt="Chat" />
-                </button>
-                <button>
-                    <img src="/connections.png" alt="Connections" />
-                </button>
-                <button>
-                    <img src="/options.png" alt="Options" />
-                </button>
-                <button onClick={handleLogout}>
-                    <img src="/logout.png" alt="Logout" />
-                </button>
-            </header>
+            
+        </div>
+            <NavButtons />
         </div>
 
         

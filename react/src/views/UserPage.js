@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/UserPage.css";
 import { authFetch } from "../auth/authFetch.js";
+import NavButtons from "../resusable-components/NavButtons.js";
 
 const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
 
@@ -36,12 +37,6 @@ function UserPage() {
   }, [navigate]);
   
 
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    window.dispatchEvent(new Event('tokenRemoved'))
-    navigate("/login");
-  };
-
   return (
     <div className="userPage">
       <h1>User Page</h1>
@@ -53,23 +48,9 @@ function UserPage() {
       ) : (
         <p>Loading user data...</p>
       )}
-      <header className="buttons">
-        <button>
-          <img src="/profile.png" alt="Profile" />
-        </button>
-        <button onClick={() => navigate("/inbox")}>
-          <img src="/chat.png" alt="Chat" />
-        </button>
-        <button>
-          <img src="/connections.png" alt="Connections" />
-        </button>
-        <button>
-          <img src="/options.png" alt="Options" />
-        </button>
-        <button onClick={handleLogout}>
-          <img src="/logout.png" alt="Logout" />
-        </button>
-      </header>
+      <div>
+        <NavButtons />
+      </div>
     </div>
   );
 }
