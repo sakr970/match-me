@@ -11,9 +11,11 @@ const StatusIndicator = ({ userId }) => {
 
         const fetchUserStatus = async () => {
             try {
-                const response = await fetch(`${backendUrl}/user-status/${userId}`);
+                const response = await fetch(`${backendUrl}/user-status/${userId}`, {
+                });
                 if (response.ok) {
-                    const status = await response.text();
+                    const status = await response.json();
+                    console.log("Response: ", status);
                     setIsOnline(status === 'ONLINE');
                 }
             } catch (error) {

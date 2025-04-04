@@ -31,6 +31,7 @@ public class UserStatusService {
             user.setLastActiveTimestamp(System.currentTimeMillis());
             userRepository.save(user);
             activeUsers.put(id, user.getId());
+            System.out.println("Added user " + id + " to connected");
 
             broadcastStatusChange(user.getId(), OnlineStatus.ONLINE);
         }
@@ -56,6 +57,10 @@ public class UserStatusService {
     }
 
     public OnlineStatus getUserStatus(Long userId) {
+        if (activeUsers.containsKey(userId)) {
+            return OnlineStatus.ONLINE;
+        }
+
         User user = userRepository.findById(userId).orElse(null);
         return user != null ? user.getOnlineStatus() : OnlineStatus.OFFLINE;
     }

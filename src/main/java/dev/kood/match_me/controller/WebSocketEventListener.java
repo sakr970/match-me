@@ -6,7 +6,6 @@ import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.messaging.SessionConnectedEvent;
 import org.springframework.web.socket.messaging.SessionDisconnectEvent;
-
 import dev.kood.match_me.configuration.JwtUtil;
 import dev.kood.match_me.service.UserStatusService;
 
@@ -23,6 +22,7 @@ public class WebSocketEventListener {
 
     @EventListener
     public void handleWebSocketConnectListener (SessionConnectedEvent event) {
+        System.out.println("WebSocketConnectListener triggered!!!");
         StompHeaderAccessor headerAccessor = StompHeaderAccessor.wrap(event.getMessage());
         String token = headerAccessor.getFirstNativeHeader("Authorization");
 
