@@ -31,13 +31,13 @@ public class UserStatusService {
             user.setLastActiveTimestamp(System.currentTimeMillis());
             userRepository.save(user);
             activeUsers.put(id, user.getId());
-            System.out.println("Added user " + id + " to connected");
 
             broadcastStatusChange(user.getId(), OnlineStatus.ONLINE);
         }
     }
 
     public void userDisconnected(Long id) {
+        System.out.println("userDisconnect called in UserStatusService!!");
         User user = userRepository.findById(id).orElse(null);
         if (user != null) {
             user.setOnlineStatus(OnlineStatus.OFFLINE);

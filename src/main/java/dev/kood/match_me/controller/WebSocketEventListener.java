@@ -24,14 +24,12 @@ public class WebSocketEventListener {
     public void handleWebSocketConnectListener (SessionConnectEvent event) {
         StompHeaderAccessor headerAccessor = StompHeaderAccessor.wrap(event.getMessage());
         String token = headerAccessor.getFirstNativeHeader("Authorization");
-        System.out.println("Token value: " + token);
 
         if (token != null && token.startsWith("Bearer ")) {
             token = token.substring(7);
             if (jwtUtil.validateToken(token)) {
                 Long userId = jwtUtil.extractUserId(token);
                 userStatusService.userConnected(userId);
-                System.out.println("User " + userId + " given to userStatus.userCOnnected");
             }
         }
     }
