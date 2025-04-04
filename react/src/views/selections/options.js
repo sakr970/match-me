@@ -28,7 +28,7 @@ function Options() {
                 .then((response) => {
                     if (response.ok) {
                         Swal.fire("Deleted!", "Your account has been deleted.", "success");
-                        navigate("/login");
+                        navigate("/signin");
                     } else {
                         Swal.fire("Error", "Failed to delete user.", "error");
                     }
