@@ -18,7 +18,6 @@ const StatusIndicator = ({ userId }) => {
                 });
                 if (response.ok) {
                     const status = await response.json();
-                    console.log("Response: ", status);
                     setIsOnline(status === 'ONLINE');
                 }
             } catch (error) {

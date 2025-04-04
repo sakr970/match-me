@@ -37,7 +37,6 @@ public class UserStatusService {
     }
 
     public void userDisconnected(Long id) {
-        System.out.println("userDisconnect called in UserStatusService!!");
         User user = userRepository.findById(id).orElse(null);
         if (user != null) {
             user.setOnlineStatus(OnlineStatus.OFFLINE);

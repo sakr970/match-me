@@ -38,7 +38,6 @@ public class WebSocketEventListener {
     @EventListener
     public void handleWebSocketDisconnectListener (SessionDisconnectEvent event) {
         StompHeaderAccessor headerAccessor = StompHeaderAccessor.wrap(event.getMessage());
-        String sessionId = headerAccessor.getSessionId();
 
         Long userId = (Long) headerAccessor.getSessionAttributes().get("userId");
 
