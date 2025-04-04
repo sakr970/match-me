@@ -51,7 +51,6 @@ export const WebSocketProvider = ({ children }) => {
                     Authorization: `Bearer ${token}`
                 },
                 onConnect: () => {
-                    console.log("Connected to WebSocket!");
                     setIsConnected(true);
 
                     // reconnect any subscriptions that were registered
@@ -64,7 +63,6 @@ export const WebSocketProvider = ({ children }) => {
                     setIsConnected(false);
                 },
                 onDisconnect: () => {
-                    console.log("Disconnected from Websocket!");
                     setIsConnected(false);
                 }
             });
@@ -93,14 +91,24 @@ export const WebSocketProvider = ({ children }) => {
         const handleTokenUpdated = () => {
             initializeWebSocket();
         }
+
+        const handleTokenRemoved = () => {
+            if(stompClient.current) {
+                stompClient.current.deactivate();
+                setIsConnected(false);
+                setCurrentUser(null);
+            }
+        }
         
         window.addEventListener('storage', handleStorageChange);
         window.addEventListener('tokenUpdated', handleTokenUpdated);
+        window.addEventListener('tokenRemoved', handleTokenRemoved);
         
         // Cleanup function
         return () => {
             window.removeEventListener('storage', handleStorageChange);
-            window.removeEventListener('tokenUpdated', handleTokenUpdated)
+            window.removeEventListener('tokenUpdated', handleTokenUpdated);
+            window.addEventListener('tokenRemoved', handleTokenRemoved);
             if (stompClient.current) {
                 stompClient.current.deactivate();
                 setIsConnected(false);

@@ -45,6 +45,7 @@ function Inbox() {
 
     const handleLogout = () => {
         localStorage.removeItem("token");
+        window.dispatchEvent(new Event('tokenRemoved'));
         navigate("/login");
     };
 
