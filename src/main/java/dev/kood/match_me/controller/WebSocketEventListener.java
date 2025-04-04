@@ -29,6 +29,7 @@ public class WebSocketEventListener {
             token = token.substring(7);
             if (jwtUtil.validateToken(token)) {
                 Long userId = jwtUtil.extractUserId(token);
+                headerAccessor.getSessionAttributes().put("userId", userId);
                 userStatusService.userConnected(userId);
             }
         }
@@ -37,14 +38,13 @@ public class WebSocketEventListener {
     @EventListener
     public void handleWebSocketDisconnectListener (SessionDisconnectEvent event) {
         StompHeaderAccessor headerAccessor = StompHeaderAccessor.wrap(event.getMessage());
-        String token = headerAccessor.getFirstNativeHeader("Authorization");
+        String sessionId = headerAccessor.getSessionId();
 
-        if (token != null && token.startsWith("Bearer ")) {
-            token = token.substring(7);
-            if (jwtUtil.validateToken(token)) {
-                Long userId = jwtUtil.extractUserId(token);
-                userStatusService.userDisconnected(userId);
-            }
+        Long userId = (Long) headerAccessor.getSessionAttributes().get("userId");
+
+
+        if (userId != null) {
+            userStatusService.userDisconnected(userId);
         }
     }
     
