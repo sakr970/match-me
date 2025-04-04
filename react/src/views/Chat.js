@@ -4,6 +4,7 @@ import { authFetch } from '../auth/authFetch'
 import '../styles/Chat.css';
 import { useWebSocket } from '../WebSocketContext';
 import StatusIndicator from '../resusable-components/StatusIndicator';
+import NavButtons from '../resusable-components/NavButtons';
 
 function Chat() {
     const { conversationId } = useParams();
@@ -101,7 +102,7 @@ function Chat() {
                 </div>
             </div>
 
-            <div className='messages'>
+            <div className='chat-messages'>
                 {messages.map((msg, index) => (
                     <div key={index} className={`message ${msg.senderId === currentUser?.id ? 'sent' : 'received'}`}>
                         <div className='message-content'>{msg.content}</div>
@@ -115,6 +116,7 @@ function Chat() {
 
             <div className='chat-input-container'>
                 <input 
+                    className='chat-input'
                     type='text'
                     value={newMessage}
                     onChange={(e) => setNewMessage(e.target.value)}
@@ -126,11 +128,12 @@ function Chat() {
                     }}
                 />
                 <button 
-                    className={newMessage.trim() ? 'visible' : ''}
+                    className={`send-button ${newMessage.trim() ? 'visible' : ''}`}
                     onClick={sendMessage}
                     
                 >↑</button>
             </div>
+            <NavButtons />
         </div>
     );
 }

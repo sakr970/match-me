@@ -1,85 +1,139 @@
-.nav-buttons img {
-    width: 4svh;
-    height: 4svh;
+.nav-buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: white;
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
+  padding: 0.75rem 1.5rem;
+  z-index: 1000;
+  border: 1px solid rgb(200, 199, 199);
+  gap: 1rem;
+  backdrop-filter: blur(8px);
+}
+
+@media (prefers-color-scheme: dark) {
+  .nav-buttons {
+    background-color: rgba(30, 41, 59, 0.8);
+  }
 }
 
 .nav-buttons button {
-    padding: 2svh;
-    margin: 0;
-    background-color: transparent;
-    border: 0;
+  background-color: transparent;
+  padding: 0.75rem;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  transition: all var(--transition-fast);
+  border-radius: 16px;
 }
 
 .nav-buttons button:hover {
-    transform: scale(1.2);
+  transform: scale(1.1);
+  background-color: rgb(213, 243, 241);
 }
 
-.nav-buttons .buttons {
-    display: flex;
-    position: absolute;
-    gap: 3svh;
-    background-color: rgba(166, 177, 187, 0.178);
-    padding: 1svh;
-    border-radius: 30px;
-    bottom: 2svh;
-    left: 50%;
-    transform: translateX(-50%);
-    justify-content: center;
+.nav-buttons img {
+  width: 1.75rem;
+  height: 1.75rem;
+  opacity: 0.8;
 }
 
-@media (max-height: 15cm) and (min-aspect-ratio: 1/1) {
-    .nav-buttons .buttons {
-        display: flex;
-        position: absolute;
-        flex-direction: column;
-        height: 100svh;
-        gap: 3svh;
-        background-color: rgba(241, 241, 241, 0.514);
-        padding: 3svh;
-        border-radius: 30px;
-        bottom: 0svh;
-        left: 0%;
-        transform: translateX(0);
-    }
-    .nav-buttons img {
-        width: 7svh;
-        height: 7svh;
-    }
-    
-    .nav-buttons button {
-        padding: 2svh;
-        margin: 2svh;
-        background-color: transparent;
-        border: 0;
-    }
+@media (max-width: 768px) {
+  .nav-buttons {
+    width: 90%;
+    justify-content: space-between;
+    padding: 0.5rem 1rem;
+  }
+
+  .nav-buttons img {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
 }
 
-@media(max-aspect-ratio: 1/1){
-    .nav-buttons img {
-        width: 6svw;
-        height: 6svw;
-    }
-    
-    .nav-buttons button {
-        padding: 4svw;
-        margin: 0;
-        background-color: transparent;
-        border: 0;
-    }
+@media (max-width: 480px) {
+  .nav-buttons {
+      bottom: 1rem;
+      padding: 0.5rem;
+      gap: 0.5rem;
+  }
+  
+  .nav-buttons button {
+      padding: 0.5rem;
+  }
+  
+  .nav-buttons img {
+      width: 1.25rem;
+      height: 1.25rem;
+  }
+}
 
-    .nav-buttons button:hover {
-        transform: scale(1.2);
-    }
-    
-    .nav-buttons .buttons {
-        display: flex;
-        position: fixed;
-        gap: 3svw;
-        width:90svw;
-        padding: 1svw;
-        border-radius: 30px;
-        left: 50%;
-        transform: translateX(-50%);
-        justify-content: center;
-    }
+
+
+
+.nav-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-md);
+  background-color: var(--bg-card);
+  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-lg);
+}
+
+.nav-logo {
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--primary);
+}
+
+.nav-links {
+  display: flex;
+  gap: var(--space-md);
+}
+
+.nav-link {
+  color: var(--text);
+  text-decoration: none;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+}
+
+.nav-link:hover, .nav-link.active {
+  color: var(--primary);
+  background-color: rgba(52, 152, 219, 0.1);
+}
+
+.nav-button {
+  background-color: var(--primary);
+  color: white;
+  border: none;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.nav-button:hover {
+  background-color: var(--primary-dark);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 768px) {
+  .nav-container {
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+  
+  .nav-links {
+    width: 100%;
+    justify-content: space-around;
+  }
 }

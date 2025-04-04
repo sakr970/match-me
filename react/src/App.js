@@ -3,6 +3,8 @@ import { BrowserRouter as Router, Route, Routes, useLocation } from "react-route
 import MainPage from "./views/MainPage.js";
 import SignIn from "./views/LogIn.js";
 import UserPage from "./views/UserPage.js";
+import "./styles/theme.css";
+import "./styles/index.css";
 import "./styles/App.css";
 import { RouteToUser, RouteToLogin } from "./auth/RouteGuards.js";
 import Inbox from "./views/Inbox.js";
