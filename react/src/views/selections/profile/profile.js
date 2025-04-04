@@ -150,10 +150,12 @@ function Profile() {
         const likes = [selectedFood, selectedSport, selectedMovie, selectedMusic, selectedAnimal, selectedVacation, selectedSeason, selectedCar, selectedPet, selectedBeverage];
         const formData = new FormData();
         const city = location.city;
+        const coordinates = `${location.latitude},${location.longitude}`;
 
         formData.append("likes", likes);
         formData.append("bio", bio);
         formData.append("location", city);
+        formData.append("coordinates", coordinates);
 
         if (file) {
             formData.append("file", file);
@@ -213,6 +215,7 @@ function Profile() {
         )
     }
     const handleBio = (event) => {
+        event.preventDefault();
         setBio(event.target.value)
     }
 

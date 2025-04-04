@@ -79,7 +79,8 @@ public class UserController {
             @RequestParam(value = "file", required = false) MultipartFile file,
             @RequestParam(value = "likes", required = false) List<String> likes,
             @RequestParam(value = "bio", required = false) String bio,
-            @RequestParam(value = "location", required = false) String location) {
+            @RequestParam(value = "location", required = false) String location,
+            @RequestParam(value = "coordinates", required = false) String coordinates) {
         
         try {
             String jwtToken = token.replace("Bearer ", "");
@@ -112,6 +113,9 @@ public class UserController {
             }
             if (location != null && !location.isEmpty()) {
                 user.setLocation(location);
+            }
+            if (coordinates != null && !coordinates.isEmpty()) {
+                user.setCoordinates(coordinates);
             }
             userService.updateUser(user);
 

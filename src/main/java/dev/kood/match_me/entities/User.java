@@ -24,4 +24,5 @@ public class User {
     private String profilePicture;
     private String bio;
     private String location;
+    private String coordinates;
 }
