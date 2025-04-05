@@ -1,0 +1,133 @@
+package dev.kood.match_me.configuration;
+
+import java.util.*;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Component;
+
+import dev.kood.match_me.entities.Connection;
+import dev.kood.match_me.entities.Connection.ConnectionStatus;
+import dev.kood.match_me.entities.Connection.ResponseStatus;
+import dev.kood.match_me.entities.User;
+import dev.kood.match_me.repository.ConnectionRepository;
+import dev.kood.match_me.repository.UserRepository;
+import jakarta.annotation.PostConstruct;
+
+@Component
+public class UserGenerator {
+
+	@Autowired
+	private UserRepository userRepository;
+
+	@Autowired
+	private ConnectionRepository connectionRepository;
+
+	@Autowired
+	private BCryptPasswordEncoder passwordEncoder;
+
+	private static final List<String[]> INTERESTS = Arrays.asList(
+        new String[]{"Pizza", "Sushi", "Burger", "Pasta"}, 
+        new String[]{"Football", "Basketball", "Tennis", "Volleyball"},
+        new String[]{"Action", "Comedy", "Drama", "Horror"},
+        new String[]{"Pop", "Rock", "Jazz", "Electronic"},
+        new String[]{"Dog", "Cat", "Horse", "Bird"},
+        new String[]{"Beach", "Mountain", "City", "Desert"},
+        new String[]{"Spring", "Summer", "Fall", "Winter"},
+        new String[]{"Toyota", "Honda", "Ford", "Chevrolet"},
+        new String[]{"Dog", "Cat", "Hamster", "Rabbit"},
+        new String[]{"Coffee", "Tea", "Milk", "Water"}
+    );
+
+	private static final List<String> CITIES = Arrays.asList(
+			"Tallinn", "Tartu");
+
+	private static final Random RANDOM = new Random();
+
+	@PostConstruct
+	public void generateUsers() {
+
+		if (userRepository.count() > 0)
+			return; // Skip if users already exist
+
+		List<User> users = new ArrayList<>();
+
+		for (int i = 1; i < 10; i++) {
+			String email = "user" + i + "@example.com";
+
+			// Create and save the basic User data.
+			User user = new User();
+			user.setEmail(email); // user1@example.com
+			user.setUsername("user" + i); // user1
+			user.setPassword(passwordEncoder.encode("password" + i)); // password1
+
+			// Random select city and set latitude and longitude
+			String city = CITIES.get(RANDOM.nextInt(CITIES.size()));
+			double[] latLong = getLatLong(city);
+			user.setCity(city);
+			user.setLatitude(latLong[0]);
+			user.setLongitude(latLong[1]);
+			user.setBio("I am a " + getRandomInterests().get(0) + " living in " + city);
+
+			// Random select 5 interests
+			List<String> interests = getRandomInterests();
+			user.setLikes(interests);
+
+			users.add(user);
+		}
+		userRepository.saveAll(users);
+
+		// Create connections between users
+		generateConnections(users);
+	}
+
+	private double[] getLatLong(String city) {
+		switch (city) {
+			case "Tallinn":
+				return new double[] { 59.4381, 24.7369 };
+			case "Tartu":
+				return new double[] { 58.3806, 26.7251 };
+			default:
+				return new double[] { 0.0, 0.0 };
+		}
+	}
+
+	private List<String> getRandomInterests() {
+        List<String> selectedInterests = new ArrayList<>();
+
+        for (String[] category : INTERESTS) {
+            String selectedInterest = category[RANDOM.nextInt(category.length)];
+            selectedInterests.add(selectedInterest);
+        }
+
+        return selectedInterests;
+    }
+	private void generateConnections(List<User> users) {
+		List<Connection> possibleConnections = new ArrayList<>();
+
+		for (User user1 : users) {
+			for (User user2 : users) {
+				if (user1.getId() < user2.getId()) {
+					int score = ScoreUtils.matchingScore(user1, user2);
+					double distance = calculateDistance(user1, user2);
+
+					Connection connection = new Connection();
+					connection.setUser1(user1);
+					connection.setUser2(user2);
+					connection.setMatchingScore(score);
+					connection.setDistance(distance);
+					connection.setUser1Response(ResponseStatus.PENDING);
+					connection.setUser2Response(ResponseStatus.PENDING);
+					connection.setStatus(ConnectionStatus.WAITING);
+
+					possibleConnections.add(connection);
+				}
+			}
+			connectionRepository.saveAll(possibleConnections);
+		}
+	}
+
+	private double calculateDistance(User user1, User user2) {
+		return GeoUtils.distanceInKm(user1.getLatitude(), user1.getLongitude(), user2.getLatitude(), user2.getLongitude());
+	}
+}

@@ -1,26 +1,23 @@
 package dev.kood.match_me.DTO;
+
+import java.util.List;
+import lombok.Data;
+
+@Data
 public class UserDTO {
     private String email;
     private String username;
+    private List<String> likes;
+    private String profilePicture;
+    private String bio;
+    private String city;
 
-    public UserDTO(String username, String email) {
+    public UserDTO(String username, String email, List<String> likes, String profilePicture, String bio, String city) {
         this.username = username;
         this.email = email;
-    }
-    // Getters and Setters
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public String getUsername() {
-        return username;
-    }
-
-    public void setUsername(String username) {
-        this.username = username;
+        this.likes = likes;
+        this.profilePicture = profilePicture;
+        this.bio = bio;
+        this.city = city;
     }
 }

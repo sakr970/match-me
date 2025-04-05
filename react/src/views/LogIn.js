@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import "../styles/Login.css";
 import { useNavigate } from "react-router-dom";
+import { backendUrl } from "../config.js";
 
 function SignIn() {
   const [email, setEmail] = useState("");
@@ -8,7 +9,6 @@ function SignIn() {
   const [password, setPassword] = useState("");
   const [isSignUp, setIsSignUp] = useState(false);
   const navigate = useNavigate();
-  const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
 
   // Toggle between Sign In and Sign Up
   const toggleForm = () => {
@@ -21,7 +21,7 @@ function SignIn() {
 
     const endpoint = isSignUp
       ? `${backendUrl}/users/create`
-      : `${backendUrl}/users/login`;
+      : `${backendUrl}/users/signin`;
 
     const payload = isSignUp
       ? { username, email, password }
@@ -44,8 +44,8 @@ function SignIn() {
         if (result.token) {
           localStorage.setItem("token", result.token);
         }
-        alert(`Success: ${result.message || "Operation successful"}`);
-        navigate("/users/me");
+        console.log(`Success: ${result.message || "Operation successful"}`);
+        navigate("/home");
         setUsername("");
         setPassword("");
         setEmail("");

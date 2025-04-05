@@ -1,0 +1,73 @@
+.container {
+  height: 80vh;
+  width: 90vw;
+  display: flex;
+  flex-direction: column;
+  gap: 1vh;
+}
+
+.container .section {
+  background-color: rgba(255, 255, 255, 0.1);
+  padding: 15px;
+  border-radius: 10px;
+  width: 100%;
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.container .section h2 {
+  cursor: pointer;
+  text-align: center;
+  font-size: 1rem;
+  margin-bottom: 10px;
+}
+
+.container .list-container {
+  max-height: 30vh;
+  overflow-y: auto;
+}
+
+.container ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.container li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1vh;
+  margin: 5px 0;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+.container .username {
+  flex-grow: 1;
+  font-size: 1rem;
+  font-weight: bold;
+}
+
+.container .button-group {
+  display: flex;
+  gap: 10px;
+}
+
+.container button {
+  background-color: #0084ff;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: bold;
+}
+
+.container button:hover {
+  background-color: #005bb5;
+  transform: scale(1.05);
+}
+
+.container button:active {
+  transform: scale(0.95);
+}

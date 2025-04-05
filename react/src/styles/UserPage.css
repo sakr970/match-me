@@ -1,84 +1,98 @@
 .userPage img {
-    width: 4svh;
-    height: 4svh;
+  width: 3.5svh;
+  height: 3.5svh;
+  margin-bottom: 2svh;
+}
+
+.userPage {
+  display: flex;
+  flex-direction: row-reverse;
+  height: 100svh;
+  width: 100svw;
 }
 
 .userPage button {
-    padding: 2svh;
-    margin: 0;
-    background-color: transparent;
-    border: 0;
+  margin: 0;
+  background-color: transparent;
+  border: 0;
 }
 
 .userPage button:hover {
-    transform: scale(1.2);
+  transform: scale(1.2);
+}
+
+.userPage .screen {
+  flex-grow: 1;
+  background-color: rgba(197, 211, 219, 0.377);
+  overflow: auto;
+  width: 100%;
+  margin:0;
 }
 
 .userPage .buttons {
-    display: flex;
-    position: absolute;
-    gap: 3svh;
-    background-color: rgba(166, 177, 187, 0.178);
-    padding: 1svh;
-    border-radius: 30px;
-    bottom: 2svh;
-    left: 50%;
-    transform: translateX(-50%);
-    justify-content: center;
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  position: relative;
+  height: 100svh;
+  gap: 3svh;
+  background-color: rgba(241, 241, 241, 0.514);
+  padding: 3svh;
+  border-radius: 0;
+  left: 0;
+  z-index: 1;
 }
-
 @media (max-height: 15cm) and (min-aspect-ratio: 1/1) {
-    .userPage .buttons {
-        display: flex;
-        position: absolute;
-        flex-direction: column;
-        height: 100svh;
-        gap: 3svh;
-        background-color: rgba(241, 241, 241, 0.514);
-        padding: 3svh;
-        border-radius: 30px;
-        bottom: 0svh;
-        left: 0%;
-        transform: translateX(0);
-    }
-    .userPage img {
-        width: 7svh;
-        height: 7svh;
-    }
-    
-    .userPage button {
-        padding: 2svh;
-        margin: 2svh;
-        background-color: transparent;
-        border: 0;
-    }
+  .userPage img {
+      width: 6svh;
+      height: 6svh;
+  }
+  .userPage .screen {
+      height:100svh;
+      border-radius: 0;
+  }
+  
+  .userPage button {
+      padding: 2svh;
+      margin: 2svh;
+      background-color: transparent;
+      border: 0;
+  }
 }
-@media(max-aspect-ratio: 1/1){
-    .userPage img {
-        width: 6svw;
-        height: 6svw;
-    }
-    
-    .userPage button {
-        padding: 4svw;
-        margin: 0;
-        background-color: transparent;
-        border: 0;
-    }
+@media(max-aspect-ratio: 1/1) {
+  .userPage img {
+      width: 3.5svh;
+      height: 3.5svh;
+  }
 
-    .userPage button:hover {
-        transform: scale(1.2);
-    }
-    
-    .userPage .buttons {
-        display: flex;
-        position: fixed;
-        gap: 3svw;
-        width:90svw;
-        padding: 1svw;
-        border-radius: 30px;
-        left: 50%;
-        transform: translateX(-50%);
-        justify-content: center;
-    }
+  .userPage {
+      display: grid;
+
+      height: 100svh;
+      width: 100svw;
+      align-items: center;
+  }
+  .userPage .screen {
+      height: 90svh;
+      border-radius: 0;
+  }
+  .userPage button {
+      padding: 4svw;
+      margin: 0;
+      background-color: transparent;
+      border: 0;
+  }
+
+  .userPage .buttons {
+      display: flex;
+      justify-content: center;
+      flex-direction: row;
+      position: sticky;
+      gap: 1svh;
+      width: 100svw;
+      height:10svh;
+      padding: 1svh;
+      margin:0;
+      background-color: rgba(202, 194, 194, 0.137);
+  }
 }

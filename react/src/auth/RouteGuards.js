@@ -3,10 +3,10 @@ import { Navigate } from "react-router-dom";
 
 export const RouteToLogin = ({ children }) => {
   const token = localStorage.getItem("token");
-  return token ? children : <Navigate to="/login" />;
+  return token ? children : <Navigate to="/signin" />;
 };
 
 export const RouteToUser = ({ children }) => {
   const token = localStorage.getItem("token");
-  return token ? <Navigate to="/users/me" /> : children;
+  return token ? <Navigate to="/home" /> : children;
 };
