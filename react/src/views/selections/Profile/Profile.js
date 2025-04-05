@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { authFetch } from "../../../auth/authFetch";
 import { backendUrl } from "../../../config";
 import "../../../styles/Profile.css"
-import Options from "./Option";
+import Options from "./Options";
 import Photo from "./Photo";
 import AboutMe from "./AboutMe";
 import User from "./User";
