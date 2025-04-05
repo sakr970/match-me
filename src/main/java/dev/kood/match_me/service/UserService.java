@@ -8,12 +8,12 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import dev.kood.match_me.entities.User;
+import dev.kood.match_me.exception.ResourceNotFoundException;
 import dev.kood.match_me.repository.UserRepository;
 
 @Service
@@ -23,7 +23,6 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
 
 
-    @Autowired
     public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
@@ -32,13 +31,13 @@ public class UserService {
     // Register a new user
     public String registerUser(User user) {
         // Check if email or username already exists
-        if (userRepository.findByEmail(user.getEmail()) != null) {
+        if (userRepository.findByEmail(user.getEmail()).isPresent()) {
             throw new IllegalArgumentException("Email already exists");
         }
-        if (userRepository.findByUsername(user.getUsername()) != null) {
+        if (userRepository.findByUsername(user.getUsername()).isPresent()) {
             throw new IllegalArgumentException("Username already exists");
         }
-        
+
         // Hash the user's password before saving
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         userRepository.save(user);
@@ -47,7 +46,8 @@ public class UserService {
 
     // Login a user
     public String loginUser(String email, String password) {
-        User user = userRepository.findByEmail(email);
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         if (user != null && passwordEncoder.matches(password, user.getPassword())) {
             return "Login successful";
         }
@@ -55,7 +55,8 @@ public class UserService {
     }
 
     public boolean checkPassword(String password, String email) {
-        User user = userRepository.findByEmail(email);
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         return user != null && passwordEncoder.matches(password, user.getPassword());
     }
 
@@ -71,8 +72,19 @@ public class UserService {
         }
         return false;
     }
+
     public User getUserByEmail(String email) {
-        return userRepository.findByEmail(email);
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+    }
+
+    public User getUserById(Long id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+    }
+
+    public User saveUser(User user) {
+        return userRepository.save(user);
     }
     public String updateUser(User user) {
         userRepository.save(user);

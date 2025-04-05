@@ -28,7 +28,7 @@ public class UserController {
 
     @Autowired
     private JwtUtil jwtUtil;
-    @Autowired
+
     public UserController(UserService userService) {
         this.userService = userService;
     }
@@ -44,9 +44,8 @@ public class UserController {
         String token = jwtUtil.generateToken(user.getEmail());
 
         return ResponseEntity.ok(Map.of(
-            "token", token,
-            "message", "Registration successful"
-        ));
+                "token", token,
+                "message", "Registration successful"));
     }
 
     // User Login
@@ -63,13 +62,11 @@ public class UserController {
 
             // Return the token and a success message
             return ResponseEntity.ok(Map.of(
-                "token", token,
-                "message", "Login successful"
-            ));
+                    "token", token,
+                    "message", "Login successful"));
         } else {
             return ResponseEntity.status(401).body(Map.of(
-                "message", result
-            ));
+                    "message", result));
         }
     }
 
