@@ -47,9 +47,9 @@ public class ConnectionController {
                 })
                 .limit(5) // limit to 10 users only
                 .map(c -> {
-                    User recommendedUser = c.getUser1().getUserId().equals(currentUser.getUserId()) ? c.getUser2()
+                    User recommendedUser = c.getUser1().getId().equals(currentUser.getId()) ? c.getUser2()
                             : c.getUser1();
-                    return new ConnectionDTO(recommendedUser.getUserId(),
+                    return new ConnectionDTO(recommendedUser.getId(),
                             recommendedUser.getUsername());
                 })
                 .collect(Collectors.toList());
@@ -63,9 +63,9 @@ public class ConnectionController {
         List<ConnectionDTO> connections = connectionService.getOutstandRecommendationForUser(currentUser)
                 .stream()
                 .map(c -> {
-                    User connectedUser = c.getUser1().getUserId().equals(currentUser.getUserId()) ? c.getUser2()
+                    User connectedUser = c.getUser1().getId().equals(currentUser.getId()) ? c.getUser2()
                             : c.getUser1();
-                    return new ConnectionDTO(connectedUser.getUserId(),
+                    return new ConnectionDTO(connectedUser.getId(),
                             connectedUser.getUsername());
 
                 })
@@ -80,9 +80,9 @@ public class ConnectionController {
         List<ConnectionDTO> connections = connectionService.getConnectionForUser(currentUser)
                 .stream()
                 .map(c -> {
-                    User connectedUser = c.getUser1().getUserId().equals(currentUser.getUserId()) ? c.getUser2()
+                    User connectedUser = c.getUser1().getId().equals(currentUser.getId()) ? c.getUser2()
                             : c.getUser1();
-                    return new ConnectionDTO(connectedUser.getUserId(),
+                    return new ConnectionDTO(connectedUser.getId(),
                             connectedUser.getUsername());
 
                 })
@@ -103,15 +103,15 @@ public class ConnectionController {
                     .body(Map.of("error", "Invalid response value"));
         }
         List<Connection> pending = connectionService.getPendingRecommendation(user);
-        Connection target = pending.stream().filter(c -> (c.getUser1().getUserId().equals(user.getUserId())
-                && c.getUser2().getUserId().equals(otherUserId)) ||
-                (c.getUser2().getUserId().equals(user.getUserId()) && c.getUser1().getUserId().equals(otherUserId)))
+        Connection target = pending.stream().filter(c -> (c.getUser1().getId().equals(user.getId())
+                && c.getUser2().getId().equals(otherUserId)) ||
+                (c.getUser2().getId().equals(user.getId()) && c.getUser1().getId().equals(otherUserId)))
                 .findFirst().orElse(null);
         if (target == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(Map.of("error", "Connection not found"));
         }
-        Connection updated = connectionService.updateResponse(target, user.getUserId(), status);
+        Connection updated = connectionService.updateResponse(target, user.getId(), status);
         // Response object
         Map<String, Object> responseBody = new HashMap<>();
         responseBody.put("message", "Response recorded successfully");

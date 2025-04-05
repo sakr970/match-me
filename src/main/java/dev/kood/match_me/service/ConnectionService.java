@@ -32,10 +32,10 @@ public class ConnectionService {
   public List<Connection> getPendingRecommendation(User user) {
     return connectionRepository.findByStatusAndUser(ConnectionStatus.WAITING, user)
         .stream()
-        .filter(c -> (c.getUser1().getUserId().equals(user.getUserId()) &&
+        .filter(c -> (c.getUser1().getId().equals(user.getId()) &&
             c.getUser1Response() == ResponseStatus.PENDING)
             ||
-            (c.getUser2().getUserId().equals(user.getUserId()) &&
+            (c.getUser2().getId().equals(user.getId()) &&
                 c.getUser2Response() == ResponseStatus.PENDING))
         .collect(Collectors.toList());
   }
@@ -43,11 +43,11 @@ public class ConnectionService {
   public List<Connection> getOutstandRecommendationForUser(User user) {
     return connectionRepository.findByStatusAndUser(ConnectionStatus.WAITING, user)
         .stream()
-        .filter(c -> (c.getUser1().getUserId().equals(user.getUserId()) &&
+        .filter(c -> (c.getUser1().getId().equals(user.getId()) &&
             c.getUser1Response() == ResponseStatus.PENDING &&
             c.getUser2Response() == ResponseStatus.ACCEPTED)
             ||
-            (c.getUser2().getUserId().equals(user.getUserId()) &&
+            (c.getUser2().getId().equals(user.getId()) &&
                 c.getUser2Response() == ResponseStatus.PENDING) &&
                 c.getUser1Response() == ResponseStatus.ACCEPTED)
         .collect(Collectors.toList());
@@ -55,9 +55,9 @@ public class ConnectionService {
 
   // Update user response on recommendation
   public Connection updateResponse(Connection connection, Long userId, ResponseStatus status) {
-    if (connection.getUser1().getUserId().equals(userId)) {
+    if (connection.getUser1().getId().equals(userId)) {
       connection.setUser1Response(status);
-    } else if (connection.getUser2().getUserId().equals(userId)) {
+    } else if (connection.getUser2().getId().equals(userId)) {
       connection.setUser2Response(status);
     }
     // Evaluate connection status if both accepted or declined
@@ -76,7 +76,7 @@ public class ConnectionService {
   public void generateRecommendations(User user) {
     List<User> allUsers = UserRepository.findAll();
     for (User other : allUsers) {
-      if (other.getUserId().equals(user.getUserId())) {
+      if (other.getId().equals(user.getId())) {
         continue;
       }
 
@@ -97,7 +97,7 @@ public class ConnectionService {
           other.getLatitude());
 
       Connection connection = new Connection();
-      if (user.getUserId() < other.getUserId()) {
+      if (user.getId() < other.getId()) {
         connection.setUser1(user);
         connection.setUser2(other);
       } else {
