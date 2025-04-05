@@ -3,10 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { authFetch } from "../../../auth/authFetch";
 import { backendUrl } from "../../../config";
 import "../../../styles/Profile.css"
-import Options from "./Options";
-import Photo from "./Photo";
-import AboutMe from "./AboutMe";
-import User from "./User";
+import Options from "./Optionss";
+import Photo from "./Photos";
+import AboutMe from "./AboutMes";
+import User from "./Users";
 import Swal from "sweetalert2";
 
 

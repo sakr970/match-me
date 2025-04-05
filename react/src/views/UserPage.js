@@ -1,10 +1,10 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/UserPage.css";
-import Options from "./selections/Options.js";
-import Chat from "./selections/Chat.js";
-import Connections from "./selections/Connections.js";
-import Profile from "./selections/Profile/Profile.js";
+import Options from "./selections/Optionss.js";
+import Chat from "./selections/Chats.js";
+import Connections from "./selections/Connectionss.js";
+import Profile from "./selections/Profile/Profiles.js";
 import Swal from "sweetalert2";
 
 function UserPage() {
