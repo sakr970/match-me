@@ -1,21 +1,9 @@
-/*body {
-  background: linear-gradient(to bottom, #024059, #012535);
-  color: white;
-  font-family: Arial, sans-serif;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-height: 100vh;
-}
-*/
 .container {
-  height: 80svh;
-  width: 90svw;
+  height: 80vh;
+  width: 90vw;
   display: flex;
   flex-direction: column;
-  gap: 1svh;
+  gap: 1vh;
 }
 
 .section {
@@ -34,7 +22,7 @@
 }
 
 .list-container {
-  max-height: 30svh; /* Limits height but adapts */
+  max-height: 30vh;
   overflow-y: auto;
 }
 
@@ -48,10 +36,21 @@ li {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1svh;
+  padding: 1vh;
   margin: 5px 0;
-  border-radius: 30px;
+  border-radius: 10px;
   background-color: rgba(255, 255, 255, 0.15);
+}
+
+.username {
+  flex-grow: 1;
+  font-size: 1rem;
+  font-weight: bold;
+}
+
+.button-group {
+  display: flex;
+  gap: 10px;
 }
 
 button {
@@ -60,25 +59,15 @@ button {
   padding: 8px 12px;
   border-radius: 5px;
   cursor: pointer;
-  transition: background 0.3s;
+  transition: all 0.3s ease;
+  font-weight: bold;
 }
 
 button:hover {
   background-color: #005bb5;
+  transform: scale(1.05);
 }
-/*
-@media (max-height: 15cm) and (min-aspect-ratio: 1/1) {
-  .container {
-    width: 90svh;
-    padding: 10px;
-  }
 
-  .section {
-    padding: 10px;
-  }
-
-  button {
-    padding: 6px 10px;
-  }
+button:active {
+  transform: scale(0.95);
 }
-*/

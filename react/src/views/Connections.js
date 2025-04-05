@@ -99,13 +99,22 @@ function Connections() {
               ) : (
                 recommendations.map(({ userId, username }) => (
                   <li key={userId}>
-                    <span>{username}</span>
-                    <button onClick={() => handleResponse(userId, "ACCEPTED")}>
-                      Connect
-                    </button>
-                    <button onClick={() => handleResponse(userId, "DECLINED")}>
-                      Ignore
-                    </button>
+                    <span className="username">{username}</span>
+                    <div className="button-group">
+                      <button onClick={() => navigate(`/profile/${userId}`)}>
+                        Profile
+                      </button>
+                      <button
+                        onClick={() => handleResponse(userId, "ACCEPTED")}
+                      >
+                        Connect
+                      </button>
+                      <button
+                        onClick={() => handleResponse(userId, "DECLINED")}
+                      >
+                        Ignore
+                      </button>
+                    </div>
                   </li>
                 ))
               )}
@@ -127,10 +136,22 @@ function Connections() {
               ) : (
                 outstanding.map(({ userId, username }) => (
                   <li key={userId}>
-                    <span>{username}</span>
-                    <button onClick={() => navigate(`/profile/${userId}`)}>
-                      View Profile
-                    </button>
+                    <span className="username">{username}</span>
+                    <div className="button-group">
+                      <button onClick={() => navigate(`/profile/${userId}`)}>
+                        Profile
+                      </button>
+                      <button
+                        onClick={() => handleResponse(userId, "ACCEPTED")}
+                      >
+                        Connect
+                      </button>
+                      <button
+                        onClick={() => handleResponse(userId, "DECLINED")}
+                      >
+                        Ignore
+                      </button>
+                    </div>
                   </li>
                 ))
               )}
@@ -152,13 +173,15 @@ function Connections() {
               ) : (
                 connections.map(({ userId, username }) => (
                   <li key={userId}>
-                    <span>{username}</span>
-                    <button onClick={() => navigate(`/profile/${userId}`)}>
-                      View Profile
-                    </button>
-                    <button onClick={() => navigate(`/chat/${userId}`)}>
-                      Chat
-                    </button>
+                    <span className="username">{username}</span>
+                    <div className="button-group">
+                      <button onClick={() => navigate(`/profile/${userId}`)}>
+                        Profile
+                      </button>
+                      <button onClick={() => navigate(`/chat/${userId}`)}>
+                        Chat
+                      </button>
+                    </div>
                   </li>
                 ))
               )}
