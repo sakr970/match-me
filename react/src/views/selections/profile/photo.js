@@ -1,6 +1,6 @@
-import React from "react";
-
+import React, { useRef } from "react";
 function Photo({ preview, setFile, setPreview, user }) {
+    const fileInputRef = useRef();
     const handleFileChange = (event) => {
         const uploadedFile = event.target.files[0];
         setFile(uploadedFile);
@@ -11,17 +11,34 @@ function Photo({ preview, setFile, setPreview, user }) {
         }
     };
 
+    const handleDeletePicture = () => {
+        setFile(null);
+        setPreview(null);
+        if (fileInputRef.current) {
+            fileInputRef.current.value = null;
+        }
+    };
+
     return (
         <fieldset>
             <legend>Picture</legend>
-            {preview ? (
-                <img src={preview} alt="Preview" />
-            ) : user?.profilePicture ? (
-                <img src={`data:image/png;base64, ${user.profilePicture}`} alt="Profile" />
-            ) : (
-                <p>No profile picture</p>
-            )}
-            <input type="file" onChange={handleFileChange} />
+            <div id="editPicture">
+                {preview ? (
+                    <img src={preview} alt="Preview" />
+                ) : user?.profilePicture ? (
+                    <img src={`data:image/png;base64, ${user.profilePicture}`} alt="Profile" />
+                ) : (
+                    <p>No profile picture</p>
+                )}
+                {(preview || user?.profilePicture) && (
+                    <button type="button" onClick={handleDeletePicture}>
+                        Delete Picture
+                    </button>
+                )}
+            </div>
+
+            <input type="file" onChange={handleFileChange} ref={fileInputRef} />
+
         </fieldset>
     );
 }

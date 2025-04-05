@@ -80,7 +80,8 @@ public class UserController {
             @RequestParam(value = "likes", required = false) List<String> likes,
             @RequestParam(value = "bio", required = false) String bio,
             @RequestParam(value = "location", required = false) String location,
-            @RequestParam(value = "coordinates", required = false) String coordinates) {
+            @RequestParam(value = "latitude", required = false) String latitude,
+            @RequestParam(value = "longitude", required = false) String longitude) {
         
         try {
             String jwtToken = token.replace("Bearer ", "");
@@ -100,8 +101,20 @@ public class UserController {
 
             // Save new profile picture if provided
             if (file != null && !file.isEmpty()) {
+                String oldProfilePicture = user.getProfilePicture();
+                if (oldProfilePicture != null) {
+                    System.out.println("Deleting old profile picture: " + oldProfilePicture);
+                    userService.deleteImage(oldProfilePicture);
+                }
                 String imagePath = userService.saveImage(file);
                 user.setProfilePicture(imagePath);
+            } else {
+                String oldProfilePicture = user.getProfilePicture();
+                if (oldProfilePicture != null) {
+                    System.out.println("Deleting old profile picture: " + oldProfilePicture);
+                    userService.deleteImage(oldProfilePicture);
+                }
+                user.setProfilePicture(null);
             }
 
             // Update username if provided
@@ -112,10 +125,15 @@ public class UserController {
                 user.setBio(bio);
             }
             if (location != null && !location.isEmpty()) {
-                user.setLocation(location);
+                user.setCity(location);
             }
-            if (coordinates != null && !coordinates.isEmpty()) {
-                user.setCoordinates(coordinates);
+            if (latitude != null && !latitude.isEmpty()) {
+                double latitudeDouble = Double.valueOf(latitude);
+                user.setLatitude(latitudeDouble);
+            }
+            if (longitude != null && !longitude.isEmpty()) {
+                double longitudeDouble = Double.valueOf(longitude);
+                user.setLongitude(longitudeDouble);
             }
             userService.updateUser(user);
 
@@ -147,9 +165,18 @@ public class UserController {
             } catch (IOException e) {
                 e.printStackTrace();
             }
+        } else {
+            try {
+                // Read the image from the file path
+                byte[] imageBytes = Files.readAllBytes(Paths.get("src/main/resources/static/default.png"));
+                // Convert to Base64
+                profilePictureBase64 = Base64.getEncoder().encodeToString(imageBytes);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
         }
         
-        UserDTO userDTO = new UserDTO(user.getUsername(), user.getEmail(), user.getLikes(), profilePictureBase64, user.getBio(), user.getLocation());
+        UserDTO userDTO = new UserDTO(user.getUsername(), user.getEmail(), user.getLikes(), profilePictureBase64, user.getBio(), user.getCity());
         
         return ResponseEntity.ok(userDTO);
     }

@@ -23,6 +23,7 @@ public class User {
     private List<String> likes;
     private String profilePicture;
     private String bio;
-    private String location;
-    private String coordinates;
+    private String city;
+    private Double longitude;
+    private Double latitude;
 }

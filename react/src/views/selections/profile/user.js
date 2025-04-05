@@ -9,13 +9,13 @@ function User({ user, location }) {
                     <b>Username:</b> <br />{user.username} <br />
                     <b>Email:</b> <br />{user.email}
                 </div>
-                <div id="bio">"{user.bio || "None"}"</div>
-                <div id="likes"><b>Likes:</b> {user.likes?.join(", ") || "None"}</div>
+                <div id="bio">"{user.bio || "Who am I?"}"</div>
+                <div id="likes"><b>Likes:</b> {user.likes?.join(", ") || "I have likes?"}</div>
                 
                 <div id="location">
                     {location ? (
                         <>
-                            <b>City:</b> {location.city}
+                            <b>Current:</b> {location.city} / <b>Saved:</b> {user.city}
                         </>
                     ) : "Fetching location..."}
                 </div>

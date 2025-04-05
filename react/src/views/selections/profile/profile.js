@@ -7,6 +7,7 @@ import Options from "./Options";
 import Photo from "./Photo";
 import AboutMe from "./AboutMe";
 import User from "./User";
+import Swal from "sweetalert2";
 
 
 function Profile() {
@@ -77,22 +78,30 @@ function Profile() {
         return () => clearInterval(interval);
     }, []);
 
-    
+
 
     const handleEditProfile = async () => {
         const likes = [selectedFood, selectedSport, selectedMovie, selectedMusic, selectedAnimal, selectedVacation, selectedSeason, selectedCar, selectedPet, selectedBeverage];
         const formData = new FormData();
         const city = location.city;
-        const coordinates = `${location.latitude},${location.longitude}`;
-
+        const longitude = location.longitude;
+        const latitude = location.latitude;
+        const allSelected = likes.every((item) => item && item.trim() !== "");
+        if (!allSelected) {
+            await Swal.fire({
+                title: "Incomplete!",
+                text: "Please select one option from each category.",
+                confirmButtonColor: "#3085d6",
+            });
+            return;
+        }
         formData.append("likes", likes);
         formData.append("bio", bio);
         formData.append("location", city);
-        formData.append("coordinates", coordinates);
+        formData.append("longitude", longitude);
+        formData.append("latitude", latitude);
+        formData.append("file", file);
 
-        if (file) {
-            formData.append("file", file);
-        }
 
         try {
             const response = await fetch(`${backendUrl}/users/update`, {

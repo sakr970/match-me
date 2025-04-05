@@ -27,40 +27,18 @@ function Options({
     ];
     const handleChange = (event) => {
         const { name, value } = event.target;
-
         switch (name) {
-            case "Favourite food type":
-                setSelectedFood(value);
-                break;
-            case "Favourite sport":
-                setSelectedSport(value);
-                break;
-            case "Favourite movie genre":
-                setSelectedMovie(value);
-                break;
-            case "Favourite music genre":
-                setSelectedMusic(value);
-                break;
-            case "Favourite animal":
-                setSelectedAnimal(value);
-                break;
-            case "Favourite vacation destination":
-                setSelectedVacation(value);
-                break;
-            case "Favourite season":
-                setSelectedSeason(value);
-                break;
-            case "Favourite car brand":
-                setSelectedCar(value);
-                break;
-            case "Favourite pet":
-                setSelectedPet(value);
-                break;
-            case "Favourite beverage":
-                setSelectedBeverage(value);
-                break;
-            default:
-                break;
+            case "Favourite food type": setSelectedFood(value); break;
+            case "Favourite sport": setSelectedSport(value); break;
+            case "Favourite movie genre": setSelectedMovie(value); break;
+            case "Favourite music genre": setSelectedMusic(value); break;
+            case "Favourite animal": setSelectedAnimal(value); break;
+            case "Favourite vacation destination": setSelectedVacation(value); break;
+            case "Favourite season": setSelectedSeason(value); break;
+            case "Favourite car brand": setSelectedCar(value); break;
+            case "Favourite pet": setSelectedPet(value); break;
+            case "Favourite beverage": setSelectedBeverage(value); break;
+            default: break;
         }
     };
 

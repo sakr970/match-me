@@ -94,4 +94,15 @@ public class UserService {
     
         return fileName;
     }
+    public void deleteImage(String imagePath) {
+        String staticDir = "src/main/resources/static/profile_pictures/";
+        try {
+            File file = new File(staticDir + imagePath);
+            if (file.exists()) {
+                file.delete();
+            }
+        } catch (Exception e) {
+            System.err.println("Failed to delete image: " + e.getMessage());
+        }
+    }
 }
