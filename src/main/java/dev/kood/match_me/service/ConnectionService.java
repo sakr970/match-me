@@ -33,10 +33,12 @@ public class ConnectionService {
     return connectionRepository.findByStatusAndUser(ConnectionStatus.WAITING, user)
         .stream()
         .filter(c -> (c.getUser1().getId().equals(user.getId()) &&
-            c.getUser1Response() == ResponseStatus.PENDING)
+            c.getUser1Response() == ResponseStatus.PENDING &&
+            c.getUser2Response() != ResponseStatus.ACCEPTED)
             ||
             (c.getUser2().getId().equals(user.getId()) &&
-                c.getUser2Response() == ResponseStatus.PENDING))
+                c.getUser2Response() == ResponseStatus.PENDING &&
+                c.getUser1Response() != ResponseStatus.ACCEPTED))
         .collect(Collectors.toList());
   }
 
