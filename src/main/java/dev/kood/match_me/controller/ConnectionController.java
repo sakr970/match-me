@@ -102,7 +102,9 @@ public class ConnectionController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(Map.of("error", "Invalid response value"));
         }
-        List<Connection> pending = connectionService.getPendingRecommendation(user);
+        List<Connection> pending = new ArrayList<>();
+        pending.addAll(connectionService.getPendingRecommendation(user));
+        pending.addAll(connectionService.getOutstandRecommendationForUser(user));
         Connection target = pending.stream().filter(c -> (c.getUser1().getId().equals(user.getId())
                 && c.getUser2().getId().equals(otherUserId)) ||
                 (c.getUser2().getId().equals(user.getId()) && c.getUser1().getId().equals(otherUserId)))

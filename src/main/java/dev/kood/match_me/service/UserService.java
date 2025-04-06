@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -22,11 +23,13 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-
     public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
     }
+
+    @Autowired
+    private ConnectionService connectionService;
 
     // Register a new user
     public String registerUser(User user) {
@@ -41,6 +44,9 @@ public class UserService {
         // Hash the user's password before saving
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         userRepository.save(user);
+
+        // connectionService.generateRecommendations(user);
+
         return "User registered successfully";
     }
 
@@ -86,26 +92,29 @@ public class UserService {
     public User saveUser(User user) {
         return userRepository.save(user);
     }
+
     public String updateUser(User user) {
         userRepository.save(user);
+        connectionService.generateRecommendations(user);
         return "Update successful!";
     }
-    
+
     public String saveImage(MultipartFile file) throws IOException {
         String staticDir = "src/main/resources/static/profile_pictures/";
-    
+
         File uploadDir = new File(staticDir);
         if (!uploadDir.exists()) {
             uploadDir.mkdirs();
         }
-    
+
         String fileName = UUID.randomUUID().toString() + "_" + file.getOriginalFilename();
         String filePath = staticDir + fileName;
-    
+
         Files.write(Paths.get(filePath), file.getBytes());
-    
+
         return fileName;
     }
+
     public void deleteImage(String imagePath) {
         String staticDir = "src/main/resources/static/profile_pictures/";
         try {
