@@ -16,7 +16,7 @@ function MainPage() {
       </div>
       <div className="mainGrid content" style={{ gridArea: 'content' }}>
         <h1>Make connections for tomorrow</h1>
-        <button onClick={handleClick}>Sign In</button>
+        <button onClick={handleClick} className="btn-primary">Sign In</button>
       </div>
     </div>
   );

@@ -1,8 +1,8 @@
 .inbox {
     padding: 2rem;
-    background-color: #f9f9f9;
-    border-radius: 8px;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    border-radius: 20px;
+    box-shadow: 8px 8px 16px #bebebe, -8px -8px 16px #ffffff; /* Dark and light shadows */
+
 }
 
 .inbox h1 {
