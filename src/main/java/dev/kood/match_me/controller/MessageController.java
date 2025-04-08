@@ -44,7 +44,7 @@ public class MessageController {
         messagingTemplate.convertAndSend("/topic/conversation/" + conversationId, newMessage);
     }
 
-    @MessageMapping("/conversation/${conversationId}/typing")
+    @MessageMapping("/conversation/{conversationId}/typing")
     public void typingIndicator(@DestinationVariable Long conversationId, TypingDTO typingDTO) {
         //forwarding typing status to subscribers of this topic
         messagingTemplate.convertAndSend("/topic/conversation/" + conversationId + "/typing", typingDTO);
