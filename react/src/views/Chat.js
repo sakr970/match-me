@@ -14,6 +14,8 @@ function Chat() {
     const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
     const messageEndRef = useRef(null);
     const [otherUser, setOtherUser] = useState(null);
+    const [isTyping, setIsTyping] = useState(false);
+    const typingTimoutRef = useRef(null);
 
     useEffect(() => {
         const fetchConversationDetails = async () => {
