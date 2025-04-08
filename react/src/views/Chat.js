@@ -98,7 +98,7 @@ function Chat() {
                 </div>
                 <div className='profile-info'>
                     <span className='profile-name'>{otherUser?.username || 'Loading...'}</span>
-                    {otherUser && <StatusIndicator userId={otherUser.id} />}
+                    {otherUser && <StatusIndicator userId={otherUser.id} className='status-indicator' />}
                 </div>
             </div>
 
@@ -133,7 +133,9 @@ function Chat() {
                     
                 >↑</button>
             </div>
-            <NavButtons />
+            <div className='nav-button-container'>
+                <NavButtons />
+            </div>
         </div>
     );
 }

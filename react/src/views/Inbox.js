@@ -55,7 +55,7 @@ function Inbox() {
     return (
         <div>
         <div className="inbox">
-            <h1>Inbox</h1>
+            <h1>Chats</h1>
             {conversations.length > 0 ? (
                 <ul>
                     {conversations.map((conversation) => (

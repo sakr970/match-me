@@ -32,13 +32,3 @@
 
     
 }
-
-/* dark mode variables */
-@media (prefers-color-scheme: dark) {
-    :root {
-      --bg-main: #1a1a2e;
-      --bg-card: #16213e;
-      --text: #e6e6e6;
-      --text-light: #b3b3b3;
-    }
-}
