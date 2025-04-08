@@ -150,7 +150,7 @@ public class ConnectionController {
         return ResponseEntity.ok(Map.of("message", "Disconnected successfully"));
     }
 
-    @GetMapping("/user/{id}")
+    @GetMapping("/users/{id}/profile")
     public ResponseEntity<UserDTO> viewProfile(@RequestHeader("Authorization") String token,
             @PathVariable Long id) {
         User viewer = getCurrentUser(token);

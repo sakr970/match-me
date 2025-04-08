@@ -5,7 +5,7 @@ import Options from "./selections/Option.js";
 import Chat from "./selections/Chat.js";
 import Connections from "./selections/Connections.js";
 import Profile from "./selections/Profile/Profile.js";
-import UserProfile from "./selections/UserProfile.js";
+import ConnectedProfile from "./selections/ConnectedProfile.js";
 import Swal from "sweetalert2";
 
 function UserPage() {
@@ -61,7 +61,7 @@ function UserPage() {
         return <Options />;
       case "viewProfile":
         return (
-          <UserProfile
+          <ConnectedProfile
             user={viewedUser}
             onBack={() => setScreen("connections")}
           />

@@ -79,6 +79,11 @@ function Connections() {
       fetchRecommendations();
       fetchOutstanding();
       window.dispatchEvent(new Event("updateConnections"));
+      Swal.fire({
+        title: "Response Sent",
+        text: `You ${response.toLowerCase()}ed the recommendation.`,
+        icon: "success",
+      });
     } catch (error) {
       console.error("Error sending response", error);
     }
@@ -123,7 +128,7 @@ function Connections() {
 
   const viewProfile = async (userId) => {
     try {
-      const response = await authFetch(`${backendUrl}/user/${userId}`);
+      const response = await authFetch(`${backendUrl}/users/${userId}/profile`);
       if (response.status === 403) {
         Swal.fire({
           title: "Access Denied",

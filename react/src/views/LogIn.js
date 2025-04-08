@@ -84,7 +84,9 @@ function SignIn() {
               </div>
             </div>
             <div className="buttons">
-              <button type="submit" className="submit">Sign In</button>
+              <button type="submit" className="submit">
+                Sign In
+              </button>
               <button type="button" onClick={toggleForm}>
                 {"Don't have an account? Sign Up"}
               </button>
@@ -96,7 +98,7 @@ function SignIn() {
         <div className="formBack">
           <h2>Sign Up</h2>
           <form onSubmit={handleSubmit}>
-            <div class="inputs">
+            <div className="inputs">
               <div>
                 <input
                   placeholder="Email Address"
@@ -126,7 +128,9 @@ function SignIn() {
               </div>
             </div>
             <div className="buttons">
-              <button type="submit" className="submit">Sign Up</button>
+              <button type="submit" className="submit">
+                Sign Up
+              </button>
               <button type="button" onClick={toggleForm}>
                 {"Already have an account? Sign In"}
               </button>
