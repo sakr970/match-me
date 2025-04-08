@@ -157,7 +157,7 @@ function Chat() {
                     className='chat-input'
                     type='text'
                     value={newMessage}
-                    onChange={(e) => setNewMessage(e.target.value)}
+                    onChange={handleTyping}
                     placeholder='Type a message...'
                     onKeyDown={(e) => {
                         if(e.key === 'Enter') {
