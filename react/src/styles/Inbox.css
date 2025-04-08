@@ -67,3 +67,56 @@
     text-overflow: ellipsis;
     max-width: 300px;
 }
+
+@media (max-width: 768px) {
+    .inbox {
+        max-width: 97.5%;
+        padding: 1.5rem;
+        margin-bottom: 80px;
+    }
+
+    .inbox h1 {
+        display: none;
+    }
+
+    .inbox li {
+        padding: 0.75rem;
+    }
+
+    .message-preview {
+        max-width: 250px;
+    }
+}
+
+@media (max-width: 480px) {
+    .inbox {
+        max-width: 100%;
+        padding: 0.5rem;
+        border-radius: 12px;
+        box-shadow: 4px 4px 8px #bebebe, -4px -4px 8px #ffffff;
+        margin-bottom: 70px;
+    }
+
+    .inbox li {
+        padding: 0.75rem 0.5rem;
+    }
+
+    .profile-pic {
+        width: 35px;
+        height: 35px;
+        margin-right: 0.75rem;
+    }
+
+    .username {
+        font-size: 0.95rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .message-preview {
+        max-width: 180px;
+    }
+
+    .inbox p {
+        font-size: 0.9rem;
+    }
+}

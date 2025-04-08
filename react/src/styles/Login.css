@@ -113,88 +113,27 @@
 }
 
 @media (max-width: 768px) {
+  #formContainer {
+    padding: 1rem;
+  }
+
   #formContainer .formWrapper {
-    height: 100svh;
     width: 100%;
-    max-width: 350px;
-  }
-
-  #formContainer .buttons {
-    gap: 3svh;
-  }
-
-  #formContainer form {
-    margin-bottom: 3svh;
-    gap: 10svh;
-  }
-
-  #formContainer h2 {
-    font-size: 12svh;
-  }
-
-  #formContainer input {
-    padding: 4svh;
-    border-radius: 10px;
-    margin: 1svh;
-    font-size: 7svh;
-    width: 70svh
-  }
-
-  #formContainer button {
-    border-radius: 10px;
-    padding: 5svh;
-    font-size: 4svh;
-  }
-
-  #formContainer .submit {
-    font-size: 7svh;
-  }
-}
-
-@media (max-aspect-ratio: 1/1) {
-  #formContainer .formWrapper {
-    width: 80svw;
-    height: 100svw;
+    max-width: 400px;
+    height: auto;
+    min-height: 400px;
   }
 
   #formContainer .formFront,
   #formContainer .formBack {
-    border: 0.2svw solid white;
-    box-shadow: 0 0 1svw white;
+    padding: 1.5rem;
+    height: auto;
+    min-height: 400px;
   }
 
   #formContainer .buttons {
-    gap: 4svw;
-  }
-
-  #formContainer form {
-    display: flex;
-    align-items: center;
-    flex-direction: column;
-    margin-bottom: 4svw;
-    gap: 4svw;
-  }
-
-  #formContainer h2 {
-    font-size: 9svw;
-  }
-
-  #formContainer input {
-    padding: 3svw;
-    margin: 1svw;
-    font-size: 4svw;
-    width: 65svw
-  }
-
-  #formContainer button {
-    padding: 2svw;
-    font-size: 2.5svw;
-    width: 50svw;
-  }
-
-  #formContainer .submit {
-    font-size: 7svw;
-    box-shadow: 0 0 1svw;
+    gap: 0.75rem;
+    margin-top: 1rem;
   }
 
 }
