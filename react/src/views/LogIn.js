@@ -65,7 +65,7 @@ function SignIn() {
           <h2>Sign In</h2>
           <form onSubmit={handleSubmit}>
             <div className="inputs">
-              <div>
+              <div className="inputs">
                 <input
                   placeholder="Email Address"
                   type="email"
