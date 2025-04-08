@@ -66,11 +66,46 @@ function Chat() {
             setMessages((prevMessages) => [...prevMessages, message]);
         });
 
+        //subscribing to typing indicator at new endpoint 
+        const subscribeTyping = subscribe(`/topic/conversation/${conversationId}/typing`, (typingUpdate) => {
+            if (typingUpdate.userId !== currentUser?.id) {
+                setIsTyping(typingUpdate.isTyping);
+            }
+        });
+
         return () => {
             if (unsubscibe) unsubscibe();
+            if (unsubscribeTyping) subscribeTyping();
         };
 
-    }, [conversationId, backendUrl, subscribe]);
+    }, [conversationId, backendUrl, subscribe, currentUser]);
+
+    const handleTyping = (e) => {
+        setNewMessage(e.target.value);
+
+        //only sending typing indicator if connected and we have user info
+        if (!isConnected || !currentUser ) return;
+
+        //send typing started event
+        send(`/app/conversation/${conversationId}/typing`, {
+            userId: currentUser.id,
+            isTyping: true
+        });
+
+        //clearing existing timeout
+        if (typingTimoutRef.current) {
+            clearTimeout(typingTimoutRef.current)
+        }
+
+        // setting timeout to send typong stopped event after 2 seconds of inactivity
+        typingTimoutRef.current = setTimeout(() => {
+            send(`/app/conversation/${conversationId}/typing`, {
+                userId: currentUser.id,
+                isTyping: false
+            });
+        }, 2000);
+    };
+
 
     const sendMessage = async () => {
         if (!newMessage.trim() || !currentUser || !isConnected) return;
@@ -101,6 +136,7 @@ function Chat() {
                 <div className='profile-info'>
                     <span className='profile-name'>{otherUser?.username || 'Loading...'}</span>
                     {otherUser && <StatusIndicator userId={otherUser.id} className='status-indicator' />}
+                    {isTyping && <span className='typing-indicator'>typing...</span>}
                 </div>
             </div>
 
@@ -126,6 +162,11 @@ function Chat() {
                     onKeyDown={(e) => {
                         if(e.key === 'Enter') {
                             sendMessage();
+                            //sending typing stopped when message is sent
+                            send(`/app/conversation/${conversationId}/typing`, {
+                                userId: currentUser.id,
+                                isTyping: false
+                            });
                         }
                     }}
                 />
