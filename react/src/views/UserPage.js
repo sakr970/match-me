@@ -61,7 +61,7 @@ function UserPage() {
         return <Options />;
       case "viewProfile":
         return (
-          <ProfileView
+          <UserProfile
             user={viewedUser}
             onBack={() => setScreen("connections")}
           />

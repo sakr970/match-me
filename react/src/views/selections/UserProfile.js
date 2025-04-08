@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { authFetch } from "../auth/authFetch";
-import { backendUrl } from "../config";
-import "../styles/UserProfile.css";
+import { authFetch } from "../../auth/authFetch";
+import { backendUrl } from "../../config";
+//import "../../styles/UserProfile.css";
 import Swal from "sweetalert2";
 
 function UserProfile() {

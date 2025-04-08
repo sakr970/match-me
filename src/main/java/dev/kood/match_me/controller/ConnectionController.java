@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import dev.kood.match_me.DTO.ConnectionDTO;
 import dev.kood.match_me.DTO.UserDTO;
 import dev.kood.match_me.configuration.JwtUtil;
+import dev.kood.match_me.configuration.PictureConv;
 import dev.kood.match_me.entities.Connection;
 import dev.kood.match_me.entities.Connection.ResponseStatus;
 import dev.kood.match_me.entities.User;
@@ -50,8 +51,10 @@ public class ConnectionController {
                 .map(c -> {
                     User recommendedUser = c.getUser1().getId().equals(currentUser.getId()) ? c.getUser2()
                             : c.getUser1();
+                    String base64 = PictureConv.getProfilePictureBase64(recommendedUser.getProfilePicture());
+
                     return new ConnectionDTO(recommendedUser.getId(),
-                            recommendedUser.getUsername(), recommendedUser.getProfilePicture());
+                            recommendedUser.getUsername(), base64);
                 })
                 .collect(Collectors.toList());
         return ResponseEntity.ok(recommendations);
@@ -66,8 +69,10 @@ public class ConnectionController {
                 .map(c -> {
                     User connectedUser = c.getUser1().getId().equals(currentUser.getId()) ? c.getUser2()
                             : c.getUser1();
+                    String base64 = PictureConv.getProfilePictureBase64(connectedUser.getProfilePicture());
+
                     return new ConnectionDTO(connectedUser.getId(),
-                            connectedUser.getUsername(), connectedUser.getProfilePicture());
+                            connectedUser.getUsername(), base64);
 
                 })
                 .collect(Collectors.toList());
@@ -83,8 +88,10 @@ public class ConnectionController {
                 .map(c -> {
                     User connectedUser = c.getUser1().getId().equals(currentUser.getId()) ? c.getUser2()
                             : c.getUser1();
+                    String base64 = PictureConv.getProfilePictureBase64(connectedUser.getProfilePicture());
+
                     return new ConnectionDTO(connectedUser.getId(),
-                            connectedUser.getUsername(), connectedUser.getProfilePicture());
+                            connectedUser.getUsername(), base64);
 
                 })
                 .collect(Collectors.toList());

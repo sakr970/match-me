@@ -85,34 +85,44 @@ function Connections() {
   };
 
   const disconnectUser = async (userId) => {
-    try {
-      const response = await authFetch(
-        `${backendUrl}/connections/disconnect?otherUserId=${userId}`,
-        {
-          method: "POST",
+    const result = await Swal.fire({
+      title: "Are you sure?",
+      text: "Do you really want to disconnect from this user?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Yes, disconnect",
+      cancelButtonText: "No, cancel",
+    });
+    if (result.isConfirmed) {
+      try {
+        const response = await authFetch(
+          `${backendUrl}/connections/disconnect?otherUserId=${userId}`,
+          {
+            method: "POST",
+          }
+        );
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
         }
-      );
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
+        fetchConnections();
+        Swal.fire({
+          title: "Disconnected",
+          text: "User has been removed from your connections.",
+          icon: "success",
+        });
+      } catch (error) {
+        console.error("Error disconnecting user:", error);
+        Swal.fire({
+          title: "Error",
+          text: "Could not disconnect. Please try again later.",
+          icon: "error",
+        });
       }
-      fetchConnections();
-      Swal.fire({
-        title: "Disconnected",
-        text: "User has been removed from your connections.",
-        icon: "success",
-      });
-    } catch (error) {
-      console.error("Error disconnecting user:", error);
-      Swal.fire({
-        title: "Error",
-        text: "Could not disconnect. Please try again later.",
-        icon: "error",
-      });
     }
   };
 
-  const viewProfile = async (userId) => {};
-  /*    try {
+  const viewProfile = async (userId) => {
+    try {
       const response = await authFetch(`${backendUrl}/user/${userId}`);
       if (response.status === 403) {
         Swal.fire({
@@ -136,7 +146,6 @@ function Connections() {
       });
     }
   };
-  */
 
   return (
     <div className="container">
@@ -154,7 +163,11 @@ function Connections() {
                 recommendations.map(({ userId, username, profilePicture }) => (
                   <li key={userId}>
                     <img
-                      src={profilePicture}
+                      src={
+                        profilePicture
+                          ? `data:image/png;base64, ${profilePicture}`
+                          : "/default-avatar.png"
+                      }
                       alt={`${username}'s profile`}
                       className="profile-picture"
                     />
@@ -196,7 +209,11 @@ function Connections() {
                 outstanding.map(({ userId, username, profilePicture }) => (
                   <li key={userId}>
                     <img
-                      src={profilePicture}
+                      src={
+                        profilePicture
+                          ? `data:image/png;base64, ${profilePicture}`
+                          : "/default-avatar.png"
+                      }
                       alt={`${username}'s profile`}
                       className="profile-picture"
                     />
@@ -238,7 +255,11 @@ function Connections() {
                 connections.map(({ userId, username, profilePicture }) => (
                   <li key={userId}>
                     <img
-                      src={profilePicture}
+                      src={
+                        profilePicture
+                          ? `data:image/png;base64, ${profilePicture}`
+                          : "/default-avatar.png"
+                      }
                       alt={`${username}'s profile`}
                       className="profile-picture"
                     />
