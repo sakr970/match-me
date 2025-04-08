@@ -5,11 +5,13 @@ import Options from "./selections/Option.js";
 import Chat from "./selections/Chat.js";
 import Connections from "./selections/Connections.js";
 import Profile from "./selections/Profile/Profile.js";
+import UserProfile from "./selections/UserProfile.js";
 import Swal from "sweetalert2";
 
 function UserPage() {
   const navigate = useNavigate();
-  const [screen, setScreen] = useState('profile');
+  const [screen, setScreen] = useState("profile");
+  const [viewedUser, setViewedUser] = useState(null);
 
   const handleLogout = async () => {
     const result = await Swal.fire({
@@ -21,37 +23,49 @@ function UserPage() {
       cancelButtonColor: "#3085d6",
     });
     if (result.isConfirmed) {
-    localStorage.removeItem("token");
-    navigate("/signin");
+      localStorage.removeItem("token");
+      navigate("/signin");
     }
   };
 
   const handleProfileClick = () => {
-    setScreen('profile');
+    setScreen("profile");
   };
 
   const handleChatClick = () => {
-    setScreen('chat');
+    setScreen("chat");
   };
 
   const handleConnectionsClick = () => {
-    setScreen('connections');
+    setScreen("connections");
   };
 
   const handleOptionsClick = () => {
-    setScreen('options');
+    setScreen("options");
+  };
+
+  const handleViewProfile = (user) => {
+    setViewedUser(user);
+    setScreen("viewProfile");
   };
 
   const renderScreen = () => {
     switch (screen) {
-      case 'profile':
+      case "profile":
         return <Profile />;
-      case 'chat':
+      case "chat":
         return <Chat />;
-      case 'connections':
-        return <Connections />;
-      case 'options':
+      case "connections":
+        return <Connections onViewProfile={handleViewProfile} />;
+      case "options":
         return <Options />;
+      case "viewProfile":
+        return (
+          <ProfileView
+            user={viewedUser}
+            onBack={() => setScreen("connections")}
+          />
+        );
       default:
         return <Profile />;
     }
@@ -59,9 +73,7 @@ function UserPage() {
 
   return (
     <div className="userPage">
-      <div className="screen">
-        {renderScreen()}
-      </div>
+      <div className="screen">{renderScreen()}</div>
       <header className="buttons">
         <button onClick={handleProfileClick}>
           <img src="/profile.png" alt="Profile" />

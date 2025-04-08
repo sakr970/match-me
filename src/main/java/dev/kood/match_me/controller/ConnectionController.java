@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import dev.kood.match_me.DTO.ConnectionDTO;
+import dev.kood.match_me.DTO.UserDTO;
 import dev.kood.match_me.configuration.JwtUtil;
 import dev.kood.match_me.entities.Connection;
 import dev.kood.match_me.entities.Connection.ResponseStatus;
@@ -50,7 +51,7 @@ public class ConnectionController {
                     User recommendedUser = c.getUser1().getId().equals(currentUser.getId()) ? c.getUser2()
                             : c.getUser1();
                     return new ConnectionDTO(recommendedUser.getId(),
-                            recommendedUser.getUsername());
+                            recommendedUser.getUsername(), recommendedUser.getProfilePicture());
                 })
                 .collect(Collectors.toList());
         return ResponseEntity.ok(recommendations);
@@ -66,7 +67,7 @@ public class ConnectionController {
                     User connectedUser = c.getUser1().getId().equals(currentUser.getId()) ? c.getUser2()
                             : c.getUser1();
                     return new ConnectionDTO(connectedUser.getId(),
-                            connectedUser.getUsername());
+                            connectedUser.getUsername(), connectedUser.getProfilePicture());
 
                 })
                 .collect(Collectors.toList());
@@ -83,7 +84,7 @@ public class ConnectionController {
                     User connectedUser = c.getUser1().getId().equals(currentUser.getId()) ? c.getUser2()
                             : c.getUser1();
                     return new ConnectionDTO(connectedUser.getId(),
-                            connectedUser.getUsername());
+                            connectedUser.getUsername(), connectedUser.getProfilePicture());
 
                 })
                 .collect(Collectors.toList());
@@ -122,4 +123,46 @@ public class ConnectionController {
         return ResponseEntity.ok(responseBody);
     }
 
+    @PostMapping("/connections/disconnect")
+    public ResponseEntity<Map<String, Object>> disconnect(@RequestHeader("Authorization") String token,
+            @RequestParam Long otherUserId) {
+        User user = getCurrentUser(token);
+        User other = userService.getUserById(otherUserId);
+        Optional<Connection> connectionOpt = connectionService.getConnection(user, other);
+        if (connectionOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", "Connection not found"));
+        }
+        Connection connection = connectionOpt.get();
+        if (connection.getStatus() != Connection.ConnectionStatus.CONNECTED) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("error", "Cannot disconnect a non-connected user"));
+        }
+
+        connectionService.updateResponse(connection, user.getId(), ResponseStatus.DECLINED);
+        return ResponseEntity.ok(Map.of("message", "Disconnected successfully"));
+    }
+
+    @GetMapping("/user/{id}")
+    public ResponseEntity<UserDTO> viewProfile(@RequestHeader("Authorization") String token,
+            @PathVariable Long id) {
+        User viewer = getCurrentUser(token);
+        User target = userService.getUserById(id);
+
+        if (!connectionService.canViewProfile(viewer, target)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+        UserDTO dto = toDto(target);
+        return ResponseEntity.ok(dto);
+    }
+
+    private UserDTO toDto(User user) {
+        return new UserDTO(
+                user.getUsername(),
+                user.getEmail(),
+                user.getLikes(),
+                user.getProfilePicture(),
+                user.getBio(),
+                user.getCity());
+    }
 }
