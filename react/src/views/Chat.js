@@ -75,7 +75,7 @@ function Chat() {
 
         return () => {
             if (unsubscibe) unsubscibe();
-            if (unsubscribeTyping) subscribeTyping();
+            if (subscribeTyping) subscribeTyping();
         };
 
     }, [conversationId, backendUrl, subscribe, currentUser]);
