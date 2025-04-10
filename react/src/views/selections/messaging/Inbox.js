@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { authFetch } from "../../auth/authFetch";
-import "../../styles/Inbox.css"
+import { authFetch } from "../../../auth/authFetch";
+import "../../../styles/Inbox.css"
 import StatusIndicator from "./StatusIndicator";
 
 function Inbox({ onOpenChat }) {

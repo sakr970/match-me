@@ -43,7 +43,6 @@ function SignIn() {
       } else {
         if (result.token) {
           localStorage.setItem("token", result.token);
-          window.dispatchEvent(new Event('tokenUpdated'));// added custom event dispatch. Listener is in WebSocketContext. That way we can establish a connection when user logs in. [Oskar]
         }
         console.log(`Success: ${result.message || "Operation successful"}`);
         navigate("/home");
@@ -65,7 +64,7 @@ function SignIn() {
           <h2>Sign In</h2>
           <form onSubmit={handleSubmit}>
             <div className="inputs">
-              <div className="inputs">
+              <div>
                 <input
                   placeholder="Email Address"
                   type="email"
@@ -97,7 +96,7 @@ function SignIn() {
         <div className="formBack">
           <h2>Sign Up</h2>
           <form onSubmit={handleSubmit}>
-            <div className="inputs">
+            <div class="inputs">
               <div>
                 <input
                   placeholder="Email Address"

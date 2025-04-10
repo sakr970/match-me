@@ -12,7 +12,6 @@ import Swal from "sweetalert2";
 
 function Profile() {
     const navigate = useNavigate();
-    const [isEditing, setIsEditing] = useState(false);
     const [selectedFood, setSelectedFood] = useState("");
     const [selectedSport, setSelectedSport] = useState("");
     const [selectedMovie, setSelectedMovie] = useState("");
@@ -113,31 +112,20 @@ function Profile() {
 
             if (response.ok) {
                 fetchUserData();
-                setIsEditing(false);
+                document.getElementById('profile').scrollIntoView({ behavior: 'smooth' })
             }
         } catch (error) {
             console.error("Error updating profile:", error);
         }
     };
 
-    const toggleEditMode = () => {
-        setIsEditing(!isEditing);
-    }
-
     return (
         <div>
             <div className="page">
-                {!isEditing ? (
-                    <section id="profile">
-                        <User
-                            user={user}
-                            location={location} 
-                            onEditClick={toggleEditMode}
-                            isEditing={isEditing}
-                        />
-                    </section>
-                ) : (
-                    <section id="edit">
+                <section id="profile">
+                    <User user={user} location={location}></User>
+                </section>
+                <section id="edit">
                     <Photo user={user} preview={preview} setFile={setFile} setPreview={setPreview}></Photo>
                     <AboutMe bio={bio} setBio={setBio}></AboutMe>
                     <Options
@@ -152,14 +140,8 @@ function Profile() {
                         selectedPet={selectedPet} setSelectedPet={setSelectedPet}
                         selectedBeverage={selectedBeverage} setSelectedBeverage={setSelectedBeverage}
                     />
-                    <button onClick={handleEditProfile}>Save changes</button>
-                    </section>
-                )}
-                
-
-                    
-            
-                
+                    <button onClick={handleEditProfile}>Edit Profile</button>
+                </section>
             </div>
         </div>
     );

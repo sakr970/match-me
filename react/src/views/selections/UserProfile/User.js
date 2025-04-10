@@ -1,4 +1,4 @@
-function User({ user, location, onEditClick, isEditing }) {
+function User({ user, location }) {
     return (
         user ? (
             <div id="data">
@@ -20,9 +20,7 @@ function User({ user, location, onEditClick, isEditing }) {
                     ) : "Fetching location..."}
                 </div>
                 <div>
-                    <button id="change" onClick={onEditClick}>
-                        {isEditing ? "Cancel Edit" : "Edit Profile"}
-                    </button>
+                    <button id="change" onClick={() => document.getElementById('edit').scrollIntoView({ behavior: 'smooth' })}>Edit Profile</button>
                 </div>
             </div>
         ) : (

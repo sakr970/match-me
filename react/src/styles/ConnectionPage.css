@@ -1,128 +1,73 @@
 .container {
-  max-width: 95%;
-  margin: 0 auto;
-  padding: 2rem;
-  min-height: calc(100vh - 135px);
+  height: 80vh;
+  width: 90vw;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1vh;
 }
 
-.section {
-  background-color: rgba(255, 255, 255, 0.7);
-  border-radius: 20px;
-  padding: 1rem;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-  transition: all 0.3s ease;
+.container .section {
+  background-color: rgba(255, 255, 255, 0.1);
+  padding: 15px;
+  border-radius: 10px;
+  width: 100%;
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
 }
 
-.section:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
-}
-
-.section h2 {
-  color: #3B82F6;
+.container .section h2 {
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  font-size: 1.5rem;
-  margin-bottom: 1rem;
-  padding-bottom: 0.5rem;
-  border-bottom: 2px solid #E5E7EB;
+  text-align: center;
+  font-size: 1rem;
+  margin-bottom: 10px;
 }
 
-.section h2:hover {
-  color: #2563eb;
+.container .list-container {
+  max-height: 30vh;
+  overflow-y: auto;
 }
 
-.list-container li {
+.container ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.container li {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.8rem;
-  margin-bottom: 0.75rem;
-  background-color: #F9FAFB;
-  border-radius: 20px;
-  transition: all 0.2s ease;
+  padding: 1vh;
+  margin: 5px 0;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.15);
 }
 
-.list-container li:hover {
-  background-color: #F3F4F6;
-  transform: translateX(3px);
+.container .username {
+  flex-grow: 1;
+  font-size: 1rem;
+  font-weight: bold;
 }
 
-.username {
-  font-size: 1.1rem;
-  color: #4B5563;
-}
-
-.button-group {
+.container .button-group {
   display: flex;
-  gap: 0.5rem;
+  gap: 10px;
 }
 
-.button-group button {
-  background-color: #3B82F6;
-  color: white;
+.container button {
+  background-color: #0084ff;
   border: none;
-  border-radius: 25px;
-  padding: 0.5rem 1rem;
-  font-size: 0.9rem;
+  padding: 8px 12px;
+  border-radius: 5px;
   cursor: pointer;
   transition: all 0.3s ease;
+  font-weight: bold;
 }
 
-.button-group button:hover {
-  background-color: #2563eb;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+.container button:hover {
+  background-color: #005bb5;
+  transform: scale(1.05);
 }
 
-.button-group button:nth-child(3) {
-  background-color: #EF4444;
-}
-
-.button-group button:nth-child(3):hover {
-  background-color: #DC2626;
-}
-
-.list-container p {
-  text-align: center;
-  color: #6B7280;
-  font-style: italic;
-}
-
-@media (max-width: 768px) {
-  .container {
-    padding: 1rem;
-    max-height: calc(100vh - 150px); 
-    overflow-y: auto; 
-  }
-  
-  .section {
-    padding: 1rem;
-  }
-
-  .list-container {
-    max-height: 50vh; /* Limit height of each list */
-    overflow-y: auto; /* Add scrolling to individual lists */
-  }
-  
-  .list-container li {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.75rem;
-  }
-  
-  .button-group {
-    width: 100%;
-    justify-content: space-between;
-  }
-  
-  .button-group button {
-    flex: 1;
-    padding: 0.5rem 0.75rem;
-    font-size: 0.8rem;
-  }
+.container button:active {
+  transform: scale(0.95);
 }

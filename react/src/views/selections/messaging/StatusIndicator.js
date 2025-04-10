@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useWebSocket } from '../../WebSocketContext';
-import '../../styles/StatusIndicator.css';
+import { useWebSocket } from '../../../WebSocketContext';
+import '../../../styles/StatusIndicator.css';
 
 const StatusIndicator = ({ userId }) => {
     const [isOnline, setIsOnline ] = useState(false);

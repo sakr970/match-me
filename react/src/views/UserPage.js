@@ -1,21 +1,17 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import "../styles/NavButtons.css"
-import Profile from "./selections/Profile/Profile.js";
-import Connections from "./selections/Connections.js"
-import Inbox from './messaging/Inbox.js';
-import Chat from "./messaging/Chat.js";
+import "../styles/UserPage.css";
+import Options from "./selections/Option.js";
+import Chat from "./selections/messaging/Inbox.js";
+import Connections from "./selections/Connections.js";
+import Profile from "./selections/UserProfile/profile.js";
+import Inbox from "./selections/messaging/Inbox.js";
 import Swal from "sweetalert2";
 
 function UserPage() {
-  const [currentView, setCurrentView] = useState("profile");
-  const [activeConversationId, setActiveConversationId] = useState(null);
   const navigate = useNavigate();
-
-  const handleOpenChat = (conversationId) => {
-    setActiveConversationId(conversationId);
-    setCurrentView('chat');
-  }
+  const [screen, setScreen] = useState('profile');
+  const [activeConversationId, setActiveConversationId] = useState(null);
 
   const handleLogout = async () => {
     const result = await Swal.fire({
@@ -32,52 +28,64 @@ function UserPage() {
     }
   };
 
-  const renderView = () => {
-    switch(currentView) {
-      case "profile":
-        return <Profile />;
-      case "connections":
-        return <Connections />;
-      case 'inbox':
-        return <Inbox onOpenChat={handleOpenChat}/>;
-      case "chat":
-        return activeConversationId ? <Chat conversationId={activeConversationId} onBack={() => setCurrentView("inbox")} /> : <Inbox onOpenChat={handleOpenChat} />
-      default:
-        return <Profile />; 
-    }
+  const handleProfileClick = () => {
+    setScreen('profile');
+  };
+
+  const handleOpenChat = (conversationId) => {
+    setActiveConversationId(conversationId);
+    setScreen('chat');
   }
+  const handleConnectionsClick = () => {
+    setScreen('connections');
+  };
+
+  const handleOptionsClick = () => {
+    setScreen('options');
+  };
+
+  const renderScreen = () => {
+    switch (screen) {
+      case 'profile':
+        return <Profile />;
+      case 'inbox':
+        return <Inbox onOpenChat={handleOpenChat} />;
+      case "chat":
+        return activeConversationId ? <Chat conversationId={activeConversationId} onBack={() => setScreen("inbox")} /> : <Inbox onOpenChat={handleOpenChat} />
+      case 'connections':
+        return <Connections />;
+      case 'options':
+        return <Options />;
+      default:
+        return <Profile />;
+    }
+  };
 
   return (
     <div className="userPage">
-      <div className="content-container">
-        {renderView()}
+      <div className="screen">
+        {renderScreen()}
       </div>
-      <div className="nav-buttons">
-        <button
-          onClick={() => setCurrentView("profile")}
-          className={currentView === "profile" ? "active" : ""}
-        >
-          <img src="./profile.png" alt="Profile" />
+      <header className="buttons">
+        <button onClick={handleProfileClick}>
+          <img src="/profile.png" alt="Profile" />
         </button>
-        <button 
-          onClick={() => setCurrentView("inbox")}
-          className={currentView === "inbox" ? "active" : ""}
+        <button
+          onClick={() => setScreen("inbox")}
+          className={screen === "inbox" ? "active" : ""}
         >
           <img src="/chat.png" alt="Chat" />
         </button>
-        <button
-          onClick={() => setCurrentView("connections")}
-          className={currentView === "connections" ? "active" : ""}
-        >
+        <button onClick={handleConnectionsClick}>
           <img src="/connections.png" alt="Connections" />
         </button>
-        <button>
+        <button onClick={handleOptionsClick}>
           <img src="/options.png" alt="Options" />
         </button>
         <button onClick={handleLogout}>
           <img src="/logout.png" alt="Logout" />
         </button>
-      </div>
+      </header>
     </div>
   );
 }

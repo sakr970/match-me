@@ -5,7 +5,6 @@ import SignIn from "./views/LogIn.js";
 import UserPage from "./views/UserPage.js";
 import "./styles/App.css";
 import { RouteToUser, RouteToLogin } from "./auth/RouteGuards.js";
-import { WebSocketProvider } from './WebSocketContext.js'
 
 const AnimatedRoutes = () => {
   const location = useLocation();
@@ -38,11 +37,9 @@ const AnimatedRoutes = () => {
 
 function App() {
   return (
-    <WebSocketProvider>
-      <Router>
-        <AnimatedRoutes />
-      </Router>
-    </WebSocketProvider>
+    <Router>
+      <AnimatedRoutes />
+    </Router>
   );
 }
 
