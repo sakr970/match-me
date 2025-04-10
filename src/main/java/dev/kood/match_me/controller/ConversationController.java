@@ -9,7 +9,6 @@ import dev.kood.match_me.entities.User;
 import dev.kood.match_me.service.UserService;
 import dev.kood.match_me.configuration.JwtUtil;
 import dev.kood.match_me.service.MessageService;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -25,7 +24,6 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/inbox")
-@CrossOrigin(origins = "http://localhost:3000", allowCredentials = "true")
 public class ConversationController {
     private final ConversationService conversationService;
     private final JwtUtil jwtUtil;

@@ -1,4 +1,6 @@
 package dev.kood.match_me.entities;
+
+import java.util.List;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -7,7 +9,6 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 import lombok.Data;
-import java.util.List;
 
 @Entity
 @Data
@@ -20,6 +21,12 @@ public class User {
     private String email;
     private String username;
     private String password;
+    private List<String> likes;
+    private String profilePicture;
+    private String bio;
+    private String city;
+    private Double longitude;
+    private Double latitude;
 
     @Transient
     private OnlineStatus onlineStatus = OnlineStatus.OFFLINE;   
@@ -34,65 +41,5 @@ public class User {
     //conversations where the user is 'user2'
     @OneToMany(mappedBy = "user2")
     private List<Conversation> conversationsReceived;
-
-
-    // Getters and setters
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getUsername() {
-        return username;
-    }
-
-    public void setUsername(String username) {
-        this.username = username;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
-    }
-
-    public List<Conversation> getConversationsInitiated() {
-        return conversationsInitiated;
-    }
-
-    public List<Conversation> getConversationsReceived() {
-        return conversationsReceived;
-    }
-
-    public OnlineStatus getOnlineStatus() {
-        return onlineStatus;
-    }
-
-    public void setOnlineStatus(OnlineStatus onlineStatus) {
-        this.onlineStatus = onlineStatus;
-    }
-
-    public long getLastActiveTimestamp() {
-        return lastActiveTimestamp;
-    }
-
-    public void setLastActiveTimestamp(long lastActiveTimestamp) {
-        this.lastActiveTimestamp = lastActiveTimestamp;
-    }
-
-
+    
 }

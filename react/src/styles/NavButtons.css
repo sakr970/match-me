@@ -4,9 +4,9 @@
   bottom: 1.25rem;
   left: 50%;
   transform: translateX(-50%);
-  background-color: var(--card-bg);
+  background-color: #E5E7EB;
   border-radius: 20px;
-  box-shadow: var(--shadow-lg);
+  box-shadow: 0 10px 15px rgba(0,0,0,0.1);
   padding: 0.75rem 1.5rem;
   z-index: 1000;
   border: 1px solid rgb(200, 199, 199);
@@ -15,25 +15,34 @@
 }
 
 .nav-buttons button {
-  color: var(--primary);
+  color: #3B82F6;
   background-color: transparent;
   padding: 0.75rem;
   border: none;
   cursor: pointer;
   display: flex;
-  transition: all var(--transition-fast);
+  transition: all 150ms ease;
   border-radius: 16px;
 }
 
 .nav-buttons button:hover {
   transform: scale(1.1);
-  background-color: var(--accent);
+  background-color: #60A5FA;
 }
 
 .nav-buttons img {
   width: 1.75rem;
   height: 1.75rem;
   opacity: 0.8;
+}
+
+.nav-buttons button.active {
+  background-color: #60A5FA;
+  transform: scale(1.1);
+}
+
+.nav-buttons button.active img {
+  opacity: 1;
 }
 
 @media (max-width: 768px) {

@@ -6,7 +6,7 @@ function MainPage() {
   const navigate = useNavigate();
 
   const handleClick = () => {
-    navigate("/login");
+    navigate("/signin");
   };
 
   return (

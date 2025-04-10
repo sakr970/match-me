@@ -9,12 +9,10 @@ import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.SendTo;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.CrossOrigin;
 
 import java.util.List;
 
 @Controller
-@CrossOrigin(origins = "*")
 public class MessageController {
     
     private final MessageService messageService;
@@ -34,7 +32,6 @@ public class MessageController {
 
     @MessageMapping("/conversation/{conversationId}/send")
     public void sendMessage(@DestinationVariable Long conversationId, MessageDTO messageDTO) {
-        System.out.println("Controller received message" + messageDTO.getContent());
         MessageDTO newMessage = messageService.sendMessage(
             conversationId,
             messageDTO.getSenderId(),

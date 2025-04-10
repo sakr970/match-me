@@ -57,7 +57,7 @@
   font-size: 1.2rem;
   transition: all 0.3s ease;
   margin-top: 3svh;
-  background-color: var(--primary);
+  background-color: #3B82F6;
 }
 
 #mainPage button:hover {

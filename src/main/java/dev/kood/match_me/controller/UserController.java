@@ -1,5 +1,9 @@
 package dev.kood.match_me.controller;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 
@@ -7,13 +11,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import dev.kood.match_me.DTO.UserDTO;
 import dev.kood.match_me.configuration.JwtUtil;
 import dev.kood.match_me.entities.User;
 import dev.kood.match_me.service.UserService;
 
-@CrossOrigin(origins = "http://localhost:3000", allowCredentials = "true")
+
 @RestController
 @RequestMapping("/users")
 public class UserController {
@@ -22,14 +27,14 @@ public class UserController {
 
     @Autowired
     private JwtUtil jwtUtil;
-    @Autowired
+
     public UserController(UserService userService) {
         this.userService = userService;
     }
 
     // User Registration
     @PostMapping("/create")
-    public ResponseEntity<?> registerUser(@RequestBody User user) {
+    public ResponseEntity<?> createUser(@RequestBody User user) {
         String result = userService.registerUser(user);
         if (result.contains("already exists")) {
             return ResponseEntity.badRequest().body(result);
@@ -38,13 +43,12 @@ public class UserController {
         String token = jwtUtil.generateToken(user.getEmail(), user.getId());
 
         return ResponseEntity.ok(Map.of(
-            "token", token,
-            "message", "Registration successful"
-        ));
+                "token", token,
+                "message", "Registration successful"));
     }
 
     // User Login
-    @PostMapping("/login")
+    @PostMapping("/signin")
     public ResponseEntity<?> loginUser(@RequestBody Map<String, String> credentials) {
         String email = credentials.get("email");
         String password = credentials.get("password");
@@ -62,28 +66,123 @@ public class UserController {
             String token = jwtUtil.generateToken(email, userId);
             // Return the token and a success message
             return ResponseEntity.ok(Map.of(
-                "token", token,
-                "message", "Login successful"
-            ));
+                    "token", token,
+                    "message", "Login successful"));
         } else {
             return ResponseEntity.status(401).body(Map.of(
-                "message", result
-            ));
+                    "message", result));
+        }
+    }
+
+    @PutMapping("/update")
+    public ResponseEntity<?> updateUser(
+            @RequestHeader("Authorization") String token,
+            @RequestParam(value = "file", required = false) MultipartFile file,
+            @RequestParam(value = "likes", required = false) List<String> likes,
+            @RequestParam(value = "bio", required = false) String bio,
+            @RequestParam(value = "location", required = false) String location,
+            @RequestParam(value = "latitude", required = false) String latitude,
+            @RequestParam(value = "longitude", required = false) String longitude) {
+        
+        try {
+            String jwtToken = token.replace("Bearer ", "");
+            System.out.println("File received: " + (file != null ? file.getOriginalFilename() : "No file uploaded"));
+
+
+            if (!jwtUtil.validateToken(jwtToken)) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid or expired token");
+            }
+
+            String email = jwtUtil.extractEmail(jwtToken);
+            User user = userService.getUserByEmail(email);
+
+            if (user == null) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
+            }
+
+            // Save new profile picture if provided
+            if (file != null && !file.isEmpty()) {
+                String oldProfilePicture = user.getProfilePicture();
+                if (oldProfilePicture != null) {
+                    System.out.println("Deleting old profile picture: " + oldProfilePicture);
+                    userService.deleteImage(oldProfilePicture);
+                }
+                String imagePath = userService.saveImage(file);
+                user.setProfilePicture(imagePath);
+            } else {
+                String oldProfilePicture = user.getProfilePicture();
+                if (oldProfilePicture != null) {
+                    System.out.println("Deleting old profile picture: " + oldProfilePicture);
+                    userService.deleteImage(oldProfilePicture);
+                }
+                user.setProfilePicture(null);
+            }
+
+            // Update username if provided
+            if (likes != null && !likes.isEmpty()) {
+                user.setLikes(likes);
+            }
+            if (bio != null && !bio.isEmpty()) {
+                user.setBio(bio);
+            }
+            if (location != null && !location.isEmpty()) {
+                user.setCity(location);
+            }
+            if (latitude != null && !latitude.isEmpty()) {
+                double latitudeDouble = Double.valueOf(latitude);
+                user.setLatitude(latitudeDouble);
+            }
+            if (longitude != null && !longitude.isEmpty()) {
+                double longitudeDouble = Double.valueOf(longitude);
+                user.setLongitude(longitudeDouble);
+            }
+            userService.updateUser(user);
+
+            return ResponseEntity.ok("User updated successfully");
+
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error updating user: " + e.getMessage());
         }
     }
 
     @GetMapping("/me")
-    public ResponseEntity<UserDTO> getUser(@RequestHeader("Authorization") String token) {
+    public ResponseEntity<UserDTO> getUserDetails(@RequestHeader("Authorization") String token) {
+        String email = jwtUtil.extractEmail(token.replace("Bearer ", ""));
         String jwtToken = token.replace("Bearer ", "");
         
         if (!jwtUtil.validateToken(jwtToken)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
         }
-        
-        String email = jwtUtil.extractEmail(jwtToken);
+    
         User user = userService.getUserByEmail(email);
         
-        UserDTO userDTO = new UserDTO(user.getId(), user.getUsername(), user.getEmail());
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        // Convert profile picture to base64 if it exists
+        String profilePictureBase64 = null;
+        if (user.getProfilePicture() != null) {
+            try {
+                // Read the image from the file path
+                byte[] imageBytes = Files.readAllBytes(Paths.get("src/main/resources/static/profile_pictures/" + user.getProfilePicture()));
+                // Convert to Base64
+                profilePictureBase64 = Base64.getEncoder().encodeToString(imageBytes);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        } else {
+            try {
+                // Read the image from the file path
+                byte[] imageBytes = Files.readAllBytes(Paths.get("src/main/resources/static/default.png"));
+                // Convert to Base64
+                profilePictureBase64 = Base64.getEncoder().encodeToString(imageBytes);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+        
+        UserDTO userDTO = new UserDTO(user.getId(), user.getUsername(), user.getEmail(), user.getLikes(), profilePictureBase64, user.getBio(), user.getCity());
         
         return ResponseEntity.ok(userDTO);
     }
@@ -93,9 +192,18 @@ public class UserController {
         return userService.getAllUsers();
     }
     
-    @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteUser(@PathVariable Long id) {
-        boolean deleted = userService.deleteUser(id);
+    @DeleteMapping("/delete")
+    public ResponseEntity<String> deleteUser(@RequestHeader("Authorization") String token) {
+        String jwtToken = token.replace("Bearer ", "");
+        if (!jwtUtil.validateToken(jwtToken)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+        }
+        
+        String email = jwtUtil.extractEmail(jwtToken);
+        
+        User user = userService.getUserByEmail(email);
+        
+        boolean deleted = userService.deleteUser(user.getId());
         
         if (deleted) {
             return ResponseEntity.ok("User deleted successfully");
