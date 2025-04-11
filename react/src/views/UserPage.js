@@ -2,10 +2,10 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/UserPage.css";
 import Options from "./selections/Option.js";
-import Chat from "./selections/messaging/Inbox.js";
 import Connections from "./selections/Connections.js";
-import Profile from "./selections/UserProfile/profile.js";
+import Profile from "./selections/UserProfile/Profile.js";
 import Inbox from "./selections/messaging/Inbox.js";
+import Chat from "./selections/messaging/Chat.js"
 import Swal from "sweetalert2";
 
 function UserPage() {
@@ -44,6 +44,8 @@ function UserPage() {
     setScreen('options');
   };
 
+
+
   const renderScreen = () => {
     switch (screen) {
       case 'profile':
@@ -51,7 +53,7 @@ function UserPage() {
       case 'inbox':
         return <Inbox onOpenChat={handleOpenChat} />;
       case "chat":
-        return activeConversationId ? <Chat conversationId={activeConversationId} onBack={() => setScreen("inbox")} /> : <Inbox onOpenChat={handleOpenChat} />
+        return activeConversationId ? <Chat conversationId={activeConversationId} /> : <Inbox onOpenChat={handleOpenChat} />
       case 'connections':
         return <Connections />;
       case 'options':

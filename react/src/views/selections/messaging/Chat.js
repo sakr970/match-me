@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef} from 'react';
-import { authFetch } from '../../auth/authFetch'
+import { authFetch } from '../../../auth/authFetch';
 import '../../../styles/Chat.css'
 import { useWebSocket } from '../../../WebSocketContext';
 import StatusIndicator from './StatusIndicator';
