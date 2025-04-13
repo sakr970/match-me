@@ -28,7 +28,7 @@ const UserProfile = () => {
   return (
     <div>
       <h1>{userData.username}'s Profile</h1>
-      <p>Email: {userData.email}</p>
+      <p>City: {userData.city}</p>
     </div>
   );
 };

@@ -6,7 +6,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import dev.kood.match_me.DTO.ConnectionDTO;
-import dev.kood.match_me.DTO.UserDTO;
 import dev.kood.match_me.configuration.JwtUtil;
 import dev.kood.match_me.configuration.PictureConv;
 import dev.kood.match_me.entities.Connection;

@@ -128,8 +128,4 @@ public class UserService {
     public Double getRadius(User user) {
         return user.getRadius() != null ? user.getRadius() : 4000.0; // Default radius
     }
-    public User getProfile(long id) {
-        return userRepository.findById(id)
-        .orElseThrow(() -> new ResourceNotFoundException("User not found"));
-    }
 }
