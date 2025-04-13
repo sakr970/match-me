@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
+import { backendUrl } from "../../config";
 
 const UserProfile = () => {
   const { id } = useParams();
@@ -8,7 +9,7 @@ const UserProfile = () => {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const response = await fetch(`http://localhost:8080/users/${id}/profile`);
+        const response = await fetch(`${backendUrl}/users/${id}/profile`);
         if (!response.ok) {
           throw new Error(`HTTP error! Status: ${response.status}`);
         }
