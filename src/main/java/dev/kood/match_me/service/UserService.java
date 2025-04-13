@@ -126,6 +126,6 @@ public class UserService {
     }
 
     public Double getRadius(User user) {
-        return user.getRadius() != null ? user.getRadius() : 4000.0;
+        return user.getRadius() != null ? user.getRadius() : 4000.0; // Default radius
     }
 }
