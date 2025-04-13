@@ -1,0 +1,29 @@
+.status-indicator {
+    display: flex;
+    align-items: center;
+    font-size: 0.8rem;
+}
+
+.status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 5px;
+}
+
+.online .status-dot {
+    background-color: #00c853;
+}
+
+.offline .status-dot {
+    background-color: #9e9e9e;
+}
+
+.status-text {
+    color: #757575;
+}
+
+.online .status-text {
+    color: #00c853;
+}

@@ -1,0 +1,123 @@
+.inbox {
+    padding: 2rem;
+    border-radius: 25px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    background-color: rgba(255, 255, 255, 0.7);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    max-width: 80%;
+    margin: 0 auto;
+    transition: all 0.3s ease;
+    max-height: calc(100vh - 120px);
+    display: flex;
+    flex-direction: column;
+}
+
+.conversation-list {
+    overflow-y: auto;
+    flex-grow: 1;
+    padding-right: 0.5rem;
+}
+
+.inbox:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+}
+
+.inbox h1 {
+    font-size: 2rem;
+    font-weight: bold;
+    text-align: center;
+    color: #3B82F6;
+}
+
+.inbox li {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem;
+    margin-bottom: 0.75rem;
+    background-color: #eeeeef;
+    border-radius: 25px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.inbox li:hover {
+    background-color: #F3F4F6;
+    transform: translateX(3px);
+}
+
+.inbox p {
+    font-size: 1rem;
+    margin-bottom: 0;
+}
+
+.profile-pic {
+    height: 40px;
+    border-radius: 50%;
+    margin-right: 1rem;
+}
+
+.conversation-details {
+    flex-direction: column;
+}
+
+.username {
+    font-weight: bold;
+}
+
+.message-preview {
+    color: #666;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 300px;
+}
+
+@media (max-width: 768px) {
+    .inbox {
+        max-width: 100%;
+        padding: 1.5rem;
+        margin-bottom: 80px;
+    }
+
+    .inbox h1 {
+        display: none;
+    }
+    .message-preview {
+        max-width: 250px;
+    }
+}
+
+@media (max-width: 480px) {
+    .inbox {
+        max-width: 100%;
+        padding: 0.5rem;
+        border-radius: 12px;
+        box-shadow: 4px 4px 8px #bebebe, -4px -4px 8px #ffffff;
+        margin-bottom: 70px;
+        max-height: calc(100vh - 100px);
+    }
+
+    .inbox li {
+        padding: 0.75rem 0.5rem;
+    }
+
+    .profile-pic {
+        width: 35px;
+        height: 35px;
+        margin-right: 0.75rem;
+    }
+
+    .username {
+        font-size: 0.95rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .message-preview {
+        max-width: 180px;
+    }
+
+    .inbox p {
+        font-size: 0.9rem;
+    }
+}

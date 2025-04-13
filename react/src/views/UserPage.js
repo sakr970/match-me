@@ -2,14 +2,16 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/UserPage.css";
 import Options from "./selections/Option.js";
-import Chat from "./selections/Chat.js";
 import Connections from "./selections/Connections.js";
-import Profile from "./selections/Profile/Profile.js";
+import Profile from "./selections/UserProfile/Profile.js";
+import Inbox from "./selections/messaging/Inbox.js";
+import Chat from "./selections/messaging/Chat.js"
 import Swal from "sweetalert2";
 
 function UserPage() {
   const navigate = useNavigate();
   const [screen, setScreen] = useState('profile');
+  const [activeConversationId, setActiveConversationId] = useState(null);
 
   const handleLogout = async () => {
     const result = await Swal.fire({
@@ -21,36 +23,40 @@ function UserPage() {
       cancelButtonColor: "#3085d6",
     });
     if (result.isConfirmed) {
-    localStorage.removeItem("token");
-    navigate("/signin");
+      localStorage.removeItem("token");
+      navigate("/signin");
     }
   };
 
   const handleProfileClick = () => {
-    setScreen('profile');
+    setScreen("profile");
   };
 
-  const handleChatClick = () => {
+  const handleOpenChat = (conversationId) => {
+    setActiveConversationId(conversationId);
     setScreen('chat');
-  };
-
+  }
   const handleConnectionsClick = () => {
-    setScreen('connections');
+    setScreen("connections");
   };
 
   const handleOptionsClick = () => {
-    setScreen('options');
+    setScreen("options");
   };
+
+
 
   const renderScreen = () => {
     switch (screen) {
-      case 'profile':
+      case "profile":
         return <Profile />;
-      case 'chat':
-        return <Chat />;
+      case 'inbox':
+        return <Inbox onOpenChat={handleOpenChat} />;
+      case "chat":
+        return activeConversationId ? <Chat conversationId={activeConversationId} /> : <Inbox onOpenChat={handleOpenChat} />
       case 'connections':
         return <Connections />;
-      case 'options':
+      case "options":
         return <Options />;
       default:
         return <Profile />;
@@ -59,14 +65,15 @@ function UserPage() {
 
   return (
     <div className="userPage">
-      <div className="screen">
-        {renderScreen()}
-      </div>
+      <div className="screen">{renderScreen()}</div>
       <header className="buttons">
         <button onClick={handleProfileClick}>
           <img src="/profile.png" alt="Profile" />
         </button>
-        <button onClick={handleChatClick}>
+        <button
+          onClick={() => setScreen("inbox")}
+          className={screen === "inbox" ? "active" : ""}
+        >
           <img src="/chat.png" alt="Chat" />
         </button>
         <button onClick={handleConnectionsClick}>

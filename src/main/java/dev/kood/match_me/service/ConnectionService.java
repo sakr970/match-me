@@ -1,9 +1,11 @@
 package dev.kood.match_me.service;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import dev.kood.match_me.configuration.GeoUtils;
@@ -33,10 +35,12 @@ public class ConnectionService {
     return connectionRepository.findByStatusAndUser(ConnectionStatus.WAITING, user)
         .stream()
         .filter(c -> (c.getUser1().getId().equals(user.getId()) &&
-            c.getUser1Response() == ResponseStatus.PENDING)
+            c.getUser1Response() == ResponseStatus.PENDING &&
+            c.getUser2Response() != ResponseStatus.ACCEPTED)
             ||
             (c.getUser2().getId().equals(user.getId()) &&
-                c.getUser2Response() == ResponseStatus.PENDING))
+                c.getUser2Response() == ResponseStatus.PENDING &&
+                c.getUser1Response() != ResponseStatus.ACCEPTED))
         .collect(Collectors.toList());
   }
 
@@ -73,18 +77,18 @@ public class ConnectionService {
     return connectionRepository.save(connection);
   }
 
+  @Async
   public void generateRecommendations(User user) {
     List<User> allUsers = UserRepository.findAll();
     for (User other : allUsers) {
       if (other.getId().equals(user.getId())) {
-        continue;
+        continue; // Skip self
       }
 
-      Connection existing = connectionRepository.findByUser1AndUser2(user, other)
-          .orElse(connectionRepository.findByUser1AndUser2(other, user).orElse(null));
-      if (existing != null && !existing.getStatus().equals(ConnectionStatus.WAITING)) {
-        continue;
-      }
+      // Check for existing connection (in either direction)
+      Optional<Connection> optionalConnection = connectionRepository
+          .findByUser1AndUser2(user, other)
+          .or(() -> connectionRepository.findByUser1AndUser2(other, user));
 
       // Calculate matching score
       int score = ScoreUtils.matchingScore(user, other);
@@ -96,20 +100,31 @@ public class ConnectionService {
           other.getLatitude(),
           other.getLatitude());
 
-      Connection connection = new Connection();
-      if (user.getId() < other.getId()) {
-        connection.setUser1(user);
-        connection.setUser2(other);
+      if (optionalConnection.isPresent()) {
+        Connection existing = optionalConnection.get();
+        existing.setMatchingScore(score);
+        existing.setDistance(distance);
+        connectionRepository.save(existing);
       } else {
-        connection.setUser1(other);
-        connection.setUser2(user);
+        Connection connection = new Connection();
+        if (user.getId() < other.getId()) {
+          connection.setUser1(user);
+          connection.setUser2(other);
+        } else {
+          connection.setUser1(other);
+          connection.setUser2(user);
+        }
+        connection.setUser1Response(ResponseStatus.PENDING);
+        connection.setUser2Response(ResponseStatus.PENDING);
+        connection.setMatchingScore(score);
+        connection.setDistance(distance);
+        connection.setStatus(ConnectionStatus.WAITING);
+        connectionRepository.save(connection);
       }
-      connection.setUser1Response(ResponseStatus.PENDING);
-      connection.setUser2Response(ResponseStatus.PENDING);
-      connection.setMatchingScore(score);
-      connection.setDistance(distance);
-      connection.setStatus(ConnectionStatus.WAITING);
-      connectionRepository.save(connection);
     }
+  }
+
+  public Optional<Connection> getConnection(User user, User other) {
+    return connectionRepository.findByUser1AndUser2(user, other);
   }
 }

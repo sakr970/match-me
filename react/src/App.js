@@ -3,8 +3,11 @@ import { BrowserRouter as Router, Route, Routes, useLocation } from "react-route
 import MainPage from "./views/MainPage.js";
 import SignIn from "./views/LogIn.js";
 import UserPage from "./views/UserPage.js";
+import UserProfile from "./views/selections/UserProfile.js";
 import "./styles/App.css";
 import { RouteToUser, RouteToLogin } from "./auth/RouteGuards.js";
+import { WebSocketProvider } from "./WebSocketContext.js";
+
 
 const AnimatedRoutes = () => {
   const location = useLocation();
@@ -30,6 +33,7 @@ const AnimatedRoutes = () => {
         <Route path="/" element={<MainPage />} />
         <Route path="/signin" element={<RouteToUser><SignIn /></RouteToUser>} />
         <Route path="/home" element={<RouteToLogin><UserPage /></RouteToLogin>} />
+        <Route path="/users/:id/profile" element={<RouteToLogin><UserProfile /></RouteToLogin>} />
       </Routes>
     </div>
   );
@@ -37,9 +41,11 @@ const AnimatedRoutes = () => {
 
 function App() {
   return (
-    <Router>
-      <AnimatedRoutes />
-    </Router>
+    <WebSocketProvider>
+      <Router>
+        <AnimatedRoutes />
+      </Router>
+    </WebSocketProvider>
   );
 }
 
