@@ -128,20 +128,20 @@ function Connections() {
 
   const viewProfile = async (userId) => {
     try {
-      const response = await authFetch(`${backendUrl}/users/${userId}/profile`);
-      if (response.status === 403) {
-        Swal.fire({
-          title: "Access Denied",
-          text: "You can only view profiles of users you're connected with or have pending connections.",
-          icon: "error",
-        });
-        return;
-      }
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-      const data = await response.json();
-      navigate(`/user/${userId}`, { state: { user: data } });
+      // const response = await authFetch(`${backendUrl}/users/${userId}/profile`);
+      // if (response.status === 403) {
+      //   Swal.fire({
+      //     title: "Access Denied",
+      //     text: "You can only view profiles of users you're connected with or have pending connections.",
+      //     icon: "error",
+      //   });
+      //   return;
+      // }
+      // if (!response.ok) {
+      //   throw new Error(`HTTP error! Status: ${response.status}`);
+      // }
+      // const data = await response.json();
+      navigate(`/users/${userId}/profile`);
     } catch (error) {
       console.error("Error fetching profile:", error);
       Swal.fire({

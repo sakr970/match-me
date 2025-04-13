@@ -182,6 +182,11 @@ public class UserController {
     public List<User> getAllUsers() {
         return userService.getAllUsers();
     }
+    //Get user based in id
+    @GetMapping("/{id}/profile")
+    public User getProfile(@PathVariable Long id) {
+        return userService.getProfile(id);
+    }
 
     @DeleteMapping("/delete")
     public ResponseEntity<String> deleteUser(@RequestHeader("Authorization") String token) {
