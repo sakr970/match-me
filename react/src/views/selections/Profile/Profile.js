@@ -33,7 +33,7 @@ function Profile() {
       if (!response.ok) {
         console.log("Unauthorized or expired token. Redirecting to login.");
         localStorage.removeItem("token");
-        navigate("/login");
+        navigate("/singin");
         return;
       }
       const data = await response.json();
