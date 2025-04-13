@@ -49,7 +49,7 @@ public class ConversationController {
         String email = jwtUtil.extractEmail(jwtToken);
         User currentUser = userService.getUserByEmail(email);
 
-        UserDTO currentUserDTO = new UserDTO(currentUser.getId(), currentUser.getUsername(), currentUser.getEmail());
+        UserDTO currentUserDTO = new UserDTO(currentUser.getId(), currentUser.getUsername(), currentUser.getLikes(), currentUser.getProfilePicture(), currentUser.getBio(), currentUser.getCity(), currentUser.getRadius());
 
         List<Conversation> conversations = conversationService.getUserConversations(currentUserDTO);
         List<ConversationDTO> conversationDTOs = conversations.stream()

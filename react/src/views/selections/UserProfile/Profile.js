@@ -26,6 +26,7 @@ function Profile() {
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
   const [location, setLocation] = useState({ latitude: null, longitude: null });
+  const [radius, setRadius] = useState(1000);
 
   const fetchUserData = useCallback(async () => {
     try {
@@ -109,6 +110,7 @@ function Profile() {
     formData.append("longitude", longitude);
     formData.append("latitude", latitude);
     formData.append("file", file);
+    formData.append("radius", radius);
 
     try {
       const response = await fetch(`${backendUrl}/users/update`, {
@@ -164,6 +166,23 @@ function Profile() {
             selectedBeverage={selectedBeverage}
             setSelectedBeverage={setSelectedBeverage}
           />
+          <fieldset className="raius">
+            <legend>Radius</legend>
+            <input
+              type="number"
+              value={radius}
+              onChange={(e) => {
+                let newValue = e.target.value;
+                if (newValue <= 1000) {
+                  setRadius(newValue);
+                }
+              }}
+              placeholder="Radius"
+              required
+              min="1"
+              max="1000"
+            />
+          </fieldset>
           <button onClick={handleEditProfile}>Edit Profile</button>
         </section>
       </div>

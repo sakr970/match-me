@@ -81,7 +81,8 @@ public class UserController {
             @RequestParam(value = "bio", required = false) String bio,
             @RequestParam(value = "location", required = false) String location,
             @RequestParam(value = "latitude", required = false) String latitude,
-            @RequestParam(value = "longitude", required = false) String longitude) {
+            @RequestParam(value = "longitude", required = false) String longitude,
+            @RequestParam(value = "radius", required = false) String radius) {
 
         try {
             String jwtToken = token.replace("Bearer ", "");
@@ -134,6 +135,10 @@ public class UserController {
                 double longitudeDouble = Double.valueOf(longitude);
                 user.setLongitude(longitudeDouble);
             }
+            if (radius != null && !radius.isEmpty()) {
+                double radiusDouble = Double.valueOf(radius);
+                user.setRadius(radiusDouble);
+            }
             userService.updateUser(user);
 
             return ResponseEntity.ok("User updated successfully");
@@ -182,20 +187,32 @@ public class UserController {
             }
         }
 
-        UserDTO userDTO = new UserDTO(user.getId(), user.getUsername(), user.getEmail(), user.getLikes(), profilePictureBase64,
-                user.getBio(), user.getCity());
+        UserDTO userDTO = new UserDTO(user.getId(), user.getUsername(), user.getLikes(), profilePictureBase64,
+                user.getBio(), user.getCity(), user.getRadius());
 
         return ResponseEntity.ok(userDTO);
     }
 
     @GetMapping("/all")
-    public List<User> getAllUsers() {
-        return userService.getAllUsers();
+    public List<UserDTO> getAllUsers() {
+        return userService.getAllUsers().stream()
+            .map(user -> new UserDTO(user.getId(), user.getUsername(), user.getLikes(), user.getProfilePicture(), user.getBio(), user.getCity(), user.getRadius()))
+            .toList();
     }
-    //Get user based in id
     @GetMapping("/{id}/profile")
-    public User getProfile(@PathVariable Long id) {
-        return userService.getProfile(id);
+    public UserDTO getProfile(@PathVariable Long id) {
+        User user = userService.getUserById(id);
+        if (user == null) {
+            throw new RuntimeException("User not found");
+        }
+        return new UserDTO(
+            user.getId(),
+            user.getUsername(),
+            user.getLikes(),
+            user.getProfilePicture(),
+            user.getBio(),
+            user.getCity(),
+            user.getRadius());
     }
 
     @DeleteMapping("/delete")
