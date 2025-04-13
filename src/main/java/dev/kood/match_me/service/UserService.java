@@ -45,8 +45,6 @@ public class UserService {
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         userRepository.save(user);
 
-        // connectionService.generateRecommendations(user);
-
         return "User registered successfully";
     }
 
