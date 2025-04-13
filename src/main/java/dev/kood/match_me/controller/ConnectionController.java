@@ -41,6 +41,7 @@ public class ConnectionController {
         User currentUser = getCurrentUser(token);
         List<ConnectionDTO> recommendations = connectionService.getPendingRecommendation(currentUser)
                 .stream()
+                .filter(c -> c.getMatchingScore() > 0 && c.getDistance() < userService.getRadius(currentUser))
                 .sorted((c1, c2) -> {
                     int comp = Integer.compare(c2.getMatchingScore(), c1.getMatchingScore());
                     if (comp == 0)
@@ -149,27 +150,30 @@ public class ConnectionController {
         connectionService.updateResponse(connection, user.getId(), ResponseStatus.DECLINED);
         return ResponseEntity.ok(Map.of("message", "Disconnected successfully"));
     }
-
-    @GetMapping("/users/{id}/profile")
-    public ResponseEntity<UserDTO> viewProfile(@RequestHeader("Authorization") String token,
-            @PathVariable Long id) {
-        User viewer = getCurrentUser(token);
-        User target = userService.getUserById(id);
-
-        if (!connectionService.canViewProfile(viewer, target)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
-        UserDTO dto = toDto(target);
-        return ResponseEntity.ok(dto);
-    }
-
-    private UserDTO toDto(User user) {
-        return new UserDTO(
-                user.getUsername(),
-                user.getEmail(),
-                user.getLikes(),
-                user.getProfilePicture(),
-                user.getBio(),
-                user.getCity());
-    }
+    /*
+     * @GetMapping("/users/{id}/profile")
+     * public ResponseEntity<UserDTO> viewProfile(@RequestHeader("Authorization")
+     * String token,
+     * 
+     * @PathVariable Long id) {
+     * User viewer = getCurrentUser(token);
+     * User target = userService.getUserById(id);
+     * 
+     * if (!connectionService.canViewProfile(viewer, target)) {
+     * return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+     * }
+     * UserDTO dto = toDto(target);
+     * return ResponseEntity.ok(dto);
+     * }
+     * 
+     * private UserDTO toDto(User user) {
+     * return new UserDTO(
+     * user.getUsername(),
+     * user.getEmail(),
+     * user.getLikes(),
+     * user.getProfilePicture(),
+     * user.getBio(),
+     * user.getCity());
+     * }
+     */
 }

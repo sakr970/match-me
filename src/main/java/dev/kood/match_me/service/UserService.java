@@ -126,4 +126,8 @@ public class UserService {
             System.err.println("Failed to delete image: " + e.getMessage());
         }
     }
+
+    public Double getRadius(User user) {
+        return user.getRadius() != null ? user.getRadius() : 4000.0;
+    }
 }
