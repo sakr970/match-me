@@ -29,7 +29,7 @@ function UserPage() {
   };
 
   const handleProfileClick = () => {
-    setScreen('profile');
+    setScreen("profile");
   };
 
   const handleOpenChat = (conversationId) => {
@@ -37,18 +37,18 @@ function UserPage() {
     setScreen('chat');
   }
   const handleConnectionsClick = () => {
-    setScreen('connections');
+    setScreen("connections");
   };
 
   const handleOptionsClick = () => {
-    setScreen('options');
+    setScreen("options");
   };
 
 
 
   const renderScreen = () => {
     switch (screen) {
-      case 'profile':
+      case "profile":
         return <Profile />;
       case 'inbox':
         return <Inbox onOpenChat={handleOpenChat} />;
@@ -56,7 +56,7 @@ function UserPage() {
         return activeConversationId ? <Chat conversationId={activeConversationId} /> : <Inbox onOpenChat={handleOpenChat} />
       case 'connections':
         return <Connections />;
-      case 'options':
+      case "options":
         return <Options />;
       default:
         return <Profile />;
@@ -65,9 +65,7 @@ function UserPage() {
 
   return (
     <div className="userPage">
-      <div className="screen">
-        {renderScreen()}
-      </div>
+      <div className="screen">{renderScreen()}</div>
       <header className="buttons">
         <button onClick={handleProfileClick}>
           <img src="/profile.png" alt="Profile" />

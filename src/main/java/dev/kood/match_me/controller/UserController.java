@@ -18,7 +18,6 @@ import dev.kood.match_me.configuration.JwtUtil;
 import dev.kood.match_me.entities.User;
 import dev.kood.match_me.service.UserService;
 
-
 @RestController
 @RequestMapping("/users")
 public class UserController {
@@ -83,11 +82,10 @@ public class UserController {
             @RequestParam(value = "location", required = false) String location,
             @RequestParam(value = "latitude", required = false) String latitude,
             @RequestParam(value = "longitude", required = false) String longitude) {
-        
+
         try {
             String jwtToken = token.replace("Bearer ", "");
             System.out.println("File received: " + (file != null ? file.getOriginalFilename() : "No file uploaded"));
-
 
             if (!jwtUtil.validateToken(jwtToken)) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid or expired token");
@@ -141,7 +139,8 @@ public class UserController {
             return ResponseEntity.ok("User updated successfully");
 
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error updating user: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error updating user: " + e.getMessage());
         }
     }
 
@@ -155,7 +154,7 @@ public class UserController {
         }
     
         User user = userService.getUserByEmail(email);
-        
+
         if (user == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
@@ -165,7 +164,8 @@ public class UserController {
         if (user.getProfilePicture() != null) {
             try {
                 // Read the image from the file path
-                byte[] imageBytes = Files.readAllBytes(Paths.get("src/main/resources/static/profile_pictures/" + user.getProfilePicture()));
+                byte[] imageBytes = Files.readAllBytes(
+                        Paths.get("src/main/resources/static/profile_pictures/" + user.getProfilePicture()));
                 // Convert to Base64
                 profilePictureBase64 = Base64.getEncoder().encodeToString(imageBytes);
             } catch (IOException e) {
@@ -181,9 +181,10 @@ public class UserController {
                 e.printStackTrace();
             }
         }
-        
-        UserDTO userDTO = new UserDTO(user.getId(), user.getUsername(), user.getEmail(), user.getLikes(), profilePictureBase64, user.getBio(), user.getCity());
-        
+
+        UserDTO userDTO = new UserDTO(user.getId(), user.getUsername(), user.getEmail(), user.getLikes(), profilePictureBase64,
+                user.getBio(), user.getCity());
+
         return ResponseEntity.ok(userDTO);
     }
 
@@ -191,20 +192,25 @@ public class UserController {
     public List<User> getAllUsers() {
         return userService.getAllUsers();
     }
-    
+    //Get user based in id
+    @GetMapping("/{id}/profile")
+    public User getProfile(@PathVariable Long id) {
+        return userService.getProfile(id);
+    }
+
     @DeleteMapping("/delete")
     public ResponseEntity<String> deleteUser(@RequestHeader("Authorization") String token) {
         String jwtToken = token.replace("Bearer ", "");
         if (!jwtUtil.validateToken(jwtToken)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
         }
-        
+
         String email = jwtUtil.extractEmail(jwtToken);
-        
+
         User user = userService.getUserByEmail(email);
-        
+
         boolean deleted = userService.deleteUser(user.getId());
-        
+
         if (deleted) {
             return ResponseEntity.ok("User deleted successfully");
         } else {

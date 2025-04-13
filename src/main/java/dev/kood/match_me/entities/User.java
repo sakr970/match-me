@@ -14,6 +14,7 @@ import lombok.Data;
 @Data
 @Table(name = "users")
 public class User {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -27,6 +28,7 @@ public class User {
     private String city;
     private Double longitude;
     private Double latitude;
+    private Double radius;
 
     @Transient
     private OnlineStatus onlineStatus = OnlineStatus.OFFLINE;   

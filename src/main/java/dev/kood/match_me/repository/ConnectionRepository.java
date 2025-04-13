@@ -12,14 +12,12 @@ import java.util.Optional;
 
 public interface ConnectionRepository extends JpaRepository<Connection, Long> {
 
-	// List<Connection> findByUser1AndStatus(User user, ConnectionStatus status);
-
-	// List<Connection> findByUser2AndStatus(User user, ConnectionStatus status);
-
-	// Fetch pending connections for a user
 	@Query("SELECT c FROM Connection c WHERE c.status = :status AND (c.user1 = :user OR c.user2 = :user)")
 	List<Connection> findByStatusAndUser(@Param("status") ConnectionStatus status, @Param("user") User user);
 
+	@Query("SELECT c FROM Connection c WHERE " +
+			"(c.user1 = :user1 AND c.user2 = :user2) OR " +
+			"(c.user1 = :user2 AND c.user2 = :user1)")
 	Optional<Connection> findByUser1AndUser2(User user1, User user2);
 
 }
