@@ -5,13 +5,11 @@ import Options from "./selections/Option.js";
 import Chat from "./selections/Chat.js";
 import Connections from "./selections/Connections.js";
 import Profile from "./selections/Profile/Profile.js";
-import ConnectedProfile from "./selections/ConnectedProfile.js";
 import Swal from "sweetalert2";
 
 function UserPage() {
   const navigate = useNavigate();
   const [screen, setScreen] = useState("profile");
-  const [viewedUser, setViewedUser] = useState(null);
 
   const handleLogout = async () => {
     const result = await Swal.fire({
@@ -44,11 +42,6 @@ function UserPage() {
     setScreen("options");
   };
 
-  const handleViewProfile = (user) => {
-    setViewedUser(user);
-    setScreen("viewProfile");
-  };
-
   const renderScreen = () => {
     switch (screen) {
       case "profile":
@@ -56,16 +49,9 @@ function UserPage() {
       case "chat":
         return <Chat />;
       case "connections":
-        return <Connections onViewProfile={handleViewProfile} />;
+        return <Connections />;
       case "options":
         return <Options />;
-      case "viewProfile":
-        return (
-          <ConnectedProfile
-            user={viewedUser}
-            onBack={() => setScreen("connections")}
-          />
-        );
       default:
         return <Profile />;
     }

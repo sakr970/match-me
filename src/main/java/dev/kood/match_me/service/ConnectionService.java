@@ -127,12 +127,4 @@ public class ConnectionService {
   public Optional<Connection> getConnection(User user, User other) {
     return connectionRepository.findByUser1AndUser2(user, other);
   }
-  /*
-   * public boolean canViewProfile(User user, User other) {
-   * Optional<Connection> connection =
-   * connectionRepository.findByUser1AndUser2(user, other);
-   * return connection.stream().anyMatch(c -> c.getStatus() !=
-   * ConnectionStatus.REJECTED);
-   * }
-   */
 }
