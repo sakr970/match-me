@@ -64,7 +64,7 @@ function Inbox({ onOpenChat }) {
                                 <StatusIndicator
                                     userId={conversation.user1Username === userData.username
                                         ? conversation.user2Id
-                                        : conversation.user2Id
+                                        : conversation.user1Id
                                     }
                                 />
                                 <span className="message-preview">

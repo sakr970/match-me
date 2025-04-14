@@ -24,6 +24,7 @@ function UserPage() {
     });
     if (result.isConfirmed) {
       localStorage.removeItem("token");
+      window.dispatchEvent(new Event('tokenRemoved'));
       navigate("/signin");
     }
   };

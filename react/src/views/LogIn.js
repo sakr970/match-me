@@ -43,6 +43,7 @@ function SignIn() {
       } else {
         if (result.token) {
           localStorage.setItem("token", result.token);
+          window.dispatchEvent(new Event('tokenUpdated')); //custom dispatch event meant to establish websocket connection upon a token being added to localStorage
         }
         console.log(`Success: ${result.message || "Operation successful"}`);
         navigate("/home");
