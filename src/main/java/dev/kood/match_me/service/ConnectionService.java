@@ -23,6 +23,9 @@ public class ConnectionService {
   @Autowired
   private ConnectionRepository connectionRepository;
 
+  @Autowired
+  private ConversationService conversationService;
+
   public Connection saveConnection(Connection connection) {
     return connectionRepository.save(connection);
   }
@@ -68,6 +71,7 @@ public class ConnectionService {
     if (connection.getUser1Response() == ResponseStatus.ACCEPTED
         && connection.getUser2Response() == ResponseStatus.ACCEPTED) {
       connection.setStatus(ConnectionStatus.CONNECTED);
+      conversationService.createConversation(connection.getUser1(), connection.getUser2()); //Create a chat conversation once both users accept and ConnectionStatus is accepted
     } else if (connection.getUser1Response() == ResponseStatus.DECLINED
         || connection.getUser2Response() == ResponseStatus.DECLINED) {
       connection.setStatus(ConnectionStatus.REJECTED);
