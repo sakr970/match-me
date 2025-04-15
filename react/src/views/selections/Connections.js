@@ -5,7 +5,7 @@ import "../../styles/ConnectionPage.css";
 import { backendUrl } from "../../config";
 import Swal from "sweetalert2";
 
-function Connections() {
+function Connections({ onViewOtherProfile }) {
   const [recommendations, setRecommendations] = useState([]);
   const [outstanding, setOutstanding] = useState([]);
   const [connections, setConnections] = useState([]);
@@ -141,7 +141,8 @@ function Connections() {
       //   throw new Error(`HTTP error! Status: ${response.status}`);
       // }
       // const data = await response.json();
-      navigate(`/users/${userId}/profile`);
+      //navigate(`/users/${userId}/profile`);
+      onViewOtherProfile(userId);
     } catch (error) {
       console.error("Error fetching profile:", error);
       Swal.fire({
