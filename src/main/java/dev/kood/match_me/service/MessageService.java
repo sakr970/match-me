@@ -83,4 +83,23 @@ public class MessageService {
 
         return messageDTOList;
     }
+
+    //method to get count of unread messages in a specific conversation
+    public int getUnreadMessageCount(Conversation conversation, User currentUser) {
+        return messageRepository.countUnreadMessagesForRecipient(conversation, currentUser);
+    }
+
+    //method for getting total count of unread messages across all conversations
+    public int getTotalUnreadMessageCount(User currentUser) {
+        return messageRepository.countAllUnreadMessagesForUser(currentUser);
+    }
+
+    //method to mark all unread messages in a conversation as read
+    public void markMessagesAsRead(Conversation conversation, User currentUser) {
+        List<Message> unreadMessages = messageRepository.findByConversationAndSenderNotAndReadFalse(conversation, currentUser);
+        for (Message message : unreadMessages) {
+            message.setRead(true);
+        }
+        messageRepository.saveAll(unreadMessages);
+    }
 }
