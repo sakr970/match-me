@@ -7,14 +7,12 @@ import org.springframework.web.bind.annotation.*;
 
 import dev.kood.match_me.DTO.ConnectionDTO;
 import dev.kood.match_me.configuration.JwtUtil;
-import dev.kood.match_me.configuration.PictureConv;
 import dev.kood.match_me.entities.Connection;
 import dev.kood.match_me.entities.Connection.ResponseStatus;
 import dev.kood.match_me.entities.User;
 import dev.kood.match_me.service.*;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 @RestController
 public class ConnectionController {
