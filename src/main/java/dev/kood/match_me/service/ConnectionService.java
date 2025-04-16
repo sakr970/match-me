@@ -3,6 +3,7 @@ package dev.kood.match_me.service;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
@@ -71,7 +72,11 @@ public class ConnectionService {
     if (connection.getUser1Response() == ResponseStatus.ACCEPTED
         && connection.getUser2Response() == ResponseStatus.ACCEPTED) {
       connection.setStatus(ConnectionStatus.CONNECTED);
-      conversationService.createConversation(connection.getUser1(), connection.getUser2()); //Create a chat conversation once both users accept and ConnectionStatus is accepted
+      conversationService.createConversation(connection.getUser1(), connection.getUser2()); // Create a chat
+                                                                                            // conversation once both
+                                                                                            // users accept and
+                                                                                            // ConnectionStatus is
+                                                                                            // accepted
     } else if (connection.getUser1Response() == ResponseStatus.DECLINED
         || connection.getUser2Response() == ResponseStatus.DECLINED) {
       connection.setStatus(ConnectionStatus.REJECTED);
@@ -130,5 +135,18 @@ public class ConnectionService {
 
   public Optional<Connection> getConnection(User user, User other) {
     return connectionRepository.findByUser1AndUser2(user, other);
+  }
+
+  public boolean canViewUser(User user, Long otherId) {
+    return Stream.concat(
+        Stream.concat(
+            getPendingRecommendation(
+                user).stream(),
+            getOutstandRecommendationForUser(
+                user).stream()),
+        getConnectionForUser(
+            user).stream())
+        .anyMatch(c -> c.getUser1().getId().equals(otherId)
+            || c.getUser2().getId().equals(otherId));
   }
 }
