@@ -88,8 +88,8 @@ function UserPage() {
           <img src="/profile.png" alt="Profile" />
         </button>
         <button
-          onClick={() => setScreen("inbox")}
-          className={screen === "inbox" ? "active" : ""}
+          onClick={() => setScreen({ name: "inbox" })}
+          className={screen.name === "inbox" ? "active" : ""}
         >
           <img src="/chat.png" alt="Chat" />
         </button>
