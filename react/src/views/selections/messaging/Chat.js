@@ -3,6 +3,7 @@ import { authFetch } from '../../../auth/authFetch';
 import '../../../styles/Chat.css'
 import { useWebSocket } from '../../../WebSocketContext';
 import StatusIndicator from './StatusIndicator';
+import { useUnreadMessages } from '../../../UnreadMessagesContext';
 
 function Chat({ conversationId, onBack}) {
     const [messages, setMessages] = useState([]);
@@ -13,6 +14,7 @@ function Chat({ conversationId, onBack}) {
     const [otherUser, setOtherUser] = useState(null);
     const [isTyping, setIsTyping] = useState(false);
     const typingTimoutRef = useRef(null);
+    const { markConversationAsRead } = useUnreadMessages();
 
     useEffect(() => {
         const fetchConversationDetails = async () => {
@@ -40,13 +42,14 @@ function Chat({ conversationId, onBack}) {
     }, [conversationId, currentUser, backendUrl]);
 
     useEffect(() => {
-
         const fetchMessages = async () => {
             try {
                 const response = await authFetch(`${backendUrl}/inbox/conversation/${conversationId}/messages`);
                 if (response.ok) {
                     const data = await response.json();
                     setMessages(data);
+                    //marking messages as read when loading the conversation
+                    markConversationAsRead(conversationId);
                 }
             } catch (error) {
                 console.error("Error fetching messages: ", error);
@@ -73,7 +76,7 @@ function Chat({ conversationId, onBack}) {
             if (subscribeTyping) subscribeTyping();
         };
 
-    }, [conversationId, backendUrl, subscribe, currentUser]);
+    }, [conversationId, backendUrl, subscribe, currentUser, markConversationAsRead]);
 
     const handleTyping = (e) => {
         setNewMessage(e.target.value);
