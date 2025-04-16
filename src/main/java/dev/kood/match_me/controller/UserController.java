@@ -16,6 +16,7 @@ import org.springframework.web.multipart.MultipartFile;
 import dev.kood.match_me.DTO.*;
 import dev.kood.match_me.configuration.JwtUtil;
 import dev.kood.match_me.entities.User;
+import dev.kood.match_me.exception.ResourceNotFoundException;
 import dev.kood.match_me.service.ConnectionService;
 import dev.kood.match_me.service.UserService;
 
@@ -211,16 +212,19 @@ public class UserController {
         String jwtToken = token.replace("Bearer ", "");
 
         if (!jwtUtil.validateToken(jwtToken)) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null); // 401 Unauthorized
         }
 
         User user = userService.getUserByEmail(email);
-        User other = userService.getUserById(id);
-        if (other == null) {
-            throw new RuntimeException("User not found");
+        User other;
+        try {
+            other = userService.getUserById(id);
+        } catch (ResourceNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // when other is not in db
         }
+
         if (!connectionService.canViewUser(user, id)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(null);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // Hidden if exists but no access
         }
 
         UserPublicDTO userPublicDTO = new UserPublicDTO(other.getId(), other.getUsername(), other.getLikes(),
