@@ -3,12 +3,14 @@ package dev.kood.match_me.service;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
+import dev.kood.match_me.DTO.ConnectionDTO;
 import dev.kood.match_me.configuration.GeoUtils;
+import dev.kood.match_me.configuration.PictureConv;
 import dev.kood.match_me.configuration.ScoreUtils;
 import dev.kood.match_me.entities.*;
 import dev.kood.match_me.entities.Connection.ConnectionStatus;
@@ -17,14 +19,18 @@ import dev.kood.match_me.repository.*;
 
 @Service
 public class ConnectionService {
-  @Autowired
-  private UserRepository UserRepository;
 
-  @Autowired
-  private ConnectionRepository connectionRepository;
+  private final UserRepository userRepository;
+  private final ConnectionRepository connectionRepository;
+  private final ConversationService conversationService;
 
-  @Autowired
-  private ConversationService conversationService;
+  public ConnectionService(UserRepository userRepository,
+      ConnectionRepository connectionRepository,
+      ConversationService conversationService) {
+    this.userRepository = userRepository;
+    this.connectionRepository = connectionRepository;
+    this.conversationService = conversationService;
+  }
 
   public Connection saveConnection(Connection connection) {
     return connectionRepository.save(connection);
@@ -34,7 +40,15 @@ public class ConnectionService {
     return connectionRepository.findByStatusAndUser(ConnectionStatus.CONNECTED, user);
   }
 
+  public List<ConnectionDTO> getConnectionsDTO(User user) {
+    return getConnectionForUser(user)
+        .stream()
+        .map(c -> toDTO(user, c))
+        .collect(Collectors.toList());
+  }
+
   public List<Connection> getPendingRecommendation(User user) {
+    double radius = user.getRadius() != null ? user.getRadius() : 4000.0;
     return connectionRepository.findByStatusAndUser(ConnectionStatus.WAITING, user)
         .stream()
         .filter(c -> (c.getUser1().getId().equals(user.getId()) &&
@@ -43,8 +57,26 @@ public class ConnectionService {
             ||
             (c.getUser2().getId().equals(user.getId()) &&
                 c.getUser2Response() == ResponseStatus.PENDING &&
-                c.getUser1Response() != ResponseStatus.ACCEPTED))
+                c.getUser1Response() != ResponseStatus.ACCEPTED)
+                &&
+                c.getMatchingScore() > 0 && // Check if matching score is greater than 0
+                c.getDistance() < radius) // Check if distance is less than radius
         .collect(Collectors.toList());
+  }
+
+  public List<ConnectionDTO> getRecommendationDTO(User currentUser) {
+    List<ConnectionDTO> recommendations = getPendingRecommendation(currentUser)
+        .stream()
+        .sorted((c1, c2) -> {
+          int comp = Integer.compare(c2.getMatchingScore(), c1.getMatchingScore());
+          if (comp == 0)
+            comp = Double.compare(c1.getDistance(), c2.getDistance());
+          return comp;
+        })
+        .limit(5) // limit to 10 users only
+        .map(c -> toDTO(currentUser, c))
+        .collect(Collectors.toList());
+    return recommendations;
   }
 
   public List<Connection> getOutstandRecommendationForUser(User user) {
@@ -60,6 +92,13 @@ public class ConnectionService {
         .collect(Collectors.toList());
   }
 
+  public List<ConnectionDTO> getOutstandingDTO(User currentUser) {
+    return getOutstandRecommendationForUser(currentUser)
+        .stream()
+        .map(c -> toDTO(currentUser, c))
+        .collect(Collectors.toList());
+  }
+
   // Update user response on recommendation
   public Connection updateResponse(Connection connection, Long userId, ResponseStatus status) {
     if (connection.getUser1().getId().equals(userId)) {
@@ -71,7 +110,11 @@ public class ConnectionService {
     if (connection.getUser1Response() == ResponseStatus.ACCEPTED
         && connection.getUser2Response() == ResponseStatus.ACCEPTED) {
       connection.setStatus(ConnectionStatus.CONNECTED);
-      conversationService.createConversation(connection.getUser1(), connection.getUser2()); //Create a chat conversation once both users accept and ConnectionStatus is accepted
+      conversationService.createConversation(connection.getUser1(), connection.getUser2()); // Create a chat
+                                                                                            // conversation once both
+                                                                                            // users accept and
+                                                                                            // ConnectionStatus is
+                                                                                            // accepted
     } else if (connection.getUser1Response() == ResponseStatus.DECLINED
         || connection.getUser2Response() == ResponseStatus.DECLINED) {
       connection.setStatus(ConnectionStatus.REJECTED);
@@ -83,7 +126,7 @@ public class ConnectionService {
 
   @Async
   public void generateRecommendations(User user) {
-    List<User> allUsers = UserRepository.findAll();
+    List<User> allUsers = userRepository.findAll();
     for (User other : allUsers) {
       if (other.getId().equals(user.getId())) {
         continue; // Skip self
@@ -130,5 +173,27 @@ public class ConnectionService {
 
   public Optional<Connection> getConnection(User user, User other) {
     return connectionRepository.findByUser1AndUser2(user, other);
+  }
+
+  public boolean canViewUser(User user, Long otherId) {
+    return Stream.concat(
+        Stream.concat(
+            getPendingRecommendation(
+                user).stream(),
+            getOutstandRecommendationForUser(
+                user).stream()),
+        getConnectionForUser(
+            user).stream())
+        .anyMatch(c -> c.getUser1().getId().equals(otherId)
+            || c.getUser2().getId().equals(otherId));
+  }
+
+  private ConnectionDTO toDTO(User user, Connection connection) {
+    User other = connection.getUser1().getId().equals(user.getId())
+        ? connection.getUser2()
+        : connection.getUser1();
+    String base64 = PictureConv.getProfilePictureBase64(other.getProfilePicture());
+
+    return new ConnectionDTO(other.getId(), other.getUsername(), base64);
   }
 }
