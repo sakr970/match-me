@@ -67,6 +67,14 @@ function Profile() {
   }, [fetchUserData]);
 
   useEffect(() => {
+    if (ipData && !location) {
+      setLocation(ipData.city);
+      setLatitude(ipData.latitude);
+      setLongitude(ipData.longitude);
+    }
+  }, [ipData]);
+
+  useEffect(() => {
     const fetchLocation = () => {
       fetch("https://get.geojs.io/v1/ip/geo.json")
         .then((response) => response.json())
@@ -192,11 +200,7 @@ function Profile() {
           <fieldset>
             <legend>Location</legend>
             <select
-              value={
-                location && cityOptions.some(city => city.name === location)
-                  ? location
-                  : ""
-              }
+              value={location || ""}
               onChange={(e) => {
                 const selectedValue = e.target.value;
 
@@ -215,7 +219,7 @@ function Profile() {
                 }
               }}
             >
-              <option value="">Select Current Location</option>
+              <option value="">Current Location: {ipData?.city}</option>
               {cityOptions.map((city) => (
                 <option key={city.id} value={city.name}>
                   {city.name}

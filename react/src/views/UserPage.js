@@ -48,35 +48,28 @@ function UserPage() {
 
   const renderScreen = () => {
     switch (screen.name) {
-      case "profile":
-        return <Profile />;
-      case "inbox":
-        return <Inbox onOpenChat={handleOpenChat} />;
-      case "chat":
-        return activeConversationId ? (
-          <Chat conversationId={activeConversationId} />
-        ) : (
-          <Inbox onOpenChat={handleOpenChat} />
-        );
-      case "connections":
-        return (
-          <Connections
-            onViewOtherProfile={(id) =>
-              setScreen({ name: "otherProfile", userId: id })
-            }
-          />
-        );
-      case "otherProfile":
-        return (
-          <OtherProfile
-            userId={screen.userId}
-            onBack={() => setScreen({ name: "connections" })}
-          />
-        );
-      case "options":
-        return <Options />;
-      default:
-        return <Profile />;
+      case "profile": return <Profile />;
+      case "inbox": return <Inbox onOpenChat={handleOpenChat} />;
+      case "chat": return activeConversationId ? (
+        <Chat conversationId={activeConversationId} />
+      ) : (
+        <Inbox onOpenChat={handleOpenChat} />
+      );
+      case "connections": return (
+        <Connections
+          onViewOtherProfile={(id) =>
+            setScreen({ name: "otherProfile", userId: id })
+          }
+        />
+      );
+      case "otherProfile": return (
+        <OtherProfile
+          userId={screen.userId}
+          onBack={() => setScreen({ name: "connections" })}
+        />
+      );
+      case "options": return <Options />;
+      default: return <Profile />;
     }
   };
 
