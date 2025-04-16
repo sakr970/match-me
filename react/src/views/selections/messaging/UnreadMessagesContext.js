@@ -64,6 +64,32 @@ export const UnreadMessagesProvider = ({ children }) => {
         setTotalUnread(total);
     }
 
+    //function to mark messages in a conversation as read
+    const markConversationAsRead = (conversationId) => {
+        if (!currentUser || !isConnected) return;
 
+        //sending websocket message to mark messag as read
+        send(`/app/conversation/${conversationId}/markAsRead`, currentUser.id);
 
-}
+        //updating local state
+        setUnreadCounts(prev => ({
+            ...prev,
+            [conversationId]: 0
+        }));
+
+        //updating local count
+        calculateTotalUnread();
+    }
+    
+    const value = {
+        unreadCounts,
+        totalUnread,
+        markConversationAsRead
+    };
+
+    return (
+        <unreadMessagesContext.Provider value={value}>
+            {children}
+        </unreadMessagesContext.Provider>
+    );
+};
