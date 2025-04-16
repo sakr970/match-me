@@ -29,4 +29,4 @@ function User({ user, location }) {
     )
 }  
 
-export default User
+export default User;

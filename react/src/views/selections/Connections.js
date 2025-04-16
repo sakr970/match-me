@@ -1,18 +1,16 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import { authFetch } from "../../auth/authFetch";
 import "../../styles/ConnectionPage.css";
 import { backendUrl } from "../../config";
 import Swal from "sweetalert2";
 
-function Connections() {
+function Connections({ onViewOtherProfile }) {
   const [recommendations, setRecommendations] = useState([]);
   const [outstanding, setOutstanding] = useState([]);
   const [connections, setConnections] = useState([]);
   const [showRecommendations, setShowRecommendations] = useState(true);
   const [showOutstanding, setShowOutstanding] = useState(true);
   const [showConnections, setShowConnections] = useState(true);
-  const navigate = useNavigate();
 
   const fetchRecommendations = async () => {
     try {
@@ -128,20 +126,16 @@ function Connections() {
 
   const viewProfile = async (userId) => {
     try {
-      // const response = await authFetch(`${backendUrl}/users/${userId}/profile`);
-      // if (response.status === 403) {
-      //   Swal.fire({
-      //     title: "Access Denied",
-      //     text: "You can only view profiles of users you're connected with or have pending connections.",
-      //     icon: "error",
-      //   });
-      //   return;
-      // }
-      // if (!response.ok) {
-      //   throw new Error(`HTTP error! Status: ${response.status}`);
-      // }
-      // const data = await response.json();
-      navigate(`/users/${userId}/profile`);
+      const response = await authFetch(`${backendUrl}/users/${userId}/profile`);
+      if (!response.ok) {
+        Swal.fire({
+          title: "Access Denied",
+          text: "You can only view profiles of users you're connected with or have pending connections.",
+          icon: "error",
+        });
+        return;
+      }
+      onViewOtherProfile(userId);
     } catch (error) {
       console.error("Error fetching profile:", error);
       Swal.fire({
@@ -272,9 +266,6 @@ function Connections() {
                     <div className="button-group">
                       <button onClick={() => viewProfile(userId)}>
                         Profile
-                      </button>
-                      <button onClick={() => navigate(`/chat/${userId}`)}>
-                        Chat
                       </button>
                       <button onClick={() => disconnectUser(userId)}>
                         Disconnect

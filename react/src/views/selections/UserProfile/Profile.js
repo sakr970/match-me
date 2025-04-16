@@ -177,21 +177,16 @@ function Profile() {
             selectedBeverage={selectedBeverage}
             setSelectedBeverage={setSelectedBeverage}
           />
-          <fieldset className="radius">
-            <legend>Radius</legend>
+          <fieldset className="raius">
+            <legend>Radius: {radius} km</legend>
             <input
-              type="number"
-              value={radius}
-              onChange={(e) => {
-                let newValue = e.target.value;
-                if (newValue <= 1000) {
-                  setRadius(newValue);
-                }
-              }}
-              placeholder="Radius"
-              required
-              min="1"
+              type="range"
+              min="100"
               max="1000"
+              step="100"
+              value={radius}
+              onChange={(e) => setRadius(Number(e.target.value))}
+              placeholder="Radius"
             />
           </fieldset>
           <fieldset>

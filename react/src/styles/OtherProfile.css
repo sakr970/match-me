@@ -1,0 +1,164 @@
+.page {
+    display: grid;
+    grid-template-columns: repeat(1, 1fr);
+    align-items: center;
+    font-size: 4svh;
+    margin: 0;
+    padding: 0;
+    overflow-y: scroll;
+    scroll-snap-type: y mandatory;
+    height: 100svh;
+}
+
+#profile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+section {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+}
+
+.page img {
+    width: 20svh;
+    height: 20svh;
+}
+
+.page #data img {
+    margin: 3svh;
+}
+
+#data {
+    background-color: rgba(241, 241, 241, 0.247);
+    padding: 10svh;
+    border: 2px solid rgba(216, 193, 193, 0.425);
+    height: 100svh;
+}
+
+#change {
+    display: flex;
+    width: auto;
+}
+
+#data {
+    display: grid;
+    grid-template-columns: repeat(2, 2fr);
+    align-items: center;
+}
+
+#contact {
+    padding: 3svh;
+    background-color: rgba(241, 241, 241, 0.096);
+}
+
+#likes,
+#bio,
+#location {
+    padding: 3svh;
+}
+
+#edit {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 3svh;
+    background-color: rgba(241, 241, 241, 0.329);
+    padding: 2svh;
+}
+
+fieldset {
+    display: grid;
+    gap: 1svh;
+}
+
+.page button {
+    background-color: rgb(14, 103, 163);
+    border: 1px solid;
+    font-size: 4svh;
+    color: white;
+    border-radius: 10px;
+    cursor: pointer;
+    padding: 3svh;
+}
+
+.page button:hover {
+    transform: scale(1.01);
+}
+
+#edit textarea {
+    resize: none;
+    font-size: 1em;
+}
+#editPicture{
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+}
+
+@media(max-aspect-ratio: 1/1) {
+    .page {
+        display: grid;
+        grid-template-columns: repeat(1, 1fr);
+        align-items: center;
+        font-size: 3svw;
+        overflow-y: scroll;
+        scroll-snap-type: y mandatory;
+        height: 90svh;
+    }
+
+    #edit textarea {
+        min-height: 20svw;
+    }
+
+    .page button {
+        background-color: rgb(14, 103, 163);
+        border: 1px solid;
+        font-size: 4svw;
+        color: white;
+        border-radius: 10px;
+        cursor: pointer;
+        padding: 4svw;
+    }
+
+    .page img {
+        width: 20svw;
+        height: 20svw;
+    }
+
+    .page #data img {
+        margin: 3svw;
+    }
+
+    #data {
+        padding: 10svw;
+        height: 91.7svh;
+    }
+
+    #bio {
+        padding: 3svw;
+    }
+
+    #contact {
+        padding: 3svw;
+        background-color: rgba(241, 241, 241, 0.096);
+    }
+
+    #likes {
+        padding: 3svw;
+    }
+
+    #edit {
+        height: auto;
+        display: grid;
+        grid-template-columns: repeat(1, 1fr);
+        gap: 3svw;
+        background-color: rgba(241, 241, 241, 0.329);
+        padding: 2svw;
+        padding-bottom: 3svw;
+    }
+
+    fieldset {
+        gap: 2svw;
+    }
+}
