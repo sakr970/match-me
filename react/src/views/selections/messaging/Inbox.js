@@ -2,11 +2,13 @@ import React, { useEffect, useState } from "react";
 import { authFetch } from "../../../auth/authFetch";
 import "../../../styles/Inbox.css"
 import StatusIndicator from "./StatusIndicator";
+import { useUnreadMessages } from '../messaging/UnreadMessagesContext';
 
 function Inbox({ onOpenChat }) {
     const [conversations, setConversations] = useState([]);
     const [userData, setUserData] = useState(null);
     const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
+    const { unreadCounts } = useUnreadMessages();
 
     useEffect(() => {
         const fetchUserData = async () => {
@@ -54,7 +56,12 @@ function Inbox({ onOpenChat }) {
                 <ul>
                     {conversations.map((conversation) => (
                         <li key={conversation.id} onClick={() => handleConversationClick(conversation.id)}>
-                            <img src="/profile.png" alt="Profile" className="profile-pic"/>
+                            <div className="profile-container">
+                                <img src="/profile.png" alt="Profile" className="profile-pic"/>
+                                {unreadCounts[conversation.id] > 0 && (
+                                    <div className="unread-badge">{unreadCounts[conversation.id]}</div>
+                                )}
+                            </div>
                             <div className="conversation-details">
                                 <span className="username">
                                     {conversation.user1Username === userData?.username
