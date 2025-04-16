@@ -27,6 +27,9 @@ public class Message {
     @Column(name = "timestamp")
     private LocalDateTime timestamp;
 
+    @Column(name = "read", nullable = false)
+    private boolean read = false;
+
     public Long getId() {
         return id;
     }
@@ -61,6 +64,14 @@ public class Message {
 
     public void setConversation(Conversation conversation) {
         this.conversation = conversation;
+    }
+
+    public boolean isRead() {
+        return read;
+    }
+
+    public void setRead(boolean read) {
+        this.read = read;
     }
 
 }
