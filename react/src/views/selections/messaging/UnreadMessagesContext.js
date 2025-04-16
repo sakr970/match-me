@@ -41,8 +41,28 @@ export const UnreadMessagesProvider = ({ children }) => {
         };
     
         fetchUnreadCounts();
-    })   
 
+        //subscribing to users unread messages topic
+        const unsubscribe = subscribe(`/topic/user${currentUser.id}/unread`, (data) => {
+            setUnreadCounts(prev => ({
+                ...prev,
+                [data.conversationId]: data.unreadCount
+            }));
+
+            //updating total count
+            calculateTotalUnread();
+        });
+
+        return () => {
+            if (unsubscribe) unsubscribe();
+        }
+    }, [currentUser, isConnected, subscribe, backendUrl]);   
+
+    //function to calculate total unread messages 
+    const calculateTotalUnread = () => {
+        const total = Object.values(unreadCounts).reduce((sum, count) => sum + count, 0);
+        setTotalUnread(total);
+    }
 
 
 
