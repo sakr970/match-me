@@ -3,11 +3,13 @@ import dev.kood.match_me.service.MessageService;
 import dev.kood.match_me.DTO.MessageDTO;
 import dev.kood.match_me.DTO.TypingDTO;
 import dev.kood.match_me.DTO.UnreadMessageCountDTO;
+import dev.kood.match_me.DTO.UserDTO;
 import dev.kood.match_me.entities.Conversation;
 import dev.kood.match_me.entities.User;
 import dev.kood.match_me.repository.ConversationRepository;
 import dev.kood.match_me.repository.UserRepository;
 import dev.kood.match_me.configuration.JwtUtil;
+import dev.kood.match_me.service.ConversationService;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.handler.annotation.DestinationVariable;
@@ -16,7 +18,6 @@ import org.springframework.messaging.handler.annotation.SendTo;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.ResponseBody;
 
@@ -31,15 +32,17 @@ public class MessageController {
     private final UserRepository userRepository;
     private final ConversationRepository conversationRepository;
     private final JwtUtil jwtUtil;
+    private final ConversationService conversationService;
 
 
     @Autowired
-    public MessageController(MessageService messageService, SimpMessagingTemplate messagingTemplate, UserRepository userRepository, ConversationRepository conversationRepository, JwtUtil jwtUtil) {
+    public MessageController(MessageService messageService, SimpMessagingTemplate messagingTemplate, UserRepository userRepository, ConversationRepository conversationRepository, JwtUtil jwtUtil, ConversationService conversationService) {
         this.messageService = messageService;
         this.messagingTemplate = messagingTemplate;
         this.userRepository = userRepository;
         this.conversationRepository = conversationRepository;
         this.jwtUtil= jwtUtil;
+        this.conversationService = conversationService;
     }
 
     @MessageMapping("/conversation/{conversationId}/messages")
@@ -111,6 +114,27 @@ public class MessageController {
         return messageService.getTotalUnreadMessageCount(user);
     }
 
-    
+    //REST endpoint to get total unread message count by conversation
+    @GetMapping("/api/messages/unread/conversations")
+    @ResponseBody
+    public List<UnreadMessageCountDTO> getUnreadCountsByConversation(@RequestHeader("Authorization") String token) {
+        //extracting userId from token using JWTUtil
+        Long userId = jwtUtil.extractUserId(token);
+        User user = userRepository.findById(userId).orElseThrow(() -> new IllegalArgumentException("User not found"));
+        UserDTO userDTO= new UserDTO(userId);
+        
+        List<Conversation> userConversations = conversationService.getUserConversations(userDTO);
+        List<UnreadMessageCountDTO> unreadMessageCountDTOs = null;
+
+        for (Conversation conversation : userConversations) {
+            UnreadMessageCountDTO unreadMessageCountDTO = new UnreadMessageCountDTO(
+                conversation.getId(),
+                messageService.getUnreadMessageCount(conversation, user)
+            );
+            unreadMessageCountDTOs.add(unreadMessageCountDTO);
+        }
+
+        return unreadMessageCountDTOs;
+    }
 
 }

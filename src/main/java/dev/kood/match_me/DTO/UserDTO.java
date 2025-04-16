@@ -24,4 +24,8 @@ public class UserDTO {
         this.radius = radius;
     }
 
+    public UserDTO(Long id) {
+        this.id = id;
+    }
+
 }
