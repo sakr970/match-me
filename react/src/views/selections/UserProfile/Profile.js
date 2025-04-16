@@ -206,7 +206,7 @@ function Profile() {
                 const selectedValue = e.target.value;
 
                 if (selectedValue === "") {
-                  console.log("Using IP data:", ipData);
+                  console.log("Using IP data:", ipData.city);
                   setLocation(ipData.city);
                   setLatitude(ipData.latitude);
                   setLongitude(ipData.longitude);
