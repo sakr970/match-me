@@ -73,6 +73,28 @@
     max-width: 300px;
 }
 
+.profile-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.unread-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background-color: #f03e3e;
+    color: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 12px;
+    font-weight: bold;
+}
+
 @media (max-width: 768px) {
     .inbox {
         max-width: 100%;
