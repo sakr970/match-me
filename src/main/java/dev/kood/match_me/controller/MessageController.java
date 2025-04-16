@@ -114,7 +114,7 @@ public class MessageController {
         return messageService.getTotalUnreadMessageCount(user);
     }
 
-    //REST endpoint to get total unread message count by conversation
+    //REST endpoint to get total unread message counts by conversation
     @GetMapping("/api/messages/unread/conversations")
     @ResponseBody
     public List<UnreadMessageCountDTO> getUnreadCountsByConversation(@RequestHeader("Authorization") String token) {
@@ -136,5 +136,32 @@ public class MessageController {
 
         return unreadMessageCountDTOs;
     }
+
+    //websocket endpoint to mark messages as read
+    @MessageMapping("/conversation/{conversationId}/markAsRead")
+    public void markMessagesAsRead(@DestinationVariable Long conversationId, Long userId) {
+        Optional<Conversation> conversationOptional = conversationRepository.findById(conversationId);
+        Optional<User> userOptional = userRepository.findById(userId);
+
+        if(conversationOptional.isPresent() && userOptional.isPresent()) {
+            messageService.markMessagesAsRead(conversationOptional.get(), userOptional.get());
+
+            //notifying user that messages have been marked as read
+            UnreadMessageCountDTO unreadDTO = new UnreadMessageCountDTO(conversationId, 0);
+            messagingTemplate.convertAndSendToUser(
+                userId.toString(),
+                "/queue/unread",
+                unreadDTO
+            );
+
+            //also sending to global unread topic
+            messagingTemplate.convertAndSend(
+                "/topic/user/" + userId + "/unread",
+                unreadDTO
+            );
+        }
+    }
+
+
 
 }
