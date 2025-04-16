@@ -8,4 +8,42 @@ export const unreadMessages = () => useContext(unreadMessagesContext);
 export const UnreadMessagesProvider = ({ children }) => {
     const [unreadCounts, setUnreadCounts] = useState({});
     const [totalUnread, setTotalUnread] = useState(0);
+    const { currentUser, subscribe, send, isConnected } = useWebSocket();
+    const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
+
+    useEffect(() => {
+        if (!currentUser || !isConnected) return;
+
+        const fetchUnreadCounts = async () => {
+            try {
+                //getting total unread messages count
+                const Totalresponse = await authFetch(`${backendUrl}/api/messages/unread/count`);
+                if (Totalresponse.ok) {
+                    const total = await response.json();
+                    setTotalUnread(total);
+                }
+    
+                //getting unread count by conversation
+                const countsResponse = await authFetch(`${backendUrl}/api/messages/unread/conversations`);
+                if (countsResponse.ok) {
+                    const counts = await countsResponse.json();
+    
+                    //converting array of objects to object with conversationID as key
+                    const countsMap = {};
+                    counts.forEach(item => {
+                        countsMap[item.conversationId] = item.unreadCount;
+                    });
+                    setUnreadCounts(countsMap);
+                }
+            } catch (error) {
+                console.error("Error fetching unread message counts: ", error);
+            }
+        };
+    
+        fetchUnreadCounts();
+    })   
+
+
+
+
 }
