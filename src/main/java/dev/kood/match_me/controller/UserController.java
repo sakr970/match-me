@@ -129,6 +129,7 @@ public class UserController {
             }
             if (latitude != null && !latitude.isEmpty()) {
                 double latitudeDouble = Double.valueOf(latitude);
+                System.out.println("Latitude: " + latitudeDouble);
                 user.setLatitude(latitudeDouble);
             }
             if (longitude != null && !longitude.isEmpty()) {
@@ -187,8 +188,8 @@ public class UserController {
             }
         }
 
-        UserDTO userDTO = new UserDTO(user.getId(), user.getUsername(), user.getLikes(), profilePictureBase64,
-                user.getBio(), user.getCity(), user.getRadius());
+        UserDTO userDTO = new UserDTO(user.getId(), user.getEmail(), user.getUsername(), user.getLikes(), profilePictureBase64,
+                user.getBio(), user.getCity(), user.getRadius(), user.getLatitude(), user.getLongitude());
 
         return ResponseEntity.ok(userDTO);
     }
@@ -196,7 +197,7 @@ public class UserController {
     @GetMapping("/all")
     public List<UserDTO> getAllUsers() {
         return userService.getAllUsers().stream()
-            .map(user -> new UserDTO(user.getId(), user.getUsername(), user.getLikes(), user.getProfilePicture(), user.getBio(), user.getCity(), user.getRadius()))
+            .map(user -> new UserDTO(user.getId(), user.getEmail(), user.getUsername(), user.getLikes(), user.getProfilePicture(), user.getBio(), user.getCity(), user.getRadius(), user.getLatitude(), user.getLongitude()))
             .toList();
     }
     @GetMapping("/{id}/profile")

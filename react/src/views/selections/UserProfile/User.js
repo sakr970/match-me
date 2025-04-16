@@ -15,7 +15,7 @@ function User({ user, location }) {
                 <div id="location">
                     {location ? (
                         <>
-                            <b>Current:</b> {location.city} / <b>Saved:</b> {user.city}
+                            <b>Current:</b> {location} / <b>Saved:</b> {user.city}
                         </>
                     ) : "Fetching location..."}
                 </div>

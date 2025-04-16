@@ -13,6 +13,8 @@ public class UserDTO {
     private String bio;
     private String city;
     private Double radius;
+    private Double longitude;
+    private Double latitude;
 
     public UserDTO(Long id, String username, List<String> likes, String profilePicture, String bio, String city, Double radius) {
         this.id = id;
@@ -22,6 +24,18 @@ public class UserDTO {
         this.bio = bio;
         this.city = city;
         this.radius = radius;
+    }
+    public UserDTO(Long id, String email, String username, List<String> likes, String profilePicture, String bio, String city, Double radius, Double longitude, Double latitude) {
+        this.id = id;
+        this.email = email;
+        this.username = username;
+        this.likes = likes;
+        this.profilePicture = profilePicture;
+        this.bio = bio;
+        this.city = city;
+        this.radius = radius;
+        this.longitude = longitude;
+        this.latitude = latitude;
     }
 
 }
