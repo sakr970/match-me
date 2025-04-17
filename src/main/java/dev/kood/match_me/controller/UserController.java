@@ -13,9 +13,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import dev.kood.match_me.DTO.UserDTO;
+import dev.kood.match_me.DTO.*;
 import dev.kood.match_me.configuration.JwtUtil;
 import dev.kood.match_me.entities.User;
+import dev.kood.match_me.exception.ResourceNotFoundException;
+import dev.kood.match_me.service.ConnectionService;
 import dev.kood.match_me.service.UserService;
 
 @RestController
@@ -23,6 +25,9 @@ import dev.kood.match_me.service.UserService;
 public class UserController {
 
     private final UserService userService;
+
+    @Autowired
+    private ConnectionService connectionService;
 
     @Autowired
     private JwtUtil jwtUtil;
@@ -51,13 +56,12 @@ public class UserController {
     public ResponseEntity<?> loginUser(@RequestBody Map<String, String> credentials) {
         String email = credentials.get("email");
         String password = credentials.get("password");
-        
 
         String result = userService.loginUser(email, password);
 
         if (result.equals("Login successful")) {
 
-            //getting the user and then the userId
+            // getting the user and then the userId
             User user = userService.getUserByEmail(email);
             Long userId = user.getId();
 
@@ -129,6 +133,7 @@ public class UserController {
             }
             if (latitude != null && !latitude.isEmpty()) {
                 double latitudeDouble = Double.valueOf(latitude);
+                System.out.println("Latitude: " + latitudeDouble);
                 user.setLatitude(latitudeDouble);
             }
             if (longitude != null && !longitude.isEmpty()) {
@@ -153,11 +158,11 @@ public class UserController {
     public ResponseEntity<UserDTO> getUserDetails(@RequestHeader("Authorization") String token) {
         String email = jwtUtil.extractEmail(token.replace("Bearer ", ""));
         String jwtToken = token.replace("Bearer ", "");
-        
+
         if (!jwtUtil.validateToken(jwtToken)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
         }
-    
+
         User user = userService.getUserByEmail(email);
 
         if (user == null) {
@@ -187,8 +192,8 @@ public class UserController {
             }
         }
 
-        UserDTO userDTO = new UserDTO(user.getId(), user.getUsername(), user.getLikes(), profilePictureBase64,
-                user.getBio(), user.getCity(), user.getRadius());
+        UserDTO userDTO = new UserDTO(user.getId(), user.getEmail(), user.getUsername(), user.getLikes(), profilePictureBase64,
+                user.getBio(), user.getCity(), user.getRadius(), user.getLatitude(), user.getLongitude());
 
         return ResponseEntity.ok(userDTO);
     }
@@ -196,23 +201,35 @@ public class UserController {
     @GetMapping("/all")
     public List<UserDTO> getAllUsers() {
         return userService.getAllUsers().stream()
-            .map(user -> new UserDTO(user.getId(), user.getUsername(), user.getLikes(), user.getProfilePicture(), user.getBio(), user.getCity(), user.getRadius()))
+            .map(user -> new UserDTO(user.getId(), user.getEmail(), user.getUsername(), user.getLikes(), user.getProfilePicture(), user.getBio(), user.getCity(), user.getRadius(), user.getLatitude(), user.getLongitude()))
             .toList();
     }
+
     @GetMapping("/{id}/profile")
-    public UserDTO getProfile(@PathVariable Long id) {
-        User user = userService.getUserById(id);
-        if (user == null) {
-            throw new RuntimeException("User not found");
+    public ResponseEntity<UserPublicDTO> getProfile(@RequestHeader("Authorization") String token,
+            @PathVariable Long id) {
+        String email = jwtUtil.extractEmail(token.replace("Bearer ", ""));
+        String jwtToken = token.replace("Bearer ", "");
+
+        if (!jwtUtil.validateToken(jwtToken)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null); // 401 Unauthorized
         }
-        return new UserDTO(
-            user.getId(),
-            user.getUsername(),
-            user.getLikes(),
-            user.getProfilePicture(),
-            user.getBio(),
-            user.getCity(),
-            user.getRadius());
+
+        User user = userService.getUserByEmail(email);
+        User other;
+        try {
+            other = userService.getUserById(id);
+        } catch (ResourceNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // when other is not in db
+        }
+
+        if (!connectionService.canViewUser(user, id)) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // Hidden if exists but no access
+        }
+
+        UserPublicDTO userPublicDTO = new UserPublicDTO(other.getId(), other.getUsername(), other.getLikes(),
+                other.getProfilePicture(), other.getBio(), other.getCity());
+        return ResponseEntity.ok(userPublicDTO);
     }
 
     @DeleteMapping("/delete")

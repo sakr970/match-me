@@ -25,7 +25,10 @@ function Profile() {
   const [user, setUser] = useState(null);
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
-  const [location, setLocation] = useState({ latitude: null, longitude: null });
+  const [location, setLocation] = useState(null);
+  const [ipData, setIpData] = useState(null);
+  const [latitude, setLatitude] = useState(null);
+  const [longitude, setLongitude] = useState(null);
   const [radius, setRadius] = useState(1000);
 
   const fetchUserData = useCallback(async () => {
@@ -51,6 +54,9 @@ function Profile() {
         setSelectedPet(data.likes[8] || "");
         setSelectedBeverage(data.likes[9] || "");
       }
+      setBio(data.bio || "");
+      setPreview(data.profilePicture ? `data:image/png;base64, ${data.profilePicture}` : null);
+      setRadius(data.radius || 1000);
     } catch (error) {
       console.error("Error fetching user data:", error);
     }
@@ -61,23 +67,28 @@ function Profile() {
   }, [fetchUserData]);
 
   useEffect(() => {
+    if (ipData && !location) {
+      setLocation(ipData.city);
+      setLatitude(ipData.latitude);
+      setLongitude(ipData.longitude);
+    }
+  }, [ipData]);
+
+  useEffect(() => {
     const fetchLocation = () => {
       fetch("https://get.geojs.io/v1/ip/geo.json")
         .then((response) => response.json())
         .then((data) => {
-          setLocation(data);
+          setIpData(data);
         })
         .catch((error) => {
           console.error("Error fetching location data:", error);
         });
     };
-
     fetchLocation();
     const interval = setInterval(fetchLocation, 10000);
-
     return () => clearInterval(interval);
   }, []);
-
   const handleEditProfile = async () => {
     const likes = [
       selectedFood,
@@ -92,9 +103,6 @@ function Profile() {
       selectedBeverage,
     ];
     const formData = new FormData();
-    const city = location.city;
-    const longitude = location.longitude;
-    const latitude = location.latitude;
     const allSelected = likes.every((item) => item && item.trim() !== "");
     if (!allSelected) {
       await Swal.fire({
@@ -106,12 +114,11 @@ function Profile() {
     }
     formData.append("likes", likes);
     formData.append("bio", bio);
-    formData.append("location", city);
-    formData.append("longitude", longitude);
+    formData.append("location", location);
     formData.append("latitude", latitude);
+    formData.append("longitude", longitude);
     formData.append("file", file);
     formData.append("radius", radius);
-
     try {
       const response = await fetch(`${backendUrl}/users/update`, {
         method: "PUT",
@@ -129,12 +136,24 @@ function Profile() {
       console.error("Error updating profile:", error);
     }
   };
+  const cityOptions = [
+    { id: 1, name: 'Tartu', latitude: 58.3789, longitude: 26.7183 },
+    { id: 2, name: 'Tallinn', latitude: 59.4370, longitude: 24.7536 },
+    { id: 3, name: 'Narva', latitude: 59.3789, longitude: 28.2083 },
+    { id: 4, name: 'Pärnu', latitude: 58.3853, longitude: 24.5069 },
+    { id: 5, name: 'Kuressaare', latitude: 58.2539, longitude: 22.4933 },
+    { id: 6, name: 'Viljandi', latitude: 58.3639, longitude: 25.5969 },
+    { id: 7, name: 'Haapsalu', latitude: 58.9469, longitude: 23.5369 },
+    { id: 8, name: 'Võru', latitude: 57.8483, longitude: 26.9933 },
+    { id: 9, name: 'Rakvere', latitude: 59.3469, longitude: 26.3556 },
+    { id: 10, name: 'Paide', latitude: 58.8853, longitude: 25.5633 },
+  ];
 
   return (
     <div>
       <div className="page">
         <section id="profile">
-          <User user={user} location={location}></User>
+          <User user={user} location={ipData?.city}></User>
         </section>
         <section id="edit">
           <Photo
@@ -167,21 +186,46 @@ function Profile() {
             setSelectedBeverage={setSelectedBeverage}
           />
           <fieldset className="raius">
-            <legend>Radius</legend>
+            <legend>Radius: {radius} km</legend>
             <input
-              type="number"
+              type="range"
+              min="100"
+              max="1000"
+              step="100"
               value={radius}
+              onChange={(e) => setRadius(Number(e.target.value))}
+              placeholder="Radius"
+            />
+          </fieldset>
+          <fieldset>
+            <legend>Location</legend>
+            <select
+              value={location || ""}
               onChange={(e) => {
-                let newValue = e.target.value;
-                if (newValue <= 1000) {
-                  setRadius(newValue);
+                const selectedValue = e.target.value;
+
+                if (selectedValue === "") {
+                  console.log("Using IP data:", ipData.city);
+                  setLocation(ipData.city);
+                  setLatitude(ipData.latitude);
+                  setLongitude(ipData.longitude);
+                } else {
+                  const selectedCity = cityOptions.find(city => city.name === selectedValue);
+                  if (selectedCity) {
+                    setLocation(selectedCity.name);
+                    setLatitude(selectedCity.latitude);
+                    setLongitude(selectedCity.longitude);
+                  }
                 }
               }}
-              placeholder="Radius"
-              required
-              min="1"
-              max="1000"
-            />
+            >
+              <option value="">Current Location: {ipData?.city}</option>
+              {cityOptions.map((city) => (
+                <option key={city.id} value={city.name}>
+                  {city.name}
+                </option>
+              ))}
+            </select>
           </fieldset>
           <button onClick={handleEditProfile}>Edit Profile</button>
         </section>

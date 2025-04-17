@@ -3,14 +3,15 @@ import { useNavigate } from "react-router-dom";
 import "../styles/UserPage.css";
 import Options from "./selections/Option.js";
 import Connections from "./selections/Connections.js";
+import OtherProfile from "./selections/OtherProfile.js";
 import Profile from "./selections/UserProfile/Profile.js";
 import Inbox from "./selections/messaging/Inbox.js";
-import Chat from "./selections/messaging/Chat.js"
+import Chat from "./selections/messaging/Chat.js";
 import Swal from "sweetalert2";
 
 function UserPage() {
   const navigate = useNavigate();
-  const [screen, setScreen] = useState('profile');
+  const [screen, setScreen] = useState("profile");
   const [activeConversationId, setActiveConversationId] = useState(null);
 
   const handleLogout = async () => {
@@ -24,43 +25,51 @@ function UserPage() {
     });
     if (result.isConfirmed) {
       localStorage.removeItem("token");
-      window.dispatchEvent(new Event('tokenRemoved'));
+      window.dispatchEvent(new Event("tokenRemoved"));
       navigate("/signin");
     }
   };
 
   const handleProfileClick = () => {
-    setScreen("profile");
+    setScreen({ name: "profile" });
   };
 
   const handleOpenChat = (conversationId) => {
     setActiveConversationId(conversationId);
-    setScreen('chat');
-  }
+    setScreen({ name: "chat" });
+  };
   const handleConnectionsClick = () => {
-    setScreen("connections");
+    setScreen({ name: "connections" });
   };
 
   const handleOptionsClick = () => {
-    setScreen("options");
+    setScreen({ name: "options" });
   };
 
-
-
   const renderScreen = () => {
-    switch (screen) {
-      case "profile":
-        return <Profile />;
-      case 'inbox':
-        return <Inbox onOpenChat={handleOpenChat} />;
-      case "chat":
-        return activeConversationId ? <Chat conversationId={activeConversationId} /> : <Inbox onOpenChat={handleOpenChat} />
-      case 'connections':
-        return <Connections />;
-      case "options":
-        return <Options />;
-      default:
-        return <Profile />;
+    switch (screen.name) {
+      case "profile": return <Profile />;
+      case "inbox": return <Inbox onOpenChat={handleOpenChat} />;
+      case "chat": return activeConversationId ? (
+        <Chat conversationId={activeConversationId} />
+      ) : (
+        <Inbox onOpenChat={handleOpenChat} />
+      );
+      case "connections": return (
+        <Connections
+          onViewOtherProfile={(id) =>
+            setScreen({ name: "otherProfile", userId: id })
+          }
+        />
+      );
+      case "otherProfile": return (
+        <OtherProfile
+          userId={screen.userId}
+          onBack={() => setScreen({ name: "connections" })}
+        />
+      );
+      case "options": return <Options />;
+      default: return <Profile />;
     }
   };
 
@@ -72,8 +81,8 @@ function UserPage() {
           <img src="/profile.png" alt="Profile" />
         </button>
         <button
-          onClick={() => setScreen("inbox")}
-          className={screen === "inbox" ? "active" : ""}
+          onClick={() => setScreen({ name: "inbox" })}
+          className={screen.name === "inbox" ? "active" : ""}
         >
           <img src="/chat.png" alt="Chat" />
         </button>

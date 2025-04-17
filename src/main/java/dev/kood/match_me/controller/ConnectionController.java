@@ -7,14 +7,12 @@ import org.springframework.web.bind.annotation.*;
 
 import dev.kood.match_me.DTO.ConnectionDTO;
 import dev.kood.match_me.configuration.JwtUtil;
-import dev.kood.match_me.configuration.PictureConv;
 import dev.kood.match_me.entities.Connection;
 import dev.kood.match_me.entities.Connection.ResponseStatus;
 import dev.kood.match_me.entities.User;
 import dev.kood.match_me.service.*;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 @RestController
 public class ConnectionController {
@@ -37,64 +35,21 @@ public class ConnectionController {
     @GetMapping("/recommendations")
     public ResponseEntity<List<ConnectionDTO>> getRecommendations(@RequestHeader("Authorization") String token) {
         User currentUser = getCurrentUser(token);
-        List<ConnectionDTO> recommendations = connectionService.getPendingRecommendation(currentUser)
-                .stream()
-                .filter(c -> c.getMatchingScore() > 0 && c.getDistance() < userService.getRadius(currentUser))
-                .sorted((c1, c2) -> {
-                    int comp = Integer.compare(c2.getMatchingScore(), c1.getMatchingScore());
-                    if (comp == 0)
-                        comp = Double.compare(c1.getDistance(), c2.getDistance());
-                    return comp;
-                })
-                .limit(5) // limit to 10 users only
-                .map(c -> {
-                    User recommendedUser = c.getUser1().getId().equals(currentUser.getId()) ? c.getUser2()
-                            : c.getUser1();
-                    String base64 = PictureConv.getProfilePictureBase64(recommendedUser.getProfilePicture());
-
-                    return new ConnectionDTO(recommendedUser.getId(),
-                            recommendedUser.getUsername(), base64);
-                })
-                .collect(Collectors.toList());
-        return ResponseEntity.ok(recommendations);
+        return ResponseEntity.ok(connectionService.getRecommendationDTO(currentUser));
     }
 
     // GET /outstanding connection returns list of connected profiles
     @GetMapping("/outstanding")
     public ResponseEntity<List<ConnectionDTO>> getOutstandRecommendation(@RequestHeader("Authorization") String token) {
         User currentUser = getCurrentUser(token);
-        List<ConnectionDTO> connections = connectionService.getOutstandRecommendationForUser(currentUser)
-                .stream()
-                .map(c -> {
-                    User connectedUser = c.getUser1().getId().equals(currentUser.getId()) ? c.getUser2()
-                            : c.getUser1();
-                    String base64 = PictureConv.getProfilePictureBase64(connectedUser.getProfilePicture());
-
-                    return new ConnectionDTO(connectedUser.getId(),
-                            connectedUser.getUsername(), base64);
-
-                })
-                .collect(Collectors.toList());
-        return ResponseEntity.ok(connections);
+        return ResponseEntity.ok(connectionService.getOutstandingDTO(currentUser));
     }
 
     // GET /connections returns list of connected profiles
     @GetMapping("/connections")
     public ResponseEntity<List<ConnectionDTO>> getConnections(@RequestHeader("Authorization") String token) {
         User currentUser = getCurrentUser(token);
-        List<ConnectionDTO> connections = connectionService.getConnectionForUser(currentUser)
-                .stream()
-                .map(c -> {
-                    User connectedUser = c.getUser1().getId().equals(currentUser.getId()) ? c.getUser2()
-                            : c.getUser1();
-                    String base64 = PictureConv.getProfilePictureBase64(connectedUser.getProfilePicture());
-
-                    return new ConnectionDTO(connectedUser.getId(),
-                            connectedUser.getUsername(), base64);
-
-                })
-                .collect(Collectors.toList());
-        return ResponseEntity.ok(connections);
+        return ResponseEntity.ok(connectionService.getConnectionsDTO(currentUser));
     }
 
     // POST endpoint to respond to recommendation
