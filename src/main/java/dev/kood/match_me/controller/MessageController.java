@@ -109,7 +109,7 @@ public class MessageController {
     @ResponseBody
     public int getTotalUnreadCount(@RequestHeader("Authorization") String token) {
         //extracting userId from token using JWTUtil
-        Long userId = jwtUtil.extractUserId(token);
+        Long userId = jwtUtil.extractUserId(token.replace("Bearer ", ""));
         User user = userRepository.findById(userId).orElseThrow(() -> new IllegalArgumentException("User not found"));
 
         return messageService.getTotalUnreadMessageCount(user);
@@ -120,7 +120,7 @@ public class MessageController {
     @ResponseBody
     public List<UnreadMessageCountDTO> getUnreadCountsByConversation(@RequestHeader("Authorization") String token) {
         //extracting userId from token using JWTUtil
-        Long userId = jwtUtil.extractUserId(token);
+        Long userId = jwtUtil.extractUserId(token.replace("Bearer ", ""));
         User user = userRepository.findById(userId).orElseThrow(() -> new IllegalArgumentException("User not found"));
         UserDTO userDTO= new UserDTO(userId);
         

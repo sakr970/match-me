@@ -25,7 +25,7 @@ export const UnreadMessagesProvider = ({ children }) => {
                 //getting total unread messages count
                 const totalResponse = await authFetch(`${backendUrl}/api/messages/unread/count`, {
                     headers: {
-                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                        "Authorization": `Bearer ${localStorage.getItem('token')}`
                     }
                 });
                 if (totalResponse.ok) {
@@ -36,7 +36,7 @@ export const UnreadMessagesProvider = ({ children }) => {
                 //getting unread count by conversation
                 const countsResponse = await authFetch(`${backendUrl}/api/messages/unread/conversations`, {
                     headers: {
-                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                        "Authorization": `Bearer ${localStorage.getItem('token')}`
                     }
                 });
                 if (countsResponse.ok) {
