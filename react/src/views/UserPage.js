@@ -8,11 +8,13 @@ import Profile from "./selections/UserProfile/Profile.js";
 import Inbox from "./selections/messaging/Inbox.js";
 import Chat from "./selections/messaging/Chat.js";
 import Swal from "sweetalert2";
+import { useUnreadMessages } from "./selections/messaging/UnreadMessagesContext.js";
 
 function UserPage() {
   const navigate = useNavigate();
   const [screen, setScreen] = useState("profile");
   const [activeConversationId, setActiveConversationId] = useState(null);
+  const { totalUnread } = useUnreadMessages();
 
   const handleLogout = async () => {
     const result = await Swal.fire({
@@ -82,9 +84,10 @@ function UserPage() {
         </button>
         <button
           onClick={() => setScreen({ name: "inbox" })}
-          className={screen.name === "inbox" ? "active" : ""}
+          className={`inbox-button ${screen.name === "inbox" ? "active" : ""}`}
         >
           <img src="/chat.png" alt="Chat" />
+          {totalUnread > 0 && <span className="unread-badge">{totalUnread}</span>}
         </button>
         <button onClick={handleConnectionsClick}>
           <img src="/connections.png" alt="Connections" />
