@@ -2,13 +2,13 @@ import React, { useEffect, useState } from "react";
 import { authFetch } from "../../../auth/authFetch";
 import "../../../styles/Inbox.css"
 import StatusIndicator from "./StatusIndicator";
-import { UnreadMessagesProvider } from '../messaging/UnreadMessagesContext';
+import { useUnreadMessages } from '../messaging/UnreadMessagesContext';
 
 function Inbox({ onOpenChat }) {
     const [conversations, setConversations] = useState([]);
     const [userData, setUserData] = useState(null);
     const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
-    const { unreadCounts } = UnreadMessagesProvider();
+    const { unreadCounts } = useUnreadMessages();
 
     useEffect(() => {
         const fetchUserData = async () => {

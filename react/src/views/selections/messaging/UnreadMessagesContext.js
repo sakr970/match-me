@@ -2,8 +2,8 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import { useWebSocket } from '../../../WebSocketContext';
 import { authFetch } from '../../../auth/authFetch';
 
-const unreadMessagesContext = createContext();
-export const useUnreadMessageContext = () => useContext(unreadMessagesContext);
+const UnreadMessagesContext = createContext();
+export const useUnreadMessages = () => useContext(UnreadMessagesContext);
 
 export const UnreadMessagesProvider = ({ children }) => {
     const [unreadCounts, setUnreadCounts] = useState({});
@@ -99,8 +99,8 @@ export const UnreadMessagesProvider = ({ children }) => {
     };
 
     return (
-        <unreadMessagesContext.Provider value={value}>
+        <UnreadMessagesContext.Provider value={value}>
             {children}
-        </unreadMessagesContext.Provider>
+        </UnreadMessagesContext.Provider>
     );
 };

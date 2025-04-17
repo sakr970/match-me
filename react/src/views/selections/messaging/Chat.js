@@ -3,7 +3,7 @@ import { authFetch } from '../../../auth/authFetch';
 import '../../../styles/Chat.css'
 import { useWebSocket } from '../../../WebSocketContext';
 import StatusIndicator from './StatusIndicator';
-import { UnreadMessagesProvider } from "./UnreadMessagesContext";
+import { useUnreadMessages } from "./UnreadMessagesContext";
 
 function Chat({ conversationId, onBack}) {
     const [messages, setMessages] = useState([]);
@@ -14,7 +14,7 @@ function Chat({ conversationId, onBack}) {
     const [otherUser, setOtherUser] = useState(null);
     const [isTyping, setIsTyping] = useState(false);
     const typingTimoutRef = useRef(null);
-    const { markConversationAsRead } = UnreadMessagesProvider();
+    const { markConversationAsRead } = useUnreadMessages();
 
     useEffect(() => {
         const fetchConversationDetails = async () => {
