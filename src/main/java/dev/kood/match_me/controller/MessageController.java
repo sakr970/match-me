@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.ArrayList;
 
 @Controller
 public class MessageController {
@@ -124,7 +125,7 @@ public class MessageController {
         UserDTO userDTO= new UserDTO(userId);
         
         List<Conversation> userConversations = conversationService.getUserConversations(userDTO);
-        List<UnreadMessageCountDTO> unreadMessageCountDTOs = null;
+        List<UnreadMessageCountDTO> unreadMessageCountDTOs = new ArrayList<>();
 
         for (Conversation conversation : userConversations) {
             UnreadMessageCountDTO unreadMessageCountDTO = new UnreadMessageCountDTO(
