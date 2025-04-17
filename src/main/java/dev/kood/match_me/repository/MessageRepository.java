@@ -12,7 +12,7 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
     List<Message> findByConversationOrderByTimestampAsc(Conversation conversation);
 
     //counting unread messages where the user is recipient in a specific conversation
-    @Query("SELECT COUNT(m) FROM Message M WHERE m.conversation = :conversation AND m.sender != :user AND m.read = false")
+    @Query("SELECT COUNT(m) FROM Message m WHERE m.conversation = :conversation AND m.sender != :user AND m.read = false")
     int countUnreadMessagesForRecipient(@Param("conversation") Conversation conversation, @Param("user") User user);
 
     //find all unread messages where user is recipient
