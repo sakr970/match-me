@@ -64,7 +64,7 @@ function Profile() {
         setSelectedBeverage(user.likes[9] || "");
       }
       setBio(user.bio || "");
-      setPreview(user.profilePicture ? `data:image/png;base64, ${user.profilePicture}` : null);
+      setPreview(user.profilePicture ? `${backendUrl}/profile_pictures/${user.profilePicture}` : null);
       setRadius(user.radius || 1000);
     } catch (error) {
       console.error("Error fetching user data:", error);
