@@ -6,6 +6,7 @@ function User({ user, location }) {
                 <img src={user.profilePicture ? `${backendUrl}/profile_pictures/${user.profilePicture}` : `${backendUrl}/default.png`} alt="Profile" />
                 <div id="contact">
                     <b>Username:</b> <br />{user.username} <br />
+                    <b>Email:</b> <br />{user.email}
                 </div>
                 <div id="bio">"{user.bio || "Who am I?"}"</div>
                 <div id="likes"><b>Likes:</b> {user.likes?.join(", ") || "I have likes?"}</div>
