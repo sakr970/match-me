@@ -36,13 +36,16 @@ function Profile() {
       const mainData = await authFetch(`${backendUrl}/users/me`);
       const profileData = await authFetch(`${backendUrl}/users/me/profile`);
       const bioData = await authFetch(`${backendUrl}/users/me/bio`);
+      const locationData = await authFetch(`${backendUrl}/users/me/location`);
       const main = await mainData.json();
       const profile = await profileData.json();
       const bio = await bioData.json();
+      const location = await locationData.json();
       const userData = {
         ...main,
         ...profile,
         ...bio,
+        ...location,
       };
       if (!mainData.ok) {
         console.log("Unauthorized or expired token. Redirecting to login.");

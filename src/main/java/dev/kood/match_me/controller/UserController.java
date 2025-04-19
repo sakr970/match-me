@@ -211,6 +211,25 @@ public class UserController {
 
         return ResponseEntity.ok(usersBioDTO);
     }
+    @GetMapping("/me/location")
+    public ResponseEntity<UsersLocationDTO> getUserLocationDetails(@RequestHeader("Authorization") String token) {
+        String email = jwtUtil.extractEmail(token.replace("Bearer ", ""));
+        String jwtToken = token.replace("Bearer ", "");
+
+        if (!jwtUtil.validateToken(jwtToken)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+        }
+
+        User user = userService.getUserByEmail(email);
+
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        UsersLocationDTO usersLocationDTO = new UsersLocationDTO(user.getId(), user.getCity(), user.getLongitude(), user.getLatitude(), user.getRadius());
+
+        return ResponseEntity.ok(usersLocationDTO);
+    }
     @GetMapping("/all")
     public List<UserDTO> getAllUsers() {
         return userService.getAllUsers().stream()
