@@ -51,21 +51,22 @@ function Profile() {
         return;
       }
       setUser(userData);
-      if (user.likes?.length > 0) {
-        setSelectedFood(user.likes[0] || "");
-        setSelectedSport(user.likes[1] || "");
-        setSelectedMovie(user.likes[2] || "");
-        setSelectedMusic(user.likes[3] || "");
-        setSelectedAnimal(user.likes[4] || "");
-        setSelectedVacation(user.likes[5] || "");
-        setSelectedSeason(user.likes[6] || "");
-        setSelectedCar(user.likes[7] || "");
-        setSelectedPet(user.likes[8] || "");
-        setSelectedBeverage(user.likes[9] || "");
+      console.log("User data fetched:", userData);
+      if (userData.likes?.length > 0) {
+        setSelectedFood(userData.likes[0] || "");
+        setSelectedSport(userData.likes[1] || "");
+        setSelectedMovie(userData.likes[2] || "");
+        setSelectedMusic(userData.likes[3] || "");
+        setSelectedAnimal(userData.likes[4] || "");
+        setSelectedVacation(userData.likes[5] || "");
+        setSelectedSeason(userData.likes[6] || "");
+        setSelectedCar(userData.likes[7] || "");
+        setSelectedPet(userData.likes[8] || "");
+        setSelectedBeverage(userData.likes[9] || "");
       }
-      setBio(user.bio || "");
-      setPreview(user.profilePicture ? `${backendUrl}/profile_pictures/${user.profilePicture}` : null);
-      setRadius(user.radius || 1000);
+      setBio(userData.bio || "");
+      setPreview(userData.profilePicture ? `${backendUrl}/profile_pictures/${userData.profilePicture}` : null);
+      setRadius(userData.radius || 1000);
     } catch (error) {
       console.error("Error fetching user data:", error);
     }

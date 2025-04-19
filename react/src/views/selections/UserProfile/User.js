@@ -3,7 +3,7 @@ function User({ user, location }) {
     return (
         user ? (
             <div id="data">
-                <img src={`${backendUrl}/profile_pictures/${user.profilePicture}`} alt="Profile" />
+                <img src={user.profilePicture ? `${backendUrl}/profile_pictures/${user.profilePicture}` : `${backendUrl}/default.png`} alt="Profile" />
                 <div id="contact">
                     <b>Username:</b> <br />{user.username} <br />
                 </div>
