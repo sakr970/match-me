@@ -155,7 +155,7 @@ public class UserController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<UserDTO> getUserDetails(@RequestHeader("Authorization") String token) {
+    public ResponseEntity<UsersDTO> getUserDetails(@RequestHeader("Authorization") String token) {
         String email = jwtUtil.extractEmail(token.replace("Bearer ", ""));
         String jwtToken = token.replace("Bearer ", "");
 
@@ -169,35 +169,48 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
 
-        // Convert profile picture to base64 if it exists
-        String profilePictureBase64 = null;
-        if (user.getProfilePicture() != null) {
-            try {
-                // Read the image from the file path
-                byte[] imageBytes = Files.readAllBytes(
-                        Paths.get("src/main/resources/static/profile_pictures/" + user.getProfilePicture()));
-                // Convert to Base64
-                profilePictureBase64 = Base64.getEncoder().encodeToString(imageBytes);
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-        } else {
-            try {
-                // Read the image from the file path
-                byte[] imageBytes = Files.readAllBytes(Paths.get("src/main/resources/static/default.png"));
-                // Convert to Base64
-                profilePictureBase64 = Base64.getEncoder().encodeToString(imageBytes);
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
+        UsersDTO usersDTO = new UsersDTO(user.getId(), user.getUsername(), user.getProfilePicture());
+
+        return ResponseEntity.ok(usersDTO);
+    }
+    @GetMapping("/me/profile")
+    public ResponseEntity<UsersProfileDTO> getUserProfileDetails(@RequestHeader("Authorization") String token) {
+        String email = jwtUtil.extractEmail(token.replace("Bearer ", ""));
+        String jwtToken = token.replace("Bearer ", "");
+
+        if (!jwtUtil.validateToken(jwtToken)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
         }
 
-        UserDTO userDTO = new UserDTO(user.getId(), user.getEmail(), user.getUsername(), user.getLikes(), profilePictureBase64,
-                user.getBio(), user.getCity(), user.getRadius(), user.getLatitude(), user.getLongitude());
+        User user = userService.getUserByEmail(email);
 
-        return ResponseEntity.ok(userDTO);
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        UsersProfileDTO usersProfileDTO = new UsersProfileDTO(user.getId(), user.getBio());
+
+        return ResponseEntity.ok(usersProfileDTO);
     }
+    @GetMapping("/me/bio")
+    public ResponseEntity<UsersBioDTO> getUserBioDetails(@RequestHeader("Authorization") String token) {
+        String email = jwtUtil.extractEmail(token.replace("Bearer ", ""));
+        String jwtToken = token.replace("Bearer ", "");
 
+        if (!jwtUtil.validateToken(jwtToken)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+        }
+
+        User user = userService.getUserByEmail(email);
+
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        UsersBioDTO usersBioDTO = new UsersBioDTO(user.getId(), user.getLikes());
+
+        return ResponseEntity.ok(usersBioDTO);
+    }
     @GetMapping("/all")
     public List<UserDTO> getAllUsers() {
         return userService.getAllUsers().stream()

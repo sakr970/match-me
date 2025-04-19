@@ -33,30 +33,39 @@ function Profile() {
 
   const fetchUserData = useCallback(async () => {
     try {
-      const response = await authFetch(`${backendUrl}/users/me`);
-      if (!response.ok) {
+      const mainData = await authFetch(`${backendUrl}/users/me`);
+      const profileData = await authFetch(`${backendUrl}/users/me/profile`);
+      const bioData = await authFetch(`${backendUrl}/users/me/bio`);
+      const main = await mainData.json();
+      const profile = await profileData.json();
+      const bio = await bioData.json();
+      const userData = {
+        ...main,
+        ...profile,
+        ...bio,
+      };
+      if (!mainData.ok) {
         console.log("Unauthorized or expired token. Redirecting to login.");
         localStorage.removeItem("token");
         navigate("/signin");
         return;
       }
-      const data = await response.json();
-      setUser(data);
-      if (data.likes?.length > 0) {
-        setSelectedFood(data.likes[0] || "");
-        setSelectedSport(data.likes[1] || "");
-        setSelectedMovie(data.likes[2] || "");
-        setSelectedMusic(data.likes[3] || "");
-        setSelectedAnimal(data.likes[4] || "");
-        setSelectedVacation(data.likes[5] || "");
-        setSelectedSeason(data.likes[6] || "");
-        setSelectedCar(data.likes[7] || "");
-        setSelectedPet(data.likes[8] || "");
-        setSelectedBeverage(data.likes[9] || "");
+      setUser(userData);
+      if (user.likes?.length > 0) {
+        setSelectedFood(user.likes[0] || "");
+        setSelectedSport(user.likes[1] || "");
+        setSelectedMovie(user.likes[2] || "");
+        setSelectedMusic(user.likes[3] || "");
+        setSelectedAnimal(user.likes[4] || "");
+        setSelectedVacation(user.likes[5] || "");
+        setSelectedSeason(user.likes[6] || "");
+        setSelectedCar(user.likes[7] || "");
+        setSelectedPet(user.likes[8] || "");
+        setSelectedBeverage(user.likes[9] || "");
       }
-      setBio(data.bio || "");
-      setPreview(data.profilePicture ? `data:image/png;base64, ${data.profilePicture}` : null);
-      setRadius(data.radius || 1000);
+      setBio(user.bio || "");
+      setPreview(user.profilePicture ? `data:image/png;base64, ${user.profilePicture}` : null);
+      setRadius(user.radius || 1000);
     } catch (error) {
       console.error("Error fetching user data:", error);
     }
