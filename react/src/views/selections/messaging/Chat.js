@@ -126,7 +126,7 @@ function Chat({ conversationId, onBack}) {
 
     return (
         <div className='chat'>
-            <div className='profile-container'>
+            <div className='chat-profile-container'>
                 <div className='profile-pic'>
                     <img src='/profile.png' alt='profile-pic'/>
                 </div>

@@ -56,7 +56,7 @@ function Inbox({ onOpenChat }) {
                 <ul>
                     {conversations.map((conversation) => (
                         <li key={conversation.id} onClick={() => handleConversationClick(conversation.id)}>
-                            <div className="profile-container">
+                            <div className="inbox-profile-container">
                                 <img src="/profile.png" alt="Profile" className="profile-pic"/>
                                 {unreadCounts[conversation.id] > 0 && (
                                     <div className="unread-badge">{unreadCounts[conversation.id]}</div>

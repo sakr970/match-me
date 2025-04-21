@@ -49,7 +49,7 @@
     font-size: 1rem;
 }
 
-.profile-container {
+.chat-profile-container {
     display: flex;
     align-items: center;
     padding: 1rem;
@@ -146,7 +146,7 @@
     border-radius: 15px;
   }
   
-  .profile-container {
+  .chat-profile-container {
     height: 45px;
     border-radius: 20px;
   }
