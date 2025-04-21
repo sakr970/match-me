@@ -11,7 +11,7 @@ public class TypingDTO {
         this.isTyping = isTyping;
     }
 
-    public Long getUserID() {
+    public Long getUserId() {
         return userId;
     }
 
