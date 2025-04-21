@@ -86,8 +86,10 @@ function Chat({ conversationId }) {
 
         //subscribing to typing indicator at new endpoint 
         const subscribeTyping = subscribe(`/topic/conversation/${conversationId}/typing`, (typingUpdate) => {
+            console.log("Received typing update: ", typingUpdate);
             if (typingUpdate.userId !== currentUser?.id) {
-                setIsTyping(typingUpdate.isTyping);
+                console.log("Setting isTyping to:", typingUpdate.typing);
+                setIsTyping(typingUpdate.typing);
             }
         });
 
@@ -96,6 +98,10 @@ function Chat({ conversationId }) {
             if (subscribeTyping) subscribeTyping();
         };
     }, [conversationId, subscribe, currentUser, isConnected]);
+
+    useEffect(() => {
+        console.log("isTyping state changed to:", isTyping);
+    }, [isTyping]);
 
     const handleTyping = (e) => {
         setNewMessage(e.target.value);
@@ -106,8 +112,10 @@ function Chat({ conversationId }) {
         //send typing started event
         send(`/app/conversation/${conversationId}/typing`, {
             userId: currentUser.id,
-            isTyping: true
+            typing: true
         });
+
+        console.log('Sending typing started event from client!');
 
         //clearing existing timeout
         if (typingTimoutRef.current) {
@@ -118,7 +126,7 @@ function Chat({ conversationId }) {
         typingTimoutRef.current = setTimeout(() => {
             send(`/app/conversation/${conversationId}/typing`, {
                 userId: currentUser.id,
-                isTyping: false
+                typing: false
             });
         }, 2000);
     };
@@ -152,7 +160,6 @@ function Chat({ conversationId }) {
                 <div >
                     <span className='profile-name'>{otherUser?.username || 'Loading...'}</span>
                     {otherUser && <StatusIndicator userId={otherUser.id} className='status-indicator' />}
-                    {isTyping && <span className='typing-indicator'>typing...</span>}
                 </div>
             </div>
 
@@ -168,6 +175,12 @@ function Chat({ conversationId }) {
                 <div ref={messageEndRef}></div>
             </div>
 
+            {isTyping && (
+                <div className="typing-indicator-container">
+                    <span className='typing-indicator'>typing...</span>
+                </div>
+            )}
+
             <div className='chat-input-container'>
                 <input 
                     className='chat-input'
@@ -181,7 +194,7 @@ function Chat({ conversationId }) {
                             //sending typing stopped when message is sent
                             send(`/app/conversation/${conversationId}/typing`, {
                                 userId: currentUser.id,
-                                isTyping: false
+                                typing: false
                             });
                         }
                     }}
