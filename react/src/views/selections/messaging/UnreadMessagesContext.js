@@ -16,23 +16,18 @@ export const UnreadMessagesProvider = ({ children }) => {
         const total = Object.values(unreadCounts).reduce((sum, count) => sum + count, 0);
         setTotalUnread(total);
     }, [unreadCounts]); 
+
+    //effect for updating total when unreadCounts changes
+    useEffect(() => {
+        calculateTotalUnread();
+    }, [unreadCounts, calculateTotalUnread]);
   
+    //separate effect for fetching data and connecting websocket
     useEffect(() => {
         if (!currentUser || !isConnected) return;
 
         const fetchUnreadCounts = async () => {
             try {
-                //getting total unread messages count
-                const totalResponse = await authFetch(`${backendUrl}/api/messages/unread/count`, {
-                    headers: {
-                        "Authorization": `Bearer ${localStorage.getItem('token')}`
-                    }
-                });
-                if (totalResponse.ok) {
-                    const total = await totalResponse.json();
-                    setTotalUnread(total);
-                }
-    
                 //getting unread count by conversation
                 const countsResponse = await authFetch(`${backendUrl}/api/messages/unread/conversations`, {
                     headers: {
@@ -62,18 +57,12 @@ export const UnreadMessagesProvider = ({ children }) => {
                 ...prev,
                 [data.conversationId]: data.unreadCount
             }));
-
-            //updating total count
-            calculateTotalUnread();
         });
 
         return () => {
             if (unsubscribe) unsubscribe();
         }
-    }, [currentUser, isConnected, subscribe, backendUrl, calculateTotalUnread]);   
-
-     
-
+    }, [currentUser, isConnected, subscribe, backendUrl]);   
 
     //function to mark messages in a conversation as read
     const markConversationAsRead = (conversationId) => {
@@ -87,9 +76,6 @@ export const UnreadMessagesProvider = ({ children }) => {
             ...prev,
             [conversationId]: 0
         }));
-
-        //updating local count
-        calculateTotalUnread();
     }
     
     const value = {
