@@ -57,7 +57,7 @@ export const UnreadMessagesProvider = ({ children }) => {
         fetchUnreadCounts();
 
         //subscribing to users unread messages topic
-        const unsubscribe = subscribe(`/topic/use/${currentUser.id}/unread`, (data) => {
+        const unsubscribe = subscribe(`/topic/user/${currentUser.id}/unread`, (data) => {
             setUnreadCounts(prev => ({
                 ...prev,
                 [data.conversationId]: data.unreadCount
