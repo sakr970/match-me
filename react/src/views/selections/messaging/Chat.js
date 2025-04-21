@@ -86,9 +86,7 @@ function Chat({ conversationId }) {
 
         //subscribing to typing indicator at new endpoint 
         const subscribeTyping = subscribe(`/topic/conversation/${conversationId}/typing`, (typingUpdate) => {
-            console.log("Received typing update: ", typingUpdate);
             if (typingUpdate.userId !== currentUser?.id) {
-                console.log("Setting isTyping to:", typingUpdate.typing);
                 setIsTyping(typingUpdate.typing);
             }
         });
@@ -98,10 +96,6 @@ function Chat({ conversationId }) {
             if (subscribeTyping) subscribeTyping();
         };
     }, [conversationId, subscribe, currentUser, isConnected]);
-
-    useEffect(() => {
-        console.log("isTyping state changed to:", isTyping);
-    }, [isTyping]);
 
     const handleTyping = (e) => {
         setNewMessage(e.target.value);
@@ -114,8 +108,6 @@ function Chat({ conversationId }) {
             userId: currentUser.id,
             typing: true
         });
-
-        console.log('Sending typing started event from client!');
 
         //clearing existing timeout
         if (typingTimoutRef.current) {

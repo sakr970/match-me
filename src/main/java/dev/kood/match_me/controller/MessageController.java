@@ -102,7 +102,6 @@ public class MessageController {
     public void typingIndicator(@DestinationVariable Long conversationId, TypingDTO typingDTO) {
         //forwarding typing status to subscribers of this topic
         messagingTemplate.convertAndSend("/topic/conversation/" + conversationId + "/typing", typingDTO);
-        System.out.println("typingIndicator called in MessageController: userId=" + typingDTO.getUserId() + ", isTyping=" + typingDTO.isTyping());
     }
 
     //REST endpoint to get total unread message count
