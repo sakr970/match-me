@@ -21,6 +21,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/inbox")
@@ -97,11 +98,25 @@ public class ConversationController {
     }
 
     @GetMapping("/conversation/{user1Id}/{user2Id}")
-    public ResponseEntity<Conversation> getConversationByUsers(@PathVariable Long user1Id, @PathVariable Long user2Id) {
-        User user1 = userService.getUserById(user1Id);
-        User user2 = userService.getUserById(user2Id);
-        Conversation conversation = conversationService.getConversationByUsers(user1, user2);
+    public ResponseEntity<?> getConversationByUsers(@PathVariable Long user1Id, @PathVariable Long user2Id) {
+        try {
+            User user1 = userService.getUserById(user1Id);
+            User user2 = userService.getUserById(user2Id);
 
-        return ResponseEntity.ok(conversation);
+            if (user1 == null || user2 == null) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("One or both users not found");
+            }
+
+            Optional<Conversation> conversationOpt = conversationService.getConversationBetweenUsers(user1, user2);
+
+            if(conversationOpt.isPresent()) {
+                Conversation conversation = conversationOpt.get();
+                return ResponseEntity.ok(new ConversationDTO(conversation));
+            } else {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("No conversation found between these users");
+            }
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error: " + e.getMessage());
+        }
     }
 }
