@@ -5,6 +5,7 @@ import dev.kood.match_me.entities.User;
 import dev.kood.match_me.repository.ConversationRepository;
 
 import java.util.List;
+import java.util.Optional;
 
 import dev.kood.match_me.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,7 +44,6 @@ public class ConversationService {
     }
 
     public List<Conversation> getUserConversations(UserDTO userDTO) {
-
         User user = userRepository.findById(userDTO.getId())
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
@@ -54,5 +54,16 @@ public class ConversationService {
         return initiatedConversations;
     }
 
+    // public void deleteConversation(User user1, User user2) {
+    //     if (!conversationRepository.existsByUser1AndUser2(user1, user2) || !conversationRepository.existsByUser1AndUser2(user2, user1)) return;
+    //     Conversation conversation;
+    // }
 
+
+    public Optional<Conversation> getConversationBetweenUsers(User user1, User user2) {
+        if (user1 == null || user2 == null) {
+            return Optional.empty();
+        }
+        return conversationRepository.findConversationBetweenUsers(user1, user2);
+    }
 }

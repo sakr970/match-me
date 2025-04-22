@@ -96,4 +96,12 @@ public class ConversationController {
         return ResponseEntity.ok(messages);
     }
 
+    @GetMapping("/conversation/{user1Id}/{user2Id}")
+    public ResponseEntity<Conversation> getConversationByUsers(@PathVariable Long user1Id, @PathVariable Long user2Id) {
+        User user1 = userService.getUserById(user1Id);
+        User user2 = userService.getUserById(user2Id);
+        Conversation conversation = conversationService.getConversationByUsers(user1, user2);
+
+        return ResponseEntity.ok(conversation);
+    }
 }
