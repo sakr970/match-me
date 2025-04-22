@@ -1,12 +1,10 @@
 package dev.kood.match_me.service;
+import dev.kood.match_me.entities.User;
 import dev.kood.match_me.DTO.UserDTO;
 import dev.kood.match_me.entities.Conversation;
-import dev.kood.match_me.entities.User;
 import dev.kood.match_me.repository.ConversationRepository;
-
 import java.util.List;
 import java.util.Optional;
-
 import dev.kood.match_me.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -16,11 +14,13 @@ public class ConversationService {
     
     private final ConversationRepository conversationRepository;
     private final UserRepository userRepository;
+    private final UserService userService;
 
     @Autowired
-    public ConversationService(ConversationRepository conversationRepository, UserRepository userRepository) {
+    public ConversationService(ConversationRepository conversationRepository, UserRepository userRepository, UserService userService) {
         this.conversationRepository = conversationRepository;
         this.userRepository = userRepository;
+        this.userService = userService;
     }
 
     //method to check if a conversation between two users already exists
@@ -54,10 +54,16 @@ public class ConversationService {
         return initiatedConversations;
     }
 
-    // public void deleteConversation(User user1, User user2) {
-    //     if (!conversationRepository.existsByUser1AndUser2(user1, user2) || !conversationRepository.existsByUser1AndUser2(user2, user1)) return;
-    //     Conversation conversation;
-    // }
+    public void deleteConversation(Long user1Id, Long user2Id) {
+        Optional<Conversation> conversationOpt = conversationRepository.findConversationBetweenUsers(
+            userService.getUserById(user1Id),
+            userService.getUserById(user2Id));
+
+        if (conversationOpt.isPresent()) {
+            Conversation conversation = conversationOpt.get();
+            conversationRepository.delete(conversation);
+        }
+    }
 
 
     public Optional<Conversation> getConversationBetweenUsers(User user1, User user2) {
