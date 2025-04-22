@@ -118,6 +118,9 @@ public class ConnectionService {
     } else if (connection.getUser1Response() == ResponseStatus.DECLINED
         || connection.getUser2Response() == ResponseStatus.DECLINED) {
       connection.setStatus(ConnectionStatus.REJECTED);
+      conversationService.deleteConversation(
+        connection.getUser1().getId(),
+        connection.getUser2().getId());
     } else {
       connection.setStatus(ConnectionStatus.WAITING);
     }

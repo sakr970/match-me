@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Optional;
 import dev.kood.match_me.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -17,7 +18,7 @@ public class ConversationService {
     private final UserService userService;
 
     @Autowired
-    public ConversationService(ConversationRepository conversationRepository, UserRepository userRepository, UserService userService) {
+    public ConversationService(ConversationRepository conversationRepository, UserRepository userRepository, @Lazy UserService userService) {
         this.conversationRepository = conversationRepository;
         this.userRepository = userRepository;
         this.userService = userService;
