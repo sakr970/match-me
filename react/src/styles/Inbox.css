@@ -1,11 +1,11 @@
 .inbox {
-    padding: 2rem;
+    padding: 0.5rem;
     border-radius: 25px;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
     background-color: rgba(255, 255, 255, 0.7);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     max-width: 80%;
-    margin: 0 auto;
+    margin: 1rem auto;
     transition: all 0.3s ease;
     max-height: calc(100vh - 120px);
     display: flex;
@@ -16,18 +16,6 @@
     overflow-y: auto;
     flex-grow: 1;
     padding-right: 0.5rem;
-}
-
-.inbox:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
-}
-
-.inbox h1 {
-    font-size: 2rem;
-    font-weight: bold;
-    text-align: center;
-    color: #3B82F6;
 }
 
 .inbox li {
@@ -51,14 +39,12 @@
     margin-bottom: 0;
 }
 
-.profile-pic {
+.inbox-profile-pic {
     width: 100%;
     height: 100%;
     border-radius: 50%;
     object-fit: cover;
 }
-
-
 
 .conversation-details {
     display: flex;
@@ -79,11 +65,10 @@
 }
 
 .inbox-profile-container {
-    position: relative;
     display: flex;
     justify-content: center;
-    align-items: center;
     margin-right: 1rem;
+    margin-top: 1rem;
     width: 40px;
     height: 40px;
 }
@@ -114,9 +99,6 @@
         margin-bottom: 80px;
     }
 
-    .inbox h1 {
-        display: none;
-    }
     .message-preview {
         max-width: 250px;
     }
@@ -136,25 +118,7 @@
         padding: 0.75rem 0.5rem;
     }
 
-    .profile-pic {
-        width: 35px;
-        height: 35px;
-    }
-
-    .username {
-        font-size: 0.95rem;
-        margin-bottom: 0.25rem;
-    }
-
     .message-preview {
         max-width: 180px;
-    }
-
-    .inbox p {
-        font-size: 0.9rem;
-    }
-
-    .inbox-profile-container {
-        margin-right: 0.75rem;
     }
 }

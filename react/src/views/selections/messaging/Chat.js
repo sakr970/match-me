@@ -120,7 +120,7 @@ function Chat({ conversationId }) {
                 userId: currentUser.id,
                 typing: false
             });
-        }, 2000);
+        }, 1000);
     };
 
     const sendMessage = async () => {
@@ -140,17 +140,15 @@ function Chat({ conversationId }) {
 
     useEffect(() => {
         messageEndRef.current?.scrollIntoView({ behavior: "smooth"});
-    }, [messages]);
+    }, [messages, isTyping]);
 
 
     return (
         <div className='chat'>
             <div className='chat-profile-container'>
-                <div className='profile-pic'>
-                    <img src='/profile.png' alt='profile-pic'/>
-                </div>
+                <img className='chat-profile-pic' src='/profile.png' alt='profile-pic'/>
                 <div >
-                    <span className='profile-name'>{otherUser?.username || 'Loading...'}</span>
+                    <span className='chat-profile-name'>{otherUser?.username || 'Loading...'}</span>
                     {otherUser && <StatusIndicator userId={otherUser.id} className='status-indicator' />}
                 </div>
             </div>
@@ -164,14 +162,13 @@ function Chat({ conversationId }) {
                         </div>
                     </div>
                 ))}
+                {isTyping && (
+                    <div className="typing-indicator-container">
+                        <span className='typing-indicator'>typing</span>
+                    </div>
+                )}
                 <div ref={messageEndRef}></div>
             </div>
-
-            {isTyping && (
-                <div className="typing-indicator-container">
-                    <span className='typing-indicator'>typing...</span>
-                </div>
-            )}
 
             <div className='chat-input-container'>
                 <input 

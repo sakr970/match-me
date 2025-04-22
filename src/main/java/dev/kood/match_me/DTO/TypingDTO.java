@@ -23,7 +23,7 @@ public class TypingDTO {
         return typing;
     }
 
-    public void setIsTyping(boolean isTyping) {
+    public void setIsTyping(boolean typing) {
         this.typing = typing;
     }
 }
