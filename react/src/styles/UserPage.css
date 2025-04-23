@@ -118,8 +118,8 @@
       background-color: rgba(202, 194, 194, 0.137);
   }
 
-  .unread-badge {
-    top: 0;
-    right: 0;
+  .userPage .unread-badge {
+    top: 8px;
+    right: 8px;
   }
 }
