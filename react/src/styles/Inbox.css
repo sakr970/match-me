@@ -78,7 +78,7 @@
     height: 40px;
 }
 
-.unread-badge {
+.inbox .unread-badge {
     position: absolute;
     top: -8px;
     right: -8px;
