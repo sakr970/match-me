@@ -50,17 +50,17 @@
     object-fit: cover;
 }
 
-.conversation-details {
+.inbox .conversation-details {
     display: flex;
     flex-direction: column;
     flex: 1;
 }
 
-.username {
+.inbox .username {
     font-weight: bold;
 }
 
-.message-preview {
+.inbox .message-preview {
     color: #666;
     white-space: nowrap;
     overflow: hidden;
@@ -68,7 +68,7 @@
     max-width: 300px;
 }
 
-.inbox-profile-container {
+.inbox .inbox-profile-container {
     position: relative;
     display: flex;
     justify-content: center;
@@ -103,7 +103,7 @@
         margin-bottom: 80px;
     }
 
-    .message-preview {
+    .inbox .message-preview {
         max-width: 250px;
     }
 }
@@ -122,7 +122,7 @@
         padding: 0px 0.4rem 0rem 0.3rem;
     }
 
-    .message-preview {
+    .inbox .message-preview {
         max-width: 180px;
     }
 }

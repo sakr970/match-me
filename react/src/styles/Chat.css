@@ -12,7 +12,7 @@
   font-family: 'Arial', sans-serif;
 }
 
-.chat-messages {
+.chat .chat-messages {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -20,7 +20,7 @@
   padding: 1rem;
 }
 
-.message {
+.chat .message {
   max-width: 70%;
   padding: 8px 12px;
   border-radius: 20px;
@@ -31,14 +31,14 @@
   cursor: pointer;
 }
 
-.chat-input-container {
+.chat .chat-input-container {
   display: flex;
   align-items: center;
   padding: 0.5rem;
   border-top: 1px solid rgba(0,0,0,0.1);
 }
 
-.chat-input {
+.chat .chat-input {
   border: 1px solid #ddd;
   margin-right: 0.5rem;
   flex: 1;
@@ -50,7 +50,7 @@
   font-size: 1rem;
 }
 
-.chat-profile-container {
+.chat .chat-profile-container {
   display: flex;
   align-items: center;
   padding: 1rem;
@@ -60,14 +60,14 @@
   border-radius: 25px;
 }
 
-.status-indicator {
+.chat .status-indicator {
   background-color: #E5E7EB;
   border-radius: 20px;
   justify-content: center;
   width: 4rem;
 }
 
-.chat-profile-pic {
+.chat .chat-profile-pic {
   width: 40px;
   height: 40px;
   border-radius: 50%;
@@ -76,26 +76,26 @@
   margin-right: 1rem;
 }
 
-.chat-profile-name {
+.chat .chat-profile-name {
   font-size: 1rem;
   font-weight: bold;
 }
 
-.sent {
+.chat .sent {
   background-color: #dcf8c6;
   align-self: flex-end;
 }
 
-.received {
+.chat .received {
   background-color: #ffffff;
   align-self: flex-start;
 }
 
-.chat-input-container button {
+.chat .chat-input-container button {
   display: none;
 }
 
-.chat-input-container button.visible {
+.chat .chat-input-container button.visible {
   display: flex;
   height: 30px;
   width: 30px;
@@ -111,11 +111,11 @@
   font-weight: bold;
 }
 
-.chat-input-container button.visible:hover {
+.chat .chat-input-container button.visible:hover {
   background-color: #0162ca;
 }
 
-.typing-indicator-container {
+.chat .typing-indicator-container {
   padding: 8px 15px;
   background-color: rgba(0, 123, 255, 0.1);
   border-radius: 16px;
@@ -128,7 +128,7 @@
   width: auto;
 }
 
-.typing-indicator {
+.chat .typing-indicator {
   font-size: 14px;
   color: #222020;
   font-weight: 500;
@@ -137,7 +137,7 @@
   height: 20px
 }
 
-.typing-indicator::after {
+.chat .typing-indicator::after {
   content: "";
   width: 30px;
   display: inline-block;
@@ -145,7 +145,7 @@
   animation: ellipsis-dots 1.5s infinite;
 }
 
-.timestamp-expanded {
+.chat .timestamp-expanded {
   font-size: 0.75rem;
   color: #888;
   padding: 2px 8px;
@@ -158,11 +158,11 @@
   margin-bottom: 0;
 }
 
-.timestamp-expanded.sent {
+.chat .timestamp-expanded.sent {
   margin-left: auto;
 }
 
-.timestamp-expanded.received {
+.chat .timestamp-expanded.received {
   margin-right: auto;
 }
 
@@ -185,7 +185,7 @@
     height: calc(100vh - 105px);
   }
 
-  .message {
+  .chat .message {
     max-width: 85%;
     padding: 0.5rem 0.75rem;
   }
@@ -198,28 +198,28 @@
     border-radius: 15px;
   }
   
-  .chat-profile-container {
+  .chat .chat-profile-container {
     height: 45px;
     border-radius: 20px;
   }
   
-  .chat-profile-pic {
+  .chat .chat-profile-pic {
     width: 30px;
     height: 30px;
     margin-right: 0.5rem;
   }
   
-  .status-indicator {
+  .chat .status-indicator {
     width: 3.5rem;
     height: 0.9rem;
   }
   
-  .chat-input-container {
+  .chat .chat-input-container {
     height: 2.5rem;
     padding: 0.4rem 0.6rem;
   }
   
-  .chat-messages {
+  .chat .chat-messages {
     padding: 0.5rem;
   }
 }
