@@ -81,7 +81,7 @@ function Inbox({ onOpenChat }) {
                     ))}
                 </ul>
             ) : (
-                <p>No conversations found.</p>
+                <p>You currently don't have any ongoing conversations. Go to the connections tab and connect with new people!</p>
             )}
             </div>
         </div>

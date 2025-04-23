@@ -11,7 +11,7 @@ public class MessageDTO {
 
     public MessageDTO(Long senderId, String content, LocalDateTime timestamp, boolean read) {
         this.senderId = senderId;
-        this. content = content;
+        this.content = content;
         this.timestamp = timestamp;
         this.read = read;
     }

@@ -78,6 +78,7 @@ public class MessageService {
             MessageDTO messageDTO = new MessageDTO();
             messageDTO.setSenderId(message.getSender().getId());
             messageDTO.setContent(message.getMessageContent());
+            messageDTO.setTimestamp(message.getTimestamp());
             messageDTOList.add(messageDTO);
         }
 

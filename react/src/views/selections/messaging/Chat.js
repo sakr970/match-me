@@ -158,7 +158,7 @@ function Chat({ conversationId }) {
                     <div key={index} className={`message ${msg.senderId === currentUser?.id ? 'sent' : 'received'}`}>
                         <div className='message-content'>{msg.content}</div>
                         <div className='message-time'>
-                            {new Date(msg.timestamp).toLocaleTimeString()}
+                            {msg.timestamp}
                         </div>
                     </div>
                 ))}
