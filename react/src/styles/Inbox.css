@@ -6,7 +6,6 @@
     max-width: 80%;
     margin: 1rem auto;
     transition: all 0.3s ease;
-    max-height: calc(100vh - 120px);
     display: flex;
     flex-direction: column;
 }
@@ -33,6 +32,10 @@
 
 .inbox ul {
     padding: 0rem 0.75rem 0rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
 }
 
 .inbox p {
