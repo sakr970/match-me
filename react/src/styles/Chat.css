@@ -22,9 +22,9 @@
 
 .message {
   max-width: 70%;
-  padding: 0.5rem 1rem;
+  padding: 8px 12px;
   border-radius: 20px;
-  margin-bottom: 0.25rem;
+  margin-bottom: 2px;
   word-wrap: break-word;
   word-break: break-word;
   overflow-wrap: break-word;
@@ -148,6 +148,8 @@
 .timestamp-expanded {
   font-size: 0.75rem;
   color: #888;
+  padding: 2px 8px;
+  margin-top: 0;
   text-align: center;
   opacity: 0;
   max-height: 0;
@@ -167,8 +169,7 @@
 @keyframes fadeIn {
   to {
     opacity: 1;
-    max-height: 30px;
-    margin-bottom: 8px;
+    max-height: 15px;
   }
 }
 
