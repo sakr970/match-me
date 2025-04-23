@@ -142,6 +142,15 @@ function Chat({ conversationId }) {
         messageEndRef.current?.scrollIntoView({ behavior: "smooth"});
     }, [messages, isTyping]);
 
+    const formatTimestamp = (timestamp) => {
+        const date = new Date(timestamp)
+        const day = date.getDate().toString().padStart(2, '0');
+        const month = (date.getMonth() + 1).toString().padStart(2, '0');
+        const year = date.getFullYear();
+        const hours = date.getHours().toString().padStart(2, '0');
+        const minutes = date.getMinutes().toString().padStart(2, '0');
+        return `${day}/${month}/${year} ${hours}:${minutes}`;
+    }
 
     return (
         <div className='chat'>
@@ -158,7 +167,7 @@ function Chat({ conversationId }) {
                     <div key={index} className={`message ${msg.senderId === currentUser?.id ? 'sent' : 'received'}`}>
                         <div className='message-content'>{msg.content}</div>
                         <div className='message-time'>
-                            {msg.timestamp}
+                            {formatTimestamp(msg.timestamp)}
                         </div>
                     </div>
                 ))}
