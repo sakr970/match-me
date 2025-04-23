@@ -17,6 +17,7 @@ function Chat({ conversationId }) {
     const { markConversationAsRead } = useUnreadMessages();
     const hasMarkedAsReadRef = useRef(false);
 
+
     useEffect(() => {
         const fetchConversationDetails = async () => {
             try {
@@ -164,7 +165,7 @@ function Chat({ conversationId }) {
 
             <div className='chat-messages'>
                 {messages.map((msg, index) => (
-                    <div key={index} className={`message ${msg.senderId === currentUser?.id ? 'sent' : 'received'}`}>
+                    <div key={index} title={formatTimestamp(msg.timestamp)} className={`message ${msg.senderId === currentUser?.id ? 'sent' : 'received'}`}>
                         <div className='message-content'>{msg.content}</div>
                         <div className='message-time'>
                             {formatTimestamp(msg.timestamp)}
