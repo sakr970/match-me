@@ -16,7 +16,7 @@ function Chat({ conversationId }) {
     const typingTimoutRef = useRef(null);
     const { markConversationAsRead } = useUnreadMessages();
     const hasMarkedAsReadRef = useRef(false);
-
+    const [expandedMessageId, setExpandedMessageId] = useState(null);
 
     useEffect(() => {
         const fetchConversationDetails = async () => {
@@ -153,6 +153,14 @@ function Chat({ conversationId }) {
         return `${day}/${month}/${year} ${hours}:${minutes}`;
     }
 
+    const toggleTimestamp = (messageId) => {
+        if (expandedMessageId === messageId) {
+            setExpandedMessageId(null);
+        } else {
+            setExpandedMessageId(messageId);
+        }
+    }
+
     return (
         <div className='chat'>
             <div className='chat-profile-container'>
@@ -165,18 +173,31 @@ function Chat({ conversationId }) {
 
             <div className='chat-messages'>
                 {messages.map((msg, index) => (
-                    <div key={index} title={formatTimestamp(msg.timestamp)} className={`message ${msg.senderId === currentUser?.id ? 'sent' : 'received'}`}>
+                    <div 
+                        key={index} title={formatTimestamp(msg.timestamp)} 
+                        className={`message ${msg.senderId === currentUser?.id ? 'sent' : 'received'}`}
+                        onClick={() => toggleTimestamp(index)}
+                    >
                         <div className='message-content'>{msg.content}</div>
-                        <div className='message-time'>
-                            {formatTimestamp(msg.timestamp)}
-                        </div>
+
+                        {expandedMessageId === index && (
+                            <div className={`timestamp-expanded ${msg.senderId === currentUser?.id ? 'sent' : 'received'}`}>
+                                {formatTimestamp(msg.timestamp)}
+                            </div>
+                        )}
+
                     </div>
+                    
                 ))}
+
+
                 {isTyping && (
                     <div className="typing-indicator-container">
                         <span className='typing-indicator'>typing</span>
                     </div>
                 )}
+
+
                 <div ref={messageEndRef}></div>
             </div>
 
