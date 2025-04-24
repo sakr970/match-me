@@ -86,8 +86,6 @@ function Inbox({ onOpenChat }) {
         }
     };
 
-    console.log("otherUserProfiles: ", otherUserProfiles);
-
     return (
         <div className="inbox">
             <div className="conversation-list">
