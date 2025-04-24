@@ -10,7 +10,6 @@ function Inbox({ onOpenChat }) {
     const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
     const { unreadCounts } = useUnreadMessages();
     const [otherUserProfiles, setOtherUserProfiles] = useState({});
-    const DEFAULT_AVATAR = `${backendUrl}/default.png`;
 
     useEffect(() => {
         const fetchData = async () => {
@@ -82,7 +81,7 @@ function Inbox({ onOpenChat }) {
         const profile = otherUserProfiles[otherUserId];
         return profile?.profilePicture ? 
             `${backendUrl}/profile_pictures/${profile.profilePicture}` : 
-            DEFAULT_AVATAR;
+            `${backendUrl}/default.png`;
     };
 
     return (
@@ -102,7 +101,7 @@ function Inbox({ onOpenChat }) {
                                         alt="Profile" 
                                         className="inbox-profile-pic"
                                         onError={(e) => {
-                                            e.target.src = DEFAULT_AVATAR;
+                                            e.target.src = `${backendUrl}/default.png`;
                                         }}
                                     />
                                     {unreadCounts[conversation.id] > 0 && (
