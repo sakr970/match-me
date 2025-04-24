@@ -17,6 +17,7 @@ function Chat({ conversationId }) {
     const { markConversationAsRead } = useUnreadMessages();
     const hasMarkedAsReadRef = useRef(false);
     const [expandedMessageId, setExpandedMessageId] = useState(null);
+    const [otherUserProfile, setOtherUserProfile] = useState(null);
 
     useEffect(() => {
         const fetchConversationDetails = async () => {
@@ -32,6 +33,13 @@ function Chat({ conversationId }) {
                         id: otherUserId,
                         username: otherUserName
                     });
+
+                    //fetching other user profile information to get their profile picture
+                    const profileResponse = await authFetch(`${backendUrl}/users/${otherUserId}/profile`);
+                    if (profileResponse.ok) {
+                        const profileData = await profileResponse.json();
+                        setOtherUserProfile(profileData);
+                    }
                 }
             } catch (error) {
                 console.error("Error fetching conversation details: ", error);
@@ -161,10 +169,16 @@ function Chat({ conversationId }) {
         }
     }
 
+    const getProfileImageUrl = () => {
+        return otherUserProfile?.profilePicture ?
+            `${backendUrl}/profile_pictures/${otherUserProfile.profilePicture}` :
+            `${backendUrl}/default.png`;
+    }
+
     return (
         <div className='chat'>
             <div className='chat-profile-container'>
-                <img className='chat-profile-pic' src='/profile.png' alt='profile-pic'/>
+                <img className='chat-profile-pic' src={getProfileImageUrl()} alt='profile-pic'/>
                 <div >
                     <span className='chat-profile-name'>{otherUser?.username || 'Loading...'}</span>
                     {otherUser && <StatusIndicator userId={otherUser.id} className='status-indicator' />}
