@@ -13,35 +13,27 @@ function Inbox({ onOpenChat }) {
     const DEFAULT_AVATAR = `${backendUrl}/default.png`;
 
     useEffect(() => {
-        const fetchUserData = async () => {
+        const fetchData = async () => {
             try {
-                const response = await authFetch(`${backendUrl}/users/me`);
-                if (response.ok) {
-                    const data = await response.json();
+                // fetching current user data (the one we are logged in as)
+                const userResponse = await authFetch(`${backendUrl}/users/me`);
+                if (userResponse.ok) {
+                    const data = await userResponse.json();
                     setUserData(data);
                 }
-            } catch (error) {
-                console.error("Error fetching user data: ", error);
-            }
-        };
-
-        fetchUserData();
-
-        const fetchConversations = async () => {
-            try {
-                const response = await authFetch(`${backendUrl}/inbox/conversations`);
-                if (!response.ok) {
-                    console.error("Failed to fetch conversations");
-                    return;
+                
+                // fetching conversations
+                const conversationsResponse = await authFetch(`${backendUrl}/inbox/conversations`);
+                if (conversationsResponse.ok) {
+                    const data = await conversationsResponse.json();
+                    setConversations(data);
                 }
-                const data = await response.json();
-                setConversations(data);
             } catch (error) {
-                console.error("Error fetching conversations:", error);
+                console.error("Error fetching data:", error);
             }
         };
 
-        fetchConversations();
+        fetchData();
     }, [backendUrl]);
 
     useEffect(() => {
@@ -80,10 +72,17 @@ function Inbox({ onOpenChat }) {
         fetchOtherUserProfiles();
     }, [conversations, userData, backendUrl]);
 
-    const handleConversationClick = (conversationId) => {
-        if (onOpenChat) {
-            onOpenChat(conversationId);
-        }
+    const getOtherUserId = (conversation) => 
+        conversation.user1Username === userData?.username ? conversation.user2Id : conversation.user1Id;
+        
+    const getOtherUsername = (conversation) => 
+        conversation.user1Username === userData?.username ? conversation.user2Username : conversation.user1Username;
+
+    const getProfileImageUrl = (otherUserId) => {
+        const profile = otherUserProfiles[otherUserId];
+        return profile?.profilePicture ? 
+            `${backendUrl}/profile_pictures/${profile.profilePicture}` : 
+            DEFAULT_AVATAR;
     };
 
     return (
@@ -92,26 +91,18 @@ function Inbox({ onOpenChat }) {
             {conversations.length > 0 ? (
                 <ul>
                     {conversations.map((conversation) => {
-                        const otherUserId = conversation.user1Username === userData?.username
-                            ? conversation.user2Id
-                            : conversation.user1Id;
-                        const otherUserProfile = otherUserProfiles[otherUserId];
-
-                        let imageUrl = DEFAULT_AVATAR;
-                        if (otherUserProfile?.profilePicture) {
-                            imageUrl = `${backendUrl}/profile_pictures/${otherUserProfile.profilePicture}`
-                        }
+                        const otherUserId = getOtherUserId(conversation);
+                        const imageUrl = getProfileImageUrl(otherUserId);
                         
                         return (
-                            <li key={conversation.id} onClick={() => handleConversationClick(conversation.id)}>
+                            <li key={conversation.id} onClick={() => onOpenChat?.(conversation.id)}>
                                 <div className="inbox-profile-container">
                                     <img 
                                         src={imageUrl}
                                         alt="Profile" 
                                         className="inbox-profile-pic"
                                         onError={(e) => {
-                                            console.log("Image failed to load: ", imageUrl);
-                                            e.target.src = {DEFAULT_AVATAR};
+                                            e.target.src = DEFAULT_AVATAR;
                                         }}
                                     />
                                     {unreadCounts[conversation.id] > 0 && (
@@ -120,13 +111,9 @@ function Inbox({ onOpenChat }) {
                                 </div>
                                 <div className="conversation-details">
                                     <span className="username">
-                                        {conversation.user1Username === userData?.username
-                                            ? conversation.user2Username
-                                            : conversation.user1Username}
+                                        {getOtherUsername(conversation)}
                                     </span>
-                                    <StatusIndicator
-                                        userId={otherUserId}
-                                    />
+                                    <StatusIndicator userId={otherUserId} />
                                     <span className="message-preview">
                                         <p>Latest message preview placeholder</p>
                                     </span>
