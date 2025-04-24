@@ -5,7 +5,7 @@ import { useWebSocket } from '../../../WebSocketContext';
 import StatusIndicator from './StatusIndicator';
 import { useUnreadMessages } from "./UnreadMessagesContext";
 
-function Chat({ conversationId }) {
+function Chat({ conversationId, onViewOtherProfile }) {
     const [messages, setMessages] = useState([]);
     const [newMessage, setNewMessage] = useState('');
     const { currentUser, subscribe, send, isConnected } = useWebSocket();
@@ -175,9 +175,15 @@ function Chat({ conversationId }) {
             `${backendUrl}/default.png`;
     }
 
+    const viewProfile = () => {
+        if (otherUser?.id) {
+            onViewOtherProfile(otherUser.id);
+        }
+    }
+
     return (
         <div className='chat'>
-            <div className='chat-profile-container'>
+            <div className='chat-profile-container' onClick={viewProfile} >
                 <img className='chat-profile-pic' src={getProfileImageUrl()} alt='profile-pic'/>
                 <div >
                     <span className='chat-profile-name'>{otherUser?.username || 'Loading...'}</span>

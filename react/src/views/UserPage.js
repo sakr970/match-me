@@ -53,7 +53,7 @@ function UserPage() {
       case "profile": return <Profile />;
       case "inbox": return <Inbox onOpenChat={handleOpenChat} />;
       case "chat": return activeConversationId ? (
-        <Chat conversationId={activeConversationId} />
+        <Chat conversationId={activeConversationId} onViewOtherProfile={(id) => setScreen({ name: "otherProfile", userId: id }) }/>
       ) : (
         <Inbox onOpenChat={handleOpenChat} />
       );
