@@ -10,7 +10,7 @@ function Inbox({ onOpenChat }) {
     const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
     const { unreadCounts } = useUnreadMessages();
     const [otherUserProfiles, setOtherUserProfiles] = useState({});
-    const DEFAULT_AVATAR = "/default-avatar.png";
+    const DEFAULT_AVATAR = `${backendUrl}/default.png`;
 
     useEffect(() => {
         const fetchUserData = async () => {
@@ -87,8 +87,6 @@ function Inbox({ onOpenChat }) {
     };
 
     console.log("otherUserProfiles: ", otherUserProfiles);
-
-
 
     return (
         <div className="inbox">
