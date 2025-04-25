@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -85,14 +86,18 @@ public class ConversationController {
     }
 
     @GetMapping("/conversation/{conversationId}/messages")
-    public ResponseEntity<List<MessageDTO>> getConversationMessages(@PathVariable Long conversationId, @RequestHeader("Authorization") String token) {
-        String jwtToken = token.replace("Bearer ", "");
+    public ResponseEntity<List<MessageDTO>> getConversationMessages(
+        @PathVariable Long conversationId,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size,
+        @RequestHeader("Authorization") String token) {
 
+        String jwtToken = token.replace("Bearer ", "");
         if (!jwtUtil.validateToken(jwtToken)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
         }
 
-        List<MessageDTO> messages = messageService.getMessages(conversationId);
+        List<MessageDTO> messages = messageService.getMessages(conversationId, page, size);
         return ResponseEntity.ok(messages);
     }
 
