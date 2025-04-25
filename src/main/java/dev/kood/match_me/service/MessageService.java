@@ -12,6 +12,9 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 
 @Service
@@ -67,11 +70,13 @@ public class MessageService {
     }
 
     //method to fetch all messages in a conversation
-    public List<MessageDTO> getMessages(Long conversationId) {
+    public List<MessageDTO> getMessages(Long conversationId, int page, int size) {
         //Finding the conversation
         Conversation conversation = conversationRepository.findById(conversationId).orElseThrow(() -> new IllegalArgumentException("Conversation not found"));
 
-        List<Message> messages = messageRepository.findByConversationOrderByTimestampAsc(conversation);
+        Pageable pageable = PageRequest.of(page, size, Sort.by("timestamp").descending());
+
+        List<Message> messages = messageRepository.findByConversationOrderByTimestampDesc(conversation, pageable);
         List<MessageDTO> messageDTOList = new ArrayList<>();
 
         for (Message message : messages) {
