@@ -68,6 +68,7 @@ function UserPage() {
         <OtherProfile
           userId={screen.userId}
           onBack={() => setScreen({ name: "connections" })}
+          onOpenChat={handleOpenChat}
         />
       );
       case "options": return <Options />;
