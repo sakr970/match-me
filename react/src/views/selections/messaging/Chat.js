@@ -7,6 +7,9 @@ import { useUnreadMessages } from "./UnreadMessagesContext";
 
 function Chat({ conversationId, onViewOtherProfile }) {
     const [messages, setMessages] = useState([]);
+    const [page, setPage] = useState(0);
+    const [hasMore, setHasMore] = useState(true);
+    const [isLoading, setIsLoading] = useState(false);
     const [newMessage, setNewMessage] = useState('');
     const { currentUser, subscribe, send, isConnected } = useWebSocket();
     const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
@@ -18,6 +21,51 @@ function Chat({ conversationId, onViewOtherProfile }) {
     const hasMarkedAsReadRef = useRef(false);
     const [expandedMessageId, setExpandedMessageId] = useState(null);
     const [otherUserProfile, setOtherUserProfile] = useState(null);
+
+    useEffect(() => {
+        hasMarkedAsReadRef.current = false;
+        setPage(0);
+        setMessages([]);
+        setHasMore(true);
+
+        if(conversationId) {
+            fetchMessages(0);
+        }
+    }, [conversationId]);
+
+    const fetchMessages = async = (pageNum) => {
+        if (isLoading) return;
+        setIsLoading(true);
+        try {
+            const response = await authFetch(`${backendUrl}/inbox/conversation${conversationId}/messages?page=${pageNum}&size=20`);
+            if (response.ok) {
+                const data = await response.json();
+                if(pageNum === 0) {
+                    setMessages(data);
+                } else {
+                    setMessages(prev => [...prev, ...data]);
+                }
+                setHasMore(data.length === 20);
+
+                if (pageNum === 0 && !hasMarkedAsReadRef.current && currentUser && isConnected) {
+                    markConversationAsRead(conversationId);
+                    hasMarkedAsReadRef.current = true;
+                }
+            }
+        } catch (error) {
+            console.error('Error fetching messages: ', error);
+        } finally {
+            setIsLoading(false);
+        }
+    }
+
+    const loadMoreMessages = () => {
+        if (hasMore && !isLoading) {
+            const nextPage = page + 1;
+            setPage(nextPage);
+            fetchMessages(nextPage);
+        }
+    }
 
     useEffect(() => {
         const fetchConversationDetails = async () => {
@@ -192,6 +240,18 @@ function Chat({ conversationId, onViewOtherProfile }) {
             </div>
 
             <div className='chat-messages'>
+                {hasMore && (
+                    <div className="load-more-container">
+                        <button
+                            className="load-more-button"
+                            conClick={loadMoreMessages}
+                            disabled={isLoading}
+                        >
+                            {isLoading ? "Loading..." : "Load earlier messages"}
+                        </button>
+                    </div>
+                )}
+
                 {messages.map((msg, index) => (
                     <div 
                         key={index} title={formatTimestamp(msg.timestamp)} 
