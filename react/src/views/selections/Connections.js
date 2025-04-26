@@ -23,7 +23,7 @@ function Connections({ onViewOtherProfile }) {
       const userPromises = ids.map(obj => 
         authFetch(`${backendUrl}/users/${obj.userId}`)
           .then(res => {
-            if (!res.ok) throw new Error(`Failed to fetch user ${obj.id}`);
+            if (!res.ok) throw new Error(`Failed to fetch user ${obj.userId}`);
             return res.json();
           })
       );
@@ -47,7 +47,7 @@ function Connections({ onViewOtherProfile }) {
       const userPromises = ids.map(obj => 
         authFetch(`${backendUrl}/users/${obj.userId}`)
           .then(res => {
-            if (!res.ok) throw new Error(`Failed to fetch user ${obj.id}`);
+            if (!res.ok) throw new Error(`Failed to fetch user ${obj.userId}`);
             return res.json();
           })
       );
@@ -71,7 +71,7 @@ function Connections({ onViewOtherProfile }) {
       const userPromises = ids.map(obj => 
         authFetch(`${backendUrl}/users/${obj.userId}`)
           .then(res => {
-            if (!res.ok) throw new Error(`Failed to fetch user ${obj.id}`);
+            if (!res.ok) throw new Error(`Failed to fetch user ${obj.userId}`);
             return res.json();
           })
       );
@@ -153,9 +153,9 @@ function Connections({ onViewOtherProfile }) {
     }
   };
 
-  const viewProfile = async (userId) => {
+  const viewProfile = async (id) => {
     try {
-      const response = await authFetch(`${backendUrl}/users/${userId}/profile`);
+      const response = await authFetch(`${backendUrl}/users/${id}`);
       if (!response.ok) {
         Swal.fire({
           title: "Access Denied",
@@ -164,7 +164,7 @@ function Connections({ onViewOtherProfile }) {
         });
         return;
       }
-      onViewOtherProfile(userId);
+      onViewOtherProfile(id);
     } catch (error) {
       console.error("Error fetching profile:", error);
       Swal.fire({
@@ -188,8 +188,8 @@ function Connections({ onViewOtherProfile }) {
               {recommendations.length === 0 ? (
                 <p>No recommendations available</p>
               ) : (
-                recommendations.map(({ userId, username, profilePicture }) => (
-                  <li key={userId}>
+                recommendations.map(({ id, username, profilePicture }) => (
+                  <li key={id}>
                     <img
                       src={profilePicture ? `${backendUrl}/profile_pictures/${profilePicture}` : `${backendUrl}/default.png`}
                       alt={`${username}'s profile`}
@@ -197,16 +197,16 @@ function Connections({ onViewOtherProfile }) {
                     />
                     <span className="username">{username}</span>
                     <div className="button-group">
-                      <button onClick={() => viewProfile(userId)}>
+                      <button onClick={() => viewProfile(id)}>
                         Profile
                       </button>
                       <button
-                        onClick={() => handleResponse(userId, "ACCEPTED")}
+                        onClick={() => handleResponse(id, "ACCEPTED")}
                       >
                         Connect
                       </button>
                       <button
-                        onClick={() => handleResponse(userId, "DECLINED")}
+                        onClick={() => handleResponse(id, "DECLINED")}
                       >
                         Ignore
                       </button>
@@ -230,8 +230,8 @@ function Connections({ onViewOtherProfile }) {
               {outstanding.length === 0 ? (
                 <p>No outstanding recommendations available</p>
               ) : (
-                outstanding.map(({ userId, username, profilePicture }) => (
-                  <li key={userId}>
+                outstanding.map(({ id, username, profilePicture }) => (
+                  <li key={id}>
                     <img
                       src={profilePicture ? `${backendUrl}/profile_pictures/${profilePicture}` : `${backendUrl}/default.png`}
                       alt={`${username}'s profile`}
@@ -239,16 +239,16 @@ function Connections({ onViewOtherProfile }) {
                     />
                     <span className="username">{username}</span>
                     <div className="button-group">
-                      <button onClick={() => viewProfile(userId)}>
+                      <button onClick={() => viewProfile(id)}>
                         Profile
                       </button>
                       <button
-                        onClick={() => handleResponse(userId, "ACCEPTED")}
+                        onClick={() => handleResponse(id, "ACCEPTED")}
                       >
                         Connect
                       </button>
                       <button
-                        onClick={() => handleResponse(userId, "DECLINED")}
+                        onClick={() => handleResponse(id, "DECLINED")}
                       >
                         Ignore
                       </button>
@@ -272,8 +272,8 @@ function Connections({ onViewOtherProfile }) {
               {connections.length === 0 ? (
                 <p>No connections found</p>
               ) : (
-                connections.map(({ userId, username, profilePicture }) => (
-                  <li key={userId}>
+                connections.map(({ id, username, profilePicture }) => (
+                  <li key={id}>
                     <img
                       src={profilePicture ? `${backendUrl}/profile_pictures/${profilePicture}` : `${backendUrl}/default.png`}
                       alt={`${username}'s profile`}
@@ -281,10 +281,10 @@ function Connections({ onViewOtherProfile }) {
                     />
                     <span className="username">{username}</span>
                     <div className="button-group">
-                      <button onClick={() => viewProfile(userId)}>
+                      <button onClick={() => viewProfile(id)}>
                         Profile
                       </button>
-                      <button onClick={() => disconnectUser(userId)}>
+                      <button onClick={() => disconnectUser(id)}>
                         Disconnect
                       </button>
                     </div>
