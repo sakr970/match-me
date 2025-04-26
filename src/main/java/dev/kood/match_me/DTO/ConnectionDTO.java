@@ -6,12 +6,8 @@ import lombok.Data;
 public class ConnectionDTO {
 
   private Long userId;
-  private String username;
-  private String profilePicture;
 
-  public ConnectionDTO(Long userId, String username, String profilePicture) {
+  public ConnectionDTO(Long userId) {
     this.userId = userId;
-    this.username = username;
-    this.profilePicture = profilePicture;
   }
 }

@@ -18,9 +18,19 @@ function Connections({ onViewOtherProfile }) {
       if (!response.ok) {
         throw new Error(`HTTP error! Status: ${response.status}`);
       }
-      const data = await response.json();
-      console.log("Recommendations fetched", data);
-      setRecommendations(data);
+      const ids = await response.json();
+      console.log("Connection IDs fetched:", ids);
+      const userPromises = ids.map(obj => 
+        authFetch(`${backendUrl}/users/${obj.userId}`)
+          .then(res => {
+            if (!res.ok) throw new Error(`Failed to fetch user ${obj.id}`);
+            return res.json();
+          })
+      );
+  
+      const users = await Promise.all(userPromises);
+      console.log("Recommendations fetched", users);
+      setRecommendations(users);
     } catch (error) {
       console.error("Error fetching recommendations:", error);
     }
@@ -32,9 +42,19 @@ function Connections({ onViewOtherProfile }) {
       if (!response.ok) {
         throw new Error(`HTTP error! Status: ${response.status}`);
       }
-      const data = await response.json();
-      console.log("Outstandings fetched", data);
-      setOutstanding(data);
+      const ids = await response.json();
+      console.log("Connection IDs fetched:", ids);
+      const userPromises = ids.map(obj => 
+        authFetch(`${backendUrl}/users/${obj.userId}`)
+          .then(res => {
+            if (!res.ok) throw new Error(`Failed to fetch user ${obj.id}`);
+            return res.json();
+          })
+      );
+  
+      const users = await Promise.all(userPromises);
+      console.log("Outstandings fetched", users);
+      setOutstanding(users);
     } catch (error) {
       console.error("Error fetching outstandings", error);
     }
@@ -46,14 +66,23 @@ function Connections({ onViewOtherProfile }) {
       if (!response.ok) {
         throw new Error(`HTTP error! Status: ${response.status}`);
       }
-      const data = await response.json();
-      console.log("Connections fetched", data);
-      setConnections(data);
+      const ids = await response.json();
+      console.log("Connection IDs fetched:", ids);
+      const userPromises = ids.map(obj => 
+        authFetch(`${backendUrl}/users/${obj.userId}`)
+          .then(res => {
+            if (!res.ok) throw new Error(`Failed to fetch user ${obj.id}`);
+            return res.json();
+          })
+      );
+  
+      const users = await Promise.all(userPromises);
+  
+      setConnections(users);
     } catch (error) {
-      console.error("Error fetching connections", error);
+      console.error("Error fetching connections or users:", error);
     }
   };
-
   useEffect(() => {
     fetchRecommendations();
     fetchOutstanding();
@@ -162,11 +191,7 @@ function Connections({ onViewOtherProfile }) {
                 recommendations.map(({ userId, username, profilePicture }) => (
                   <li key={userId}>
                     <img
-                      src={
-                        profilePicture
-                          ? `data:image/png;base64, ${profilePicture}`
-                          : "/default-avatar.png"
-                      }
+                      src={profilePicture ? `${backendUrl}/profile_pictures/${profilePicture}` : `${backendUrl}/default.png`}
                       alt={`${username}'s profile`}
                       className="profile-picture"
                     />
@@ -208,11 +233,7 @@ function Connections({ onViewOtherProfile }) {
                 outstanding.map(({ userId, username, profilePicture }) => (
                   <li key={userId}>
                     <img
-                      src={
-                        profilePicture
-                          ? `data:image/png;base64, ${profilePicture}`
-                          : "/default-avatar.png"
-                      }
+                      src={profilePicture ? `${backendUrl}/profile_pictures/${profilePicture}` : `${backendUrl}/default.png`}
                       alt={`${username}'s profile`}
                       className="profile-picture"
                     />
@@ -254,11 +275,7 @@ function Connections({ onViewOtherProfile }) {
                 connections.map(({ userId, username, profilePicture }) => (
                   <li key={userId}>
                     <img
-                      src={
-                        profilePicture
-                          ? `data:image/png;base64, ${profilePicture}`
-                          : "/default-avatar.png"
-                      }
+                      src={profilePicture ? `${backendUrl}/profile_pictures/${profilePicture}` : `${backendUrl}/default.png`}
                       alt={`${username}'s profile`}
                       className="profile-picture"
                     />

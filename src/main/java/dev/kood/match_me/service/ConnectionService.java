@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 
 import dev.kood.match_me.DTO.ConnectionDTO;
 import dev.kood.match_me.configuration.GeoUtils;
-import dev.kood.match_me.configuration.PictureConv;
 import dev.kood.match_me.configuration.ScoreUtils;
 import dev.kood.match_me.entities.*;
 import dev.kood.match_me.entities.Connection.ConnectionStatus;
@@ -195,8 +194,7 @@ public class ConnectionService {
     User other = connection.getUser1().getId().equals(user.getId())
         ? connection.getUser2()
         : connection.getUser1();
-    String base64 = PictureConv.getProfilePictureBase64(other.getProfilePicture());
 
-    return new ConnectionDTO(other.getId(), other.getUsername(), base64);
+    return new ConnectionDTO(other.getId());
   }
 }
