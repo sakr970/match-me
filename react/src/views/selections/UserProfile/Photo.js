@@ -1,4 +1,5 @@
 import React, { useRef } from "react";
+import { backendUrl } from "../../../config";
 function Photo({ preview, setFile, setPreview, user }) {
     const fileInputRef = useRef();
     const handleFileChange = (event) => {
@@ -13,7 +14,7 @@ function Photo({ preview, setFile, setPreview, user }) {
 
     const handleDeletePicture = () => {
         setFile(null);
-        setPreview(null);
+        setPreview(`${backendUrl}/default.png`);
         if (fileInputRef.current) {
             fileInputRef.current.value = null;
         }
@@ -26,9 +27,9 @@ function Photo({ preview, setFile, setPreview, user }) {
                 {preview ? (
                     <img src={preview} alt="Preview" />
                 ) : user?.profilePicture ? (
-                    <img src={`data:image/png;base64, ${user.profilePicture}`} alt="Profile" />
+                    <img src={`${backendUrl}/profile_pictures/${user.profilePicture}`} alt="Profile" />
                 ) : (
-                    <p>No profile picture</p>
+                    <img src={`${backendUrl}/default.png`} alt="Profile" />
                 )}
                 {(preview || user?.profilePicture) && (
                     <button type="button" onClick={handleDeletePicture}>
