@@ -10,14 +10,21 @@ const OtherProfile = ({ userId, onBack, onOpenChat }) => {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const response = await authFetch(
-          `${backendUrl}/users/${userId}/profile`
-        );
-        if (!response.ok) {
-          throw new Error(`HTTP error! Status: ${response.status}`);
-        }
-        const data = await response.json();
-        setUserData(data);
+        const mainData = await authFetch(`${backendUrl}/users/${userId}`);
+        const profileData = await authFetch(`${backendUrl}/users/${userId}/profile`);
+        const bioData = await authFetch(`${backendUrl}/users/${userId}/bio`);
+        const locationData = await authFetch(`${backendUrl}/users/${userId}/location`);
+        const main = await mainData.json();
+        const profile = await profileData.json();
+        const bio = await bioData.json();
+        const location = await locationData.json();
+        const userData = {
+          ...main,
+          ...profile,
+          ...bio,
+          ...location,
+        };
+        setUserData(userData);
       } catch (error) {
         console.error("Error fetching profile:", error);
       }
@@ -33,7 +40,7 @@ const OtherProfile = ({ userId, onBack, onOpenChat }) => {
             setConversationId(conversation.id);
           }
         }
-      }catch (error) {
+      } catch (error) {
         console.error("Errpr fetching conversation: ", error);
       }
     };
@@ -43,7 +50,7 @@ const OtherProfile = ({ userId, onBack, onOpenChat }) => {
       fetchConversation();
     }
   }, [userId]);
-  
+
   const handleChatClick = () => {
     if (conversationId && onOpenChat) {
       onOpenChat(conversationId);
@@ -56,11 +63,7 @@ const OtherProfile = ({ userId, onBack, onOpenChat }) => {
     <div className="page">
       <div id="data">
         <img
-          src={
-            userData.profilePicture
-              ? `data:image/png;base64,${userData.profilePicture}`
-              : "/default-avatar.png"
-          }
+          src={userData.profilePicture ? `${backendUrl}/profile_pictures/${userData.profilePicture}` : `${backendUrl}/default.png`}
           alt="Profile"
         />
         <div id="contact">
