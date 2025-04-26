@@ -2,80 +2,127 @@ import React, { useEffect, useState } from "react";
 import { authFetch } from "../../../auth/authFetch";
 import "../../../styles/Inbox.css"
 import StatusIndicator from "./StatusIndicator";
+import { useUnreadMessages } from '../messaging/UnreadMessagesContext';
 
 function Inbox({ onOpenChat }) {
     const [conversations, setConversations] = useState([]);
     const [userData, setUserData] = useState(null);
     const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
+    const { unreadCounts } = useUnreadMessages();
+    const [otherUserProfiles, setOtherUserProfiles] = useState({});
 
     useEffect(() => {
-        const fetchUserData = async () => {
+        const fetchData = async () => {
             try {
-                const response = await authFetch(`${backendUrl}/users/me`);
-                if (response.ok) {
-                    const data = await response.json();
+                // fetching current user data (the one we are logged in as)
+                const userResponse = await authFetch(`${backendUrl}/users/me`);
+                if (userResponse.ok) {
+                    const data = await userResponse.json();
                     setUserData(data);
                 }
-            } catch (error) {
-                console.error("Error fetching user data: ", error);
-            }
-        };
-
-        fetchUserData();
-
-        const fetchConversations = async () => {
-            try {
-                const response = await authFetch(`${backendUrl}/inbox/conversations`);
-                if (!response.ok) {
-                    console.error("Failed to fetch conversations");
-                    return;
+                
+                // fetching conversations
+                const conversationsResponse = await authFetch(`${backendUrl}/inbox/conversations`);
+                if (conversationsResponse.ok) {
+                    const data = await conversationsResponse.json();
+                    setConversations(data);
                 }
-                const data = await response.json();
-                setConversations(data);
             } catch (error) {
-                console.error("Error fetching conversations:", error);
+                console.error("Error fetching data:", error);
             }
         };
 
-        fetchConversations();
+        fetchData();
     }, [backendUrl]);
 
-    const handleConversationClick = (conversationId) => {
-        if (onOpenChat) {
-            onOpenChat(conversationId);
-        }
+    useEffect(() => {
+        const fetchOtherUserProfiles = async () => {
+            if (!userData || conversations.length === 0) return;
+            
+            const profilePromises = conversations.map(async (conversation) => {
+                const otherUserId = conversation.user1Username === userData.username
+                    ? conversation.user2Id
+                    : conversation.user1Id;
+                
+                try {
+                    const response = await authFetch(`${backendUrl}/users/${otherUserId}/profile`);
+                    if (response.ok) {
+                        const data = await response.json();
+                        return { userId: otherUserId, profile: data };
+                    }
+                } catch (error) {
+                    console.error(`Error fetching profile for user ${otherUserId}:`, error);
+                }
+                return null;
+            });
+            
+            const profiles = await Promise.all(profilePromises);
+            const profileMap = {};
+            
+            profiles.forEach(item => {
+                if (item) {
+                    profileMap[item.userId] = item.profile;
+                }
+            });
+            
+            setOtherUserProfiles(profileMap);
+        };
+        
+        fetchOtherUserProfiles();
+    }, [conversations, userData, backendUrl]);
+
+    const getOtherUserId = (conversation) => 
+        conversation.user1Username === userData?.username ? conversation.user2Id : conversation.user1Id;
+        
+    const getOtherUsername = (conversation) => 
+        conversation.user1Username === userData?.username ? conversation.user2Username : conversation.user1Username;
+
+    const getProfileImageUrl = (otherUserId) => {
+        const profile = otherUserProfiles[otherUserId];
+        return profile?.profilePicture ? 
+            `${backendUrl}/profile_pictures/${profile.profilePicture}` : 
+            `${backendUrl}/default.png`;
     };
 
     return (
         <div className="inbox">
-            <h1>Chats</h1>
             <div className="conversation-list">
             {conversations.length > 0 ? (
                 <ul>
-                    {conversations.map((conversation) => (
-                        <li key={conversation.id} onClick={() => handleConversationClick(conversation.id)}>
-                            <img src="/profile.png" alt="Profile" className="profile-pic"/>
-                            <div className="conversation-details">
-                                <span className="username">
-                                    {conversation.user1Username === userData?.username
-                                        ? conversation.user2Username
-                                        : conversation.user1Username}
-                                </span>
-                                <StatusIndicator
-                                    userId={conversation.user1Username === userData.username
-                                        ? conversation.user2Id
-                                        : conversation.user1Id
-                                    }
-                                />
-                                <span className="message-preview">
-                                    <p>Latest message preview placeholder</p>
-                                </span>
-                            </div>
-                        </li>
-                    ))}
+                    {conversations.map((conversation) => {
+                        const otherUserId = getOtherUserId(conversation);
+                        const imageUrl = getProfileImageUrl(otherUserId);
+                        
+                        return (
+                            <li key={conversation.id} onClick={() => onOpenChat?.(conversation.id)}>
+                                <div className="inbox-profile-container">
+                                    <img 
+                                        src={imageUrl}
+                                        alt="Profile" 
+                                        className="inbox-profile-pic"
+                                        onError={(e) => {
+                                            e.target.src = `${backendUrl}/default.png`;
+                                        }}
+                                    />
+                                    {unreadCounts[conversation.id] > 0 && (
+                                        <div className="unread-badge">{unreadCounts[conversation.id]}</div>
+                                    )}
+                                </div>
+                                <div className="conversation-details">
+                                    <span className="username">
+                                        {getOtherUsername(conversation)}
+                                    </span>
+                                    <StatusIndicator userId={otherUserId} />
+                                    <span className="message-preview">
+                                        <p>Latest message preview placeholder</p>
+                                    </span>
+                                </div>
+                            </li>
+                        );
+                    })}
                 </ul>
             ) : (
-                <p>No conversations found.</p>
+                <p>You currently don't have any ongoing conversations. Go to the connections tab and connect with new people!</p>
             )}
             </div>
         </div>

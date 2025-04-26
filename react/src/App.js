@@ -7,6 +7,7 @@ import OtherProfile from "./views/selections/OtherProfile.js";
 import "./styles/App.css";
 import { RouteToUser, RouteToLogin } from "./auth/RouteGuards.js";
 import { WebSocketProvider } from "./WebSocketContext.js";
+import { UnreadMessagesProvider } from "./views/selections/messaging/UnreadMessagesContext.js";
 
 const AnimatedRoutes = () => {
   const location = useLocation();
@@ -41,9 +42,11 @@ const AnimatedRoutes = () => {
 function App() {
   return (
     <WebSocketProvider>
-      <Router>
-        <AnimatedRoutes />
-      </Router>
+      <UnreadMessagesProvider>
+        <Router>
+          <AnimatedRoutes />
+        </Router>
+      </UnreadMessagesProvider>
     </WebSocketProvider>
   );
 }

@@ -3,8 +3,9 @@ import { authFetch } from '../../../auth/authFetch';
 import '../../../styles/Chat.css'
 import { useWebSocket } from '../../../WebSocketContext';
 import StatusIndicator from './StatusIndicator';
+import { useUnreadMessages } from "./UnreadMessagesContext";
 
-function Chat({ conversationId, onBack}) {
+function Chat({ conversationId, onViewOtherProfile }) {
     const [messages, setMessages] = useState([]);
     const [newMessage, setNewMessage] = useState('');
     const { currentUser, subscribe, send, isConnected } = useWebSocket();
@@ -13,6 +14,10 @@ function Chat({ conversationId, onBack}) {
     const [otherUser, setOtherUser] = useState(null);
     const [isTyping, setIsTyping] = useState(false);
     const typingTimoutRef = useRef(null);
+    const { markConversationAsRead } = useUnreadMessages();
+    const hasMarkedAsReadRef = useRef(false);
+    const [expandedMessageId, setExpandedMessageId] = useState(null);
+    const [otherUserProfile, setOtherUserProfile] = useState(null);
 
     useEffect(() => {
         const fetchConversationDetails = async () => {
@@ -28,6 +33,13 @@ function Chat({ conversationId, onBack}) {
                         id: otherUserId,
                         username: otherUserName
                     });
+
+                    //fetching other user profile information to get their profile picture
+                    const profileResponse = await authFetch(`${backendUrl}/users/${otherUserId}/profile`);
+                    if (profileResponse.ok) {
+                        const profileData = await profileResponse.json();
+                        setOtherUserProfile(profileData);
+                    }
                 }
             } catch (error) {
                 console.error("Error fetching conversation details: ", error);
@@ -39,7 +51,10 @@ function Chat({ conversationId, onBack}) {
         }
     }, [conversationId, currentUser, backendUrl]);
 
+    //separate effect just for getting messages
     useEffect(() => {
+        //resetting the read marker when conversation changes
+        hasMarkedAsReadRef.current = false;
 
         const fetchMessages = async () => {
             try {
@@ -47,6 +62,11 @@ function Chat({ conversationId, onBack}) {
                 if (response.ok) {
                     const data = await response.json();
                     setMessages(data);
+                    //only marking as read once per conversation load
+                    if (!hasMarkedAsReadRef.current && currentUser && isConnected) {
+                        markConversationAsRead(conversationId);
+                        hasMarkedAsReadRef.current = true;
+                    }
                 }
             } catch (error) {
                 console.error("Error fetching messages: ", error);
@@ -54,17 +74,29 @@ function Chat({ conversationId, onBack}) {
             
         }
 
-        fetchMessages();
+        if(conversationId) {
+            fetchMessages();
+        }
+
+    }, [conversationId, backendUrl, currentUser, isConnected]);
+
+    //separate effect for websocket subscription
+    useEffect(() => {
+        if (!conversationId || !currentUser || !isConnected) return;
 
         //subscibing to conversation updates
         const unsubscibe = subscribe(`/topic/conversation/${conversationId}`, (message) => {
             setMessages((prevMessages) => [...prevMessages, message]);
+            //mark new message as read if from other user
+            if (message.senderId !== currentUser.id) {
+                markConversationAsRead(conversationId);
+            }
         });
 
         //subscribing to typing indicator at new endpoint 
         const subscribeTyping = subscribe(`/topic/conversation/${conversationId}/typing`, (typingUpdate) => {
             if (typingUpdate.userId !== currentUser?.id) {
-                setIsTyping(typingUpdate.isTyping);
+                setIsTyping(typingUpdate.typing);
             }
         });
 
@@ -72,8 +104,7 @@ function Chat({ conversationId, onBack}) {
             if (unsubscibe) unsubscibe();
             if (subscribeTyping) subscribeTyping();
         };
-
-    }, [conversationId, backendUrl, subscribe, currentUser]);
+    }, [conversationId, subscribe, currentUser, isConnected]);
 
     const handleTyping = (e) => {
         setNewMessage(e.target.value);
@@ -84,7 +115,7 @@ function Chat({ conversationId, onBack}) {
         //send typing started event
         send(`/app/conversation/${conversationId}/typing`, {
             userId: currentUser.id,
-            isTyping: true
+            typing: true
         });
 
         //clearing existing timeout
@@ -96,9 +127,9 @@ function Chat({ conversationId, onBack}) {
         typingTimoutRef.current = setTimeout(() => {
             send(`/app/conversation/${conversationId}/typing`, {
                 userId: currentUser.id,
-                isTyping: false
+                typing: false
             });
-        }, 2000);
+        }, 1000);
     };
 
     const sendMessage = async () => {
@@ -118,31 +149,75 @@ function Chat({ conversationId, onBack}) {
 
     useEffect(() => {
         messageEndRef.current?.scrollIntoView({ behavior: "smooth"});
-    }, [messages]);
+    }, [messages, isTyping]);
 
+    const formatTimestamp = (timestamp) => {
+        const date = new Date(timestamp)
+        const day = date.getDate().toString().padStart(2, '0');
+        const month = (date.getMonth() + 1).toString().padStart(2, '0');
+        const year = date.getFullYear();
+        const hours = date.getHours().toString().padStart(2, '0');
+        const minutes = date.getMinutes().toString().padStart(2, '0');
+        return `${day}/${month}/${year} ${hours}:${minutes}`;
+    }
+
+    const toggleTimestamp = (messageId) => {
+        if (expandedMessageId === messageId) {
+            setExpandedMessageId(null);
+        } else {
+            setExpandedMessageId(messageId);
+        }
+    }
+
+    const getProfileImageUrl = () => {
+        return otherUserProfile?.profilePicture ?
+            `${backendUrl}/profile_pictures/${otherUserProfile.profilePicture}` :
+            `${backendUrl}/default.png`;
+    }
+
+    const viewProfile = () => {
+        if (otherUser?.id) {
+            onViewOtherProfile(otherUser.id);
+        }
+    }
 
     return (
         <div className='chat'>
-            <div className='profile-container'>
-                <div className='profile-pic'>
-                    <img src='/profile.png' alt='profile-pic'/>
-                </div>
+            <div className='chat-profile-container' onClick={viewProfile} >
+                <img className='chat-profile-pic' src={getProfileImageUrl()} alt='profile-pic'/>
                 <div >
-                    <span className='profile-name'>{otherUser?.username || 'Loading...'}</span>
+                    <span className='chat-profile-name'>{otherUser?.username || 'Loading...'}</span>
                     {otherUser && <StatusIndicator userId={otherUser.id} className='status-indicator' />}
-                    {isTyping && <span className='typing-indicator'>typing...</span>}
                 </div>
             </div>
 
             <div className='chat-messages'>
                 {messages.map((msg, index) => (
-                    <div key={index} className={`message ${msg.senderId === currentUser?.id ? 'sent' : 'received'}`}>
+                    <div 
+                        key={index} title={formatTimestamp(msg.timestamp)} 
+                        className={`message ${msg.senderId === currentUser?.id ? 'sent' : 'received'}`}
+                        onClick={() => toggleTimestamp(index)}
+                    >
                         <div className='message-content'>{msg.content}</div>
-                        <div className='message-time'>
-                            {new Date(msg.timestamp).toLocaleTimeString()}
-                        </div>
+
+                        {expandedMessageId === index && (
+                            <div className={`timestamp-expanded ${msg.senderId === currentUser?.id ? 'sent' : 'received'}`}>
+                                {formatTimestamp(msg.timestamp)}
+                            </div>
+                        )}
+
                     </div>
+                    
                 ))}
+
+
+                {isTyping && (
+                    <div className="typing-indicator-container">
+                        <span className='typing-indicator'>typing</span>
+                    </div>
+                )}
+
+
                 <div ref={messageEndRef}></div>
             </div>
 
@@ -159,7 +234,7 @@ function Chat({ conversationId, onBack}) {
                             //sending typing stopped when message is sent
                             send(`/app/conversation/${conversationId}/typing`, {
                                 userId: currentUser.id,
-                                isTyping: false
+                                typing: false
                             });
                         }
                     }}

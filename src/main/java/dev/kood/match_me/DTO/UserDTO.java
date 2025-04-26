@@ -38,4 +38,8 @@ public class UserDTO {
         this.latitude = latitude;
     }
 
+    public UserDTO(Long id) {
+        this.id = id;
+    }
+
 }

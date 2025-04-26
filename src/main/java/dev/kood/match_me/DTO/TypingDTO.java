@@ -2,16 +2,16 @@ package dev.kood.match_me.DTO;
 
 public class TypingDTO {
     private Long userId;
-    private boolean isTyping;
+    private boolean typing;
 
     public TypingDTO() {}
 
-    public TypingDTO(Long userId, boolean isTyping) {
+    public TypingDTO(Long userId, boolean typing) {
         this.userId = userId;
-        this.isTyping = isTyping;
+        this.typing = typing;
     }
 
-    public Long getUserID() {
+    public Long getUserId() {
         return userId;
     }
 
@@ -20,10 +20,10 @@ public class TypingDTO {
     }
 
     public boolean isTyping() {
-        return isTyping;
+        return typing;
     }
 
-    public void setIsTyping(boolean isTyping) {
-        this.isTyping = isTyping;
+    public void setIsTyping(boolean typing) {
+        this.typing = typing;
     }
 }

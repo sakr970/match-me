@@ -5,13 +5,15 @@ public class MessageDTO {
     private Long senderId;
     private String content;
     private LocalDateTime timestamp;
+    private boolean read;
 
     public MessageDTO() {}
 
-    public MessageDTO(Long senderId, String content, LocalDateTime timestamp) {
+    public MessageDTO(Long senderId, String content, LocalDateTime timestamp, boolean read) {
         this.senderId = senderId;
-        this. content = content;
+        this.content = content;
         this.timestamp = timestamp;
+        this.read = read;
     }
 
     public Long getSenderId() {
@@ -36,5 +38,13 @@ public class MessageDTO {
 
     public void setTimestamp(LocalDateTime timestamp) {
         this.timestamp = timestamp;
+    }
+
+    public boolean isRead() {
+        return read;
+    }
+
+    public void setRead(boolean read) {
+        this.read = read;
     }
 }

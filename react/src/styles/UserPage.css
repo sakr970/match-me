@@ -42,6 +42,28 @@
   left: 0;
   z-index: 1;
 }
+
+.inbox-button {
+  position: relative;
+}
+
+.unread-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background-color: #f03e3e;
+  color: white;
+  border-radius: 50%;
+  min-width: 20px;
+  height: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 12px;
+  font-weight: bold;
+  padding: 0 4px;
+}
+
 @media (max-height: 15cm) and (min-aspect-ratio: 1/1) {
   .userPage img {
       width: 6svh;
@@ -94,5 +116,10 @@
       padding: 1svh;
       margin:0;
       background-color: rgba(202, 194, 194, 0.137);
+  }
+
+  .userPage .unread-badge {
+    top: 8px;
+    right: 8px;
   }
 }
