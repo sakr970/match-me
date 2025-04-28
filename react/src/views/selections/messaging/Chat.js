@@ -7,7 +7,9 @@ import { useUnreadMessages } from "./UnreadMessagesContext";
 
 function Chat({ conversationId, onViewOtherProfile }) {
     const [messages, setMessages] = useState([]);
-    const [page, setPage] = useState(0);
+    const [page, setPage] = useState(null);
+    const [pageSize] = useState(20);
+    const [totalCount, setTotalCount] = useState(null);
     const [hasMore, setHasMore] = useState(true);
     const [isLoading, setIsLoading] = useState(false);
     const [newMessage, setNewMessage] = useState('');
@@ -23,47 +25,49 @@ function Chat({ conversationId, onViewOtherProfile }) {
     const [otherUserProfile, setOtherUserProfile] = useState(null);
 
     useEffect(() => {
-        hasMarkedAsReadRef.current = false;
-        setPage(0);
-        setMessages([]);
-        setHasMore(true);
-
-        if(conversationId) {
-            fetchMessages(0);
+        const init = async () => {
+            const countRes = await authFetch(`${backendUrl}/inbox/conversation/${conversationId}/messages/count`);
+            if (countRes.ok) {
+                const count = await countRes.json();
+                setTotalCount(count);
+                const lastPage = Math.max(0, Math.floor((count - 1) / pageSize));
+                setPage(lastPage);
+                fetchMessages(lastPage, true);
+            }
+        };
+        if (conversationId) {
+            setMessages([]);
+            setHasMore(true);
+            setIsLoading(false);
+            setTotalCount(null);
+            setPage(null);
+            init();
         }
     }, [conversationId]);
 
-    const fetchMessages = async (pageNum) => {
-        if (isLoading) return;
+    const fetchMessages = async (pageNum, replace = false) => {
         setIsLoading(true);
         try {
-            const response = await authFetch(`${backendUrl}/inbox/conversation/${conversationId}/messages?page=${pageNum}&size=20`);
+            const response = await authFetch(`${backendUrl}/inbox/conversation/${conversationId}/messages?page=${pageNum}&size=${pageSize}`);
             if (response.ok) {
                 const data = await response.json();
-                if(pageNum === 0) {
+                if(replace) {
                     setMessages(data);
                 } else {
                     setMessages(prev => [...prev, ...data]);
                 }
-                setHasMore(data.length === 20);
-
-                if (pageNum === 0 && !hasMarkedAsReadRef.current && currentUser && isConnected) {
-                    markConversationAsRead(conversationId);
-                    hasMarkedAsReadRef.current = true;
-                }
+                setHasMore(pageNum > 0);
             }
-        } catch (error) {
-            console.error('Error fetching messages: ', error);
         } finally {
             setIsLoading(false);
         }
     }
 
-    const loadMoreMessages = () => {
-        if (hasMore && !isLoading) {
-            const nextPage = page + 1;
-            setPage(nextPage);
-            fetchMessages(nextPage);
+    const loadEarlierMessages = () => {
+        if (page > 0 && !isLoading) {
+            const prevPage = page -1;
+            setPage(prevPage);
+            fetchMessages(prevPage);
         }
     }
 
@@ -244,7 +248,7 @@ function Chat({ conversationId, onViewOtherProfile }) {
                     <div className="load-more-container">
                         <button
                             className="load-more-button"
-                            onClick={loadMoreMessages}
+                            onClick={loadEarlierMessages}
                             disabled={isLoading}
                         >
                             {isLoading ? "Loading..." : "Load earlier messages"}
