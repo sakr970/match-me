@@ -10,14 +10,17 @@ import dev.kood.match_me.repository.ConversationRepository;
 import dev.kood.match_me.repository.UserRepository;
 import dev.kood.match_me.configuration.JwtUtil;
 import dev.kood.match_me.service.ConversationService;
+import dev.kood.match_me.repository.MessageRepository;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.messaging.handler.annotation.DestinationVariable;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.SendTo;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.ResponseBody;
 
@@ -34,16 +37,18 @@ public class MessageController {
     private final ConversationRepository conversationRepository;
     private final JwtUtil jwtUtil;
     private final ConversationService conversationService;
+    private final MessageRepository messageRepository;
 
 
     @Autowired
-    public MessageController(MessageService messageService, SimpMessagingTemplate messagingTemplate, UserRepository userRepository, ConversationRepository conversationRepository, JwtUtil jwtUtil, ConversationService conversationService) {
+    public MessageController(MessageService messageService, SimpMessagingTemplate messagingTemplate, UserRepository userRepository, ConversationRepository conversationRepository, JwtUtil jwtUtil, ConversationService conversationService, MessageRepository messageRepository) {
         this.messageService = messageService;
         this.messagingTemplate = messagingTemplate;
         this.userRepository = userRepository;
         this.conversationRepository = conversationRepository;
         this.jwtUtil= jwtUtil;
         this.conversationService = conversationService;
+        this.messageRepository = messageRepository;
     }
 
     @MessageMapping("/conversation/{conversationId}/messages")
@@ -161,6 +166,13 @@ public class MessageController {
                 unreadDTO
             );
         }
+    }
+
+    @GetMapping("/conversation/{conversationId}/message/count")
+    public ResponseEntity<Integer> getMessageCount(@PathVariable Long conversationId) {
+        Conversation conversation = conversationRepository.findById(conversationId).orElseThrow(() -> new IllegalArgumentException("Conversation not found"));
+        int count = messageRepository.countByConversation(conversation);
+        return ResponseEntity.ok(count);
     }
 
 
