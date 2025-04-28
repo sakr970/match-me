@@ -8,7 +8,7 @@ import { useUnreadMessages } from "./UnreadMessagesContext";
 function Chat({ conversationId, onViewOtherProfile }) {
     const [messages, setMessages] = useState([]);
     const [page, setPage] = useState(null);
-    const [pageSize] = useState(20);
+    const [pageSize] = useState(50); //Adjust this use state for the message history pagination size
     const [totalCount, setTotalCount] = useState(null);
     const [hasMore, setHasMore] = useState(true);
     const [isLoading, setIsLoading] = useState(false);
@@ -33,7 +33,7 @@ function Chat({ conversationId, onViewOtherProfile }) {
                 setTotalCount(count);
                 const lastPage = Math.max(0, Math.floor((count - 1) / pageSize));
                 setPage(lastPage);
-                fetchMessages(lastPage, true);
+                fetchInitialMessages(lastPage, count);
             }
         };
         if (conversationId) {
@@ -61,6 +61,24 @@ function Chat({ conversationId, onViewOtherProfile }) {
             }
         } finally {
             setIsLoading(false);
+        }
+    }
+
+    const fetchInitialMessages = async (lastPage, totalCount) => {
+        const response = await authFetch(`${backendUrl}/inbox/conversation/${conversationId}/messages?page=${lastPage}&size=${pageSize}`);
+        if (response.ok) {
+            let data = await response.json();
+            if (data.length < pageSize && lastPage > 0) {
+                const prevPage = lastPage -1;
+                const prevResponse = await authFetch(`${backendUrl}/inbox/conversation/${conversationId}/messages?page=${prevPage}&size=${pageSize}`);
+                if (prevResponse.ok) {
+                    const prevData = await prevResponse.json();
+                    data = [...prevData, ...data].slice(-pageSize);
+                }
+            }
+            setMessages(data);
+            setPage(lastPage);
+            setHasMore(lastPage > 0);
         }
     }
 
