@@ -9,7 +9,6 @@ function Chat({ conversationId, onViewOtherProfile }) {
     const [messages, setMessages] = useState([]);
     const [page, setPage] = useState(null);
     const [pageSize] = useState(50); //Adjust this use state for the message history pagination size
-    const [totalCount, setTotalCount] = useState(null);
     const [hasMore, setHasMore] = useState(true);
     const [isLoading, setIsLoading] = useState(false);
     const [newMessage, setNewMessage] = useState('');
@@ -23,14 +22,13 @@ function Chat({ conversationId, onViewOtherProfile }) {
     const hasMarkedAsReadRef = useRef(false);
     const [expandedMessageId, setExpandedMessageId] = useState(null);
     const [otherUserProfile, setOtherUserProfile] = useState(null);
-    const messagesContainerRef = useRef(null);
+    const isPaginatingRef = useRef(false);
 
     useEffect(() => {
         const init = async () => {
             const countRes = await authFetch(`${backendUrl}/inbox/conversation/${conversationId}/messages/count`);
             if (countRes.ok) {
                 const count = await countRes.json();
-                setTotalCount(count);
                 const lastPage = Math.max(0, Math.floor((count - 1) / pageSize));
                 setPage(lastPage);
                 fetchInitialMessages(lastPage, count);
@@ -40,7 +38,6 @@ function Chat({ conversationId, onViewOtherProfile }) {
             setMessages([]);
             setHasMore(true);
             setIsLoading(false);
-            setTotalCount(null);
             setPage(null);
             init();
         }
@@ -84,6 +81,7 @@ function Chat({ conversationId, onViewOtherProfile }) {
 
     const loadEarlierMessages = () => {
         if (page > 0 && !isLoading) {
+            isPaginatingRef.current = true;
             const prevPage = page -1;
             setPage(prevPage);
             fetchMessages(prevPage);
@@ -219,7 +217,10 @@ function Chat({ conversationId, onViewOtherProfile }) {
     };
 
     useEffect(() => {
-        messageEndRef.current?.scrollIntoView({ behavior: "smooth"});
+        if (!isPaginatingRef.current) {
+            messageEndRef.current?.scrollIntoView({ behavior: "smooth"});
+        }
+        isPaginatingRef.current = false;
     }, [messages, isTyping]);
 
     const formatTimestamp = (timestamp) => {
