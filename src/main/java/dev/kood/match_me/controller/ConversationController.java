@@ -9,6 +9,8 @@ import dev.kood.match_me.entities.User;
 import dev.kood.match_me.service.UserService;
 import dev.kood.match_me.configuration.JwtUtil;
 import dev.kood.match_me.service.MessageService;
+import dev.kood.match_me.repository.ConversationRepository;
+import dev.kood.match_me.repository.MessageRepository;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -32,11 +34,19 @@ public class ConversationController {
     private final MessageService messageService;
 
     @Autowired
-    public ConversationController(ConversationService conversationService, JwtUtil jwtUtil, UserService userService, MessageService messageService) {
+    private final ConversationRepository conversationRepository;
+
+    @Autowired
+    private final MessageRepository messageRepository;
+
+    @Autowired
+    public ConversationController(ConversationService conversationService, JwtUtil jwtUtil, UserService userService, MessageService messageService, ConversationRepository conversationRepository, MessageRepository messageRepository) {
         this.conversationService = conversationService;
         this.jwtUtil = jwtUtil;
         this.userService = userService;
         this.messageService = messageService;
+        this.conversationRepository = conversationRepository;
+        this.messageRepository = messageRepository;
     }
 
     @GetMapping("/conversations")
@@ -99,6 +109,13 @@ public class ConversationController {
 
         List<MessageDTO> messages = messageService.getMessages(conversationId, page, size);
         return ResponseEntity.ok(messages);
+    }
+
+    @GetMapping("/conversation/{conversationId}/messages/count")
+    public ResponseEntity<Integer> getMessageCount(@PathVariable Long conversationId) {
+        Conversation conversation = conversationRepository.findById(conversationId).orElseThrow(() -> new IllegalArgumentException("Conversation not found"));
+        int count = messageRepository.countByConversation(conversation);
+        return ResponseEntity.ok(count);
     }
 
 }
