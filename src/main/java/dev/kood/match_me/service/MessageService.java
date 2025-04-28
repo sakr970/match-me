@@ -70,13 +70,11 @@ public class MessageService {
     }
 
     //method to fetch all messages in a conversation
-    public List<MessageDTO> getMessages(Long conversationId, int page, int size) {
+    public List<MessageDTO> getMessages(Long conversationId) {
         //Finding the conversation
         Conversation conversation = conversationRepository.findById(conversationId).orElseThrow(() -> new IllegalArgumentException("Conversation not found"));
 
-        Pageable pageable = PageRequest.of(page, size, Sort.by("timestamp").descending());
-
-        List<Message> messages = messageRepository.findByConversationOrderByTimestampDesc(conversation, pageable);
+        List<Message> messages = messageRepository.findByConversationOrderByTimestampAsc(conversation);
         List<MessageDTO> messageDTOList = new ArrayList<>();
 
         for (Message message : messages) {
@@ -87,6 +85,18 @@ public class MessageService {
             messageDTOList.add(messageDTO);
         }
 
+        return messageDTOList;
+    }
+
+    private List<MessageDTO> convertToMessageDTOs(List<Message> messages) {
+        List<MessageDTO> messageDTOList = new ArrayList<>();
+        for (Message message : messages) {
+            MessageDTO messageDTO = new MessageDTO();
+            messageDTO.setSenderId(message.getSender().getId());
+            messageDTO.setContent(message.getMessageContent());
+            messageDTO.setTimestamp(message.getTimestamp());
+            messageDTOList.add(messageDTO);
+        }
         return messageDTOList;
     }
 
