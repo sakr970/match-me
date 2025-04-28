@@ -37,7 +37,7 @@ function Chat({ conversationId, onViewOtherProfile }) {
         if (isLoading) return;
         setIsLoading(true);
         try {
-            const response = await authFetch(`${backendUrl}/inbox/conversation${conversationId}/messages?page=${pageNum}&size=20`);
+            const response = await authFetch(`${backendUrl}/inbox/conversation/${conversationId}/messages?page=${pageNum}&size=20`);
             if (response.ok) {
                 const data = await response.json();
                 if(pageNum === 0) {
