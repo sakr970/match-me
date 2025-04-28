@@ -33,7 +33,7 @@ function Chat({ conversationId, onViewOtherProfile }) {
         }
     }, [conversationId]);
 
-    const fetchMessages = async = (pageNum) => {
+    const fetchMessages = async (pageNum) => {
         if (isLoading) return;
         setIsLoading(true);
         try {
@@ -244,7 +244,7 @@ function Chat({ conversationId, onViewOtherProfile }) {
                     <div className="load-more-container">
                         <button
                             className="load-more-button"
-                            conClick={loadMoreMessages}
+                            onClick={loadMoreMessages}
                             disabled={isLoading}
                         >
                             {isLoading ? "Loading..." : "Load earlier messages"}
