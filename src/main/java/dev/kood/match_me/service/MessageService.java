@@ -75,17 +75,17 @@ public class MessageService {
         Conversation conversation = conversationRepository.findById(conversationId).orElseThrow(() -> new IllegalArgumentException("Conversation not found"));
 
         List<Message> messages = messageRepository.findByConversationOrderByTimestampAsc(conversation);
-        List<MessageDTO> messageDTOList = new ArrayList<>();
 
-        for (Message message : messages) {
-            MessageDTO messageDTO = new MessageDTO();
-            messageDTO.setSenderId(message.getSender().getId());
-            messageDTO.setContent(message.getMessageContent());
-            messageDTO.setTimestamp(message.getTimestamp());
-            messageDTOList.add(messageDTO);
-        }
+        return convertToMessageDTOs(messages);
+    }
 
-        return messageDTOList;
+    public List<MessageDTO> getMessages(Long conversationId, int page, int size) {
+        Conversation conversation = conversationRepository.findById(conversationId).orElseThrow(() -> new IllegalArgumentException("Conversation not found"));
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by("timestamp").ascending());
+
+        List<Message> messages = messageRepository.findByConversationOrderByTimestampAsc(conversation, pageable);
+        return convertToMessageDTOs(messages);
     }
 
     private List<MessageDTO> convertToMessageDTOs(List<Message> messages) {
