@@ -5,6 +5,8 @@ import { useWebSocket } from '../../../WebSocketContext';
 import StatusIndicator from './StatusIndicator';
 import { useUnreadMessages } from "./UnreadMessagesContext";
 
+
+
 function Chat({ conversationId, onViewOtherProfile }) {
     const [messages, setMessages] = useState([]);
     const [page, setPage] = useState(null);
@@ -24,41 +26,14 @@ function Chat({ conversationId, onViewOtherProfile }) {
     const [otherUserProfile, setOtherUserProfile] = useState(null);
     const isPaginatingRef = useRef(false);
 
-    useEffect(() => {
-        const init = async () => {
-            const countRes = await authFetch(`${backendUrl}/inbox/conversation/${conversationId}/messages/count`);
-            if (countRes.ok) {
-                const count = await countRes.json();
-                const lastPage = Math.max(0, Math.floor((count - 1) / pageSize));
-                setPage(lastPage);
-                fetchInitialMessages(lastPage, count);
-            }
-        };
-        if (conversationId) {
-            setMessages([]);
-            setHasMore(true);
-            setIsLoading(false);
-            setPage(null);
-            init();
-        }
-    }, [conversationId]);
-
-    const fetchMessages = async (pageNum, replace = false) => {
-        setIsLoading(true);
-        try {
-            const response = await authFetch(`${backendUrl}/inbox/conversation/${conversationId}/messages?page=${pageNum}&size=${pageSize}`);
-            if (response.ok) {
-                const data = await response.json();
-                if(replace) {
-                    setMessages(data);
-                } else {
-                    setMessages(prev => [...data, ...prev]);
-                }
-                setHasMore(pageNum > 0);
-            }
-        } finally {
-            setIsLoading(false);
-        }
+    const formatTimestamp = (timestamp) => {
+        const date = new Date(timestamp)
+        const day = date.getDate().toString().padStart(2, '0');
+        const month = (date.getMonth() + 1).toString().padStart(2, '0');
+        const year = date.getFullYear();
+        const hours = date.getHours().toString().padStart(2, '0');
+        const minutes = date.getMinutes().toString().padStart(2, '0');
+        return `${day}/${month}/${year} ${hours}:${minutes}`;
     }
 
     const fetchInitialMessages = async (lastPage, totalCount) => {
@@ -79,6 +54,24 @@ function Chat({ conversationId, onViewOtherProfile }) {
         }
     }
 
+    const fetchMessages = async (pageNum, replace = false) => {
+        setIsLoading(true);
+        try {
+            const response = await authFetch(`${backendUrl}/inbox/conversation/${conversationId}/messages?page=${pageNum}&size=${pageSize}`);
+            if (response.ok) {
+                const data = await response.json();
+                if(replace) {
+                    setMessages(data);
+                } else {
+                    setMessages(prev => [...data, ...prev]);
+                }
+                setHasMore(pageNum > 0);
+            }
+        } finally {
+            setIsLoading(false);
+        }
+    }
+
     const loadEarlierMessages = () => {
         if (page > 0 && !isLoading) {
             isPaginatingRef.current = true;
@@ -87,6 +80,66 @@ function Chat({ conversationId, onViewOtherProfile }) {
             fetchMessages(prevPage);
         }
     }
+
+    const handleTyping = (e) => {
+        setNewMessage(e.target.value);
+
+        //only sending typing indicator if connected and we have user info
+        if (!isConnected || !currentUser ) return;
+
+        //send typing started event
+        send(`/app/conversation/${conversationId}/typing`, {
+            userId: currentUser.id,
+            typing: true
+        });
+
+        //clearing existing timeout
+        if (typingTimoutRef.current) {
+            clearTimeout(typingTimoutRef.current)
+        }
+
+        // setting timeout to send typong stopped event after 2 seconds of inactivity
+        typingTimoutRef.current = setTimeout(() => {
+            send(`/app/conversation/${conversationId}/typing`, {
+                userId: currentUser.id,
+                typing: false
+            });
+        }, 1000);
+    };
+
+    const sendMessage = async () => {
+        if (!newMessage.trim() || !currentUser || !isConnected) return;
+
+        const messageToSend = {
+            senderId: currentUser.id,
+            content: newMessage
+        };
+
+        const success = send(`/app/conversation/${conversationId}/send`, messageToSend);
+        if (success) {
+            setNewMessage('');
+        }
+        
+    };
+
+    useEffect(() => {
+        const init = async () => {
+            const countRes = await authFetch(`${backendUrl}/inbox/conversation/${conversationId}/messages/count`);
+            if (countRes.ok) {
+                const count = await countRes.json();
+                const lastPage = Math.max(0, Math.floor((count - 1) / pageSize));
+                setPage(lastPage);
+                fetchInitialMessages(lastPage, count);
+            }
+        };
+        if (conversationId) {
+            setMessages([]);
+            setHasMore(true);
+            setIsLoading(false);
+            setPage(null);
+            init();
+        }
+    }, [conversationId]);
 
     useEffect(() => {
         const fetchConversationDetails = async () => {
@@ -120,9 +173,7 @@ function Chat({ conversationId, onViewOtherProfile }) {
         }
     }, [conversationId, currentUser, backendUrl]);
 
-    //separate effect just for getting messages
     useEffect(() => {
-        //resetting the read marker when conversation changes
         hasMarkedAsReadRef.current = false;
 
         const fetchMessages = async () => {
@@ -175,46 +226,7 @@ function Chat({ conversationId, onViewOtherProfile }) {
         };
     }, [conversationId, subscribe, currentUser, isConnected]);
 
-    const handleTyping = (e) => {
-        setNewMessage(e.target.value);
-
-        //only sending typing indicator if connected and we have user info
-        if (!isConnected || !currentUser ) return;
-
-        //send typing started event
-        send(`/app/conversation/${conversationId}/typing`, {
-            userId: currentUser.id,
-            typing: true
-        });
-
-        //clearing existing timeout
-        if (typingTimoutRef.current) {
-            clearTimeout(typingTimoutRef.current)
-        }
-
-        // setting timeout to send typong stopped event after 2 seconds of inactivity
-        typingTimoutRef.current = setTimeout(() => {
-            send(`/app/conversation/${conversationId}/typing`, {
-                userId: currentUser.id,
-                typing: false
-            });
-        }, 1000);
-    };
-
-    const sendMessage = async () => {
-        if (!newMessage.trim() || !currentUser || !isConnected) return;
-
-        const messageToSend = {
-            senderId: currentUser.id,
-            content: newMessage
-        };
-
-        const success = send(`/app/conversation/${conversationId}/send`, messageToSend);
-        if (success) {
-            setNewMessage('');
-        }
-        
-    };
+    
 
     useEffect(() => {
         if (!isPaginatingRef.current) {
@@ -222,16 +234,6 @@ function Chat({ conversationId, onViewOtherProfile }) {
         }
         isPaginatingRef.current = false;
     }, [messages, isTyping]);
-
-    const formatTimestamp = (timestamp) => {
-        const date = new Date(timestamp)
-        const day = date.getDate().toString().padStart(2, '0');
-        const month = (date.getMonth() + 1).toString().padStart(2, '0');
-        const year = date.getFullYear();
-        const hours = date.getHours().toString().padStart(2, '0');
-        const minutes = date.getMinutes().toString().padStart(2, '0');
-        return `${day}/${month}/${year} ${hours}:${minutes}`;
-    }
 
     const toggleTimestamp = (messageId) => {
         if (expandedMessageId === messageId) {
