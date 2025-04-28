@@ -23,6 +23,7 @@ function Chat({ conversationId, onViewOtherProfile }) {
     const hasMarkedAsReadRef = useRef(false);
     const [expandedMessageId, setExpandedMessageId] = useState(null);
     const [otherUserProfile, setOtherUserProfile] = useState(null);
+    const messagesContainerRef = useRef(null);
 
     useEffect(() => {
         const init = async () => {
@@ -54,7 +55,7 @@ function Chat({ conversationId, onViewOtherProfile }) {
                 if(replace) {
                     setMessages(data);
                 } else {
-                    setMessages(prev => [...prev, ...data]);
+                    setMessages(prev => [...data, ...prev]);
                 }
                 setHasMore(pageNum > 0);
             }
