@@ -4,8 +4,7 @@ import '../../../styles/Chat.css'
 import { useWebSocket } from '../../../WebSocketContext';
 import StatusIndicator from './StatusIndicator';
 import { useUnreadMessages } from "./UnreadMessagesContext";
-
-
+import { formatTimestamp, getProfileImageUrl } from './messageUtils';
 
 function Chat({ conversationId, onViewOtherProfile }) {
     const [messages, setMessages] = useState([]);
@@ -26,15 +25,6 @@ function Chat({ conversationId, onViewOtherProfile }) {
     const [otherUserProfile, setOtherUserProfile] = useState(null);
     const isPaginatingRef = useRef(false);
 
-    const formatTimestamp = (timestamp) => {
-        const date = new Date(timestamp)
-        const day = date.getDate().toString().padStart(2, '0');
-        const month = (date.getMonth() + 1).toString().padStart(2, '0');
-        const year = date.getFullYear();
-        const hours = date.getHours().toString().padStart(2, '0');
-        const minutes = date.getMinutes().toString().padStart(2, '0');
-        return `${day}/${month}/${year} ${hours}:${minutes}`;
-    }
 
     const fetchInitialMessages = async (lastPage, totalCount) => {
         const response = await authFetch(`${backendUrl}/inbox/conversation/${conversationId}/messages?page=${lastPage}&size=${pageSize}`);
@@ -121,6 +111,20 @@ function Chat({ conversationId, onViewOtherProfile }) {
         }
         
     };
+
+    const toggleTimestamp = (messageId) => {
+        if (expandedMessageId === messageId) {
+            setExpandedMessageId(null);
+        } else {
+            setExpandedMessageId(messageId);
+        }
+    }
+
+    const viewProfile = () => {
+        if (otherUser?.id) {
+            onViewOtherProfile(otherUser.id);
+        }
+    }
 
     useEffect(() => {
         const init = async () => {
@@ -226,8 +230,6 @@ function Chat({ conversationId, onViewOtherProfile }) {
         };
     }, [conversationId, subscribe, currentUser, isConnected]);
 
-    
-
     useEffect(() => {
         if (!isPaginatingRef.current) {
             messageEndRef.current?.scrollIntoView({ behavior: "smooth"});
@@ -235,30 +237,10 @@ function Chat({ conversationId, onViewOtherProfile }) {
         isPaginatingRef.current = false;
     }, [messages, isTyping]);
 
-    const toggleTimestamp = (messageId) => {
-        if (expandedMessageId === messageId) {
-            setExpandedMessageId(null);
-        } else {
-            setExpandedMessageId(messageId);
-        }
-    }
-
-    const getProfileImageUrl = () => {
-        return otherUserProfile?.profilePicture ?
-            `${backendUrl}/profile_pictures/${otherUserProfile.profilePicture}` :
-            `${backendUrl}/default.png`;
-    }
-
-    const viewProfile = () => {
-        if (otherUser?.id) {
-            onViewOtherProfile(otherUser.id);
-        }
-    }
-
     return (
         <div className='chat'>
             <div className='chat-profile-container' onClick={viewProfile} >
-                <img className='chat-profile-pic' src={getProfileImageUrl()} alt='profile-pic'/>
+                <img className='chat-profile-pic' src={getProfileImageUrl(otherUserProfile, backendUrl)} alt='profile-pic'/>
                 <div >
                     <span className='chat-profile-name'>{otherUser?.username || 'Loading...'}</span>
                     {otherUser && <StatusIndicator userId={otherUser.id} className='status-indicator' />}
