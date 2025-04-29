@@ -1,6 +1,9 @@
 package dev.kood.match_me.DTO;
 
+import java.time.LocalDateTime;
+
 import dev.kood.match_me.entities.Conversation;
+import dev.kood.match_me.entities.Message;
 
 public class ConversationDTO {
     private Long id;
@@ -8,6 +11,7 @@ public class ConversationDTO {
     private Long user2Id;
     private String user1Username;
     private String user2Username;
+    private LocalDateTime lastMessageTimestamp;
 
     public ConversationDTO(Conversation conversation) {
         this.id = conversation.getId();
@@ -15,6 +19,13 @@ public class ConversationDTO {
         this.user2Id = conversation.getUser2().getId();
         this.user1Username = conversation.getUser1().getUsername();
         this.user2Username = conversation.getUser2().getUsername();
+
+        if (conversation.getMessages() != null && !conversation.getMessages().isEmpty()) {
+            this.lastMessageTimestamp = conversation.getMessages().stream()
+                .map(Message::getTimestamp)
+                .max(LocalDateTime::compareTo)
+                .orElse(null);
+        }
     }
 
     public Long getId() {
@@ -55,5 +66,13 @@ public class ConversationDTO {
 
     public void setUser2Username(String user2Username) {
         this.user2Username = user2Username;
+    }
+
+    public LocalDateTime getLastMessageTimestamp() {
+        return lastMessageTimestamp;
+    }
+
+    public void setLastMessageTimestamp(LocalDateTime timestamp) {
+        this.lastMessageTimestamp = timestamp;
     }
 }
