@@ -30,7 +30,7 @@ function Inbox({ onOpenChat }) {
                         const timestampB = b.lastMessageTimestamp ? new Date(b.lastMessageTimestamp) : new Date(0);
                         return timestampB - timestampA; // sorting conversations by newest first)
                     })
-                    setConversations(setConversations);
+                    setConversations(sortedConversations);
                 }
             } catch (error) {
                 console.error("Error fetching data:", error);
