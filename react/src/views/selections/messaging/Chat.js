@@ -25,26 +25,7 @@ function Chat({ conversationId, onViewOtherProfile }) {
     const [otherUserProfile, setOtherUserProfile] = useState(null);
     const isPaginatingRef = useRef(false);
 
-
-    const fetchInitialMessages = async (lastPage, totalCount) => {
-        const response = await authFetch(`${backendUrl}/inbox/conversation/${conversationId}/messages?page=${lastPage}&size=${pageSize}`);
-        if (response.ok) {
-            let data = await response.json();
-            if (data.length < pageSize && lastPage > 0) {
-                const prevPage = lastPage -1;
-                const prevResponse = await authFetch(`${backendUrl}/inbox/conversation/${conversationId}/messages?page=${prevPage}&size=${pageSize}`);
-                if (prevResponse.ok) {
-                    const prevData = await prevResponse.json();
-                    data = [...prevData, ...data].slice(-pageSize);
-                }
-            }
-            setMessages(data);
-            setPage(lastPage);
-            setHasMore(lastPage > 0);
-        }
-    }
-
-    const fetchMessages = async (pageNum, replace = false) => {
+    const fetchMessages = async ({ pageNum, replace = false, markAsRead = false }) => {
         setIsLoading(true);
         try {
             const response = await authFetch(`${backendUrl}/inbox/conversation/${conversationId}/messages?page=${pageNum}&size=${pageSize}`);
@@ -56,6 +37,11 @@ function Chat({ conversationId, onViewOtherProfile }) {
                     setMessages(prev => [...data, ...prev]);
                 }
                 setHasMore(pageNum > 0);
+
+                if (markAsRead && currentUser && isConnected && !hasMarkedAsReadRef.current) {
+                    markConversationAsRead(conversationId);
+                    hasMarkedAsReadRef.current = true;
+                }
             }
         } finally {
             setIsLoading(false);
@@ -67,34 +53,30 @@ function Chat({ conversationId, onViewOtherProfile }) {
             isPaginatingRef.current = true;
             const prevPage = page -1;
             setPage(prevPage);
-            fetchMessages(prevPage);
+            fetchMessages({ pageNum: prevPage });
         }
     }
 
     const handleTyping = (e) => {
         setNewMessage(e.target.value);
 
-        //only sending typing indicator if connected and we have user info
         if (!isConnected || !currentUser ) return;
 
-        //send typing started event
-        send(`/app/conversation/${conversationId}/typing`, {
+        send(`/app/conversation/${conversationId}/typing`, { //send typing started event
             userId: currentUser.id,
             typing: true
         });
 
-        //clearing existing timeout
-        if (typingTimoutRef.current) {
+        if (typingTimoutRef.current) { //clearing existing timeout
             clearTimeout(typingTimoutRef.current)
         }
-
-        // setting timeout to send typong stopped event after 2 seconds of inactivity
+        // setting timeout to send typing stopped event after 1 second of inactivity
         typingTimoutRef.current = setTimeout(() => {
             send(`/app/conversation/${conversationId}/typing`, {
                 userId: currentUser.id,
                 typing: false
             });
-        }, 1000);
+        }, 1000); // <-- time in miliseconds. Change this to change how long the tying indicator appears for
     };
 
     const sendMessage = async () => {
@@ -109,7 +91,6 @@ function Chat({ conversationId, onViewOtherProfile }) {
         if (success) {
             setNewMessage('');
         }
-        
     };
 
     const toggleTimestamp = (messageId) => {
@@ -133,7 +114,7 @@ function Chat({ conversationId, onViewOtherProfile }) {
                 const count = await countRes.json();
                 const lastPage = Math.max(0, Math.floor((count - 1) / pageSize));
                 setPage(lastPage);
-                fetchInitialMessages(lastPage, count);
+                fetchMessages({ pageNum: lastPage, replace: true, markAsRead: true });
             }
         };
         if (conversationId) {
@@ -176,33 +157,6 @@ function Chat({ conversationId, onViewOtherProfile }) {
             fetchConversationDetails();
         }
     }, [conversationId, currentUser, backendUrl]);
-
-    useEffect(() => {
-        hasMarkedAsReadRef.current = false;
-
-        const fetchMessages = async () => {
-            try {
-                const response = await authFetch(`${backendUrl}/inbox/conversation/${conversationId}/messages`);
-                if (response.ok) {
-                    const data = await response.json();
-                    setMessages(data);
-                    //only marking as read once per conversation load
-                    if (!hasMarkedAsReadRef.current && currentUser && isConnected) {
-                        markConversationAsRead(conversationId);
-                        hasMarkedAsReadRef.current = true;
-                    }
-                }
-            } catch (error) {
-                console.error("Error fetching messages: ", error);
-            }
-            
-        }
-
-        if(conversationId) {
-            fetchMessages();
-        }
-
-    }, [conversationId, backendUrl, currentUser, isConnected]);
 
     //separate effect for websocket subscription
     useEffect(() => {
