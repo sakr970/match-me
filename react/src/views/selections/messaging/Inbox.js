@@ -25,7 +25,12 @@ function Inbox({ onOpenChat }) {
                 const conversationsResponse = await authFetch(`${backendUrl}/inbox/conversations`);
                 if (conversationsResponse.ok) {
                     const data = await conversationsResponse.json();
-                    setConversations(data);
+                    const sortedConversations = data.sort((a, b) => {
+                        const timestampA = a.lastMessageTimestamp ? new Date(a.lastMessageTimestamp) : new Date(0);
+                        const timestampB = b.lastMessageTimestamp ? new Date(b.lastMessageTimestamp) : new Date(0);
+                        return timestampB - timestampA; // sorting conversations by newest first)
+                    })
+                    setConversations(setConversations);
                 }
             } catch (error) {
                 console.error("Error fetching data:", error);
