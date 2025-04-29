@@ -82,18 +82,30 @@ function Inbox({ onOpenChat }) {
             if (!conversations.length) return;
 
             const messagePromises = conversations.map(async (conversation) => {
-                try { //fetching latest message using page=0 and size=1 to get latest message
-                    const response = await authFetch(`${backendUrl}/inbox/conversation/${conversation.id}/messages?page=0&size=1`);
-                    if (response.ok) {
-                        const messages = await response.json();
-                        if (messages && messages.length > 0) {
-                            return {
-                                conversationId: conversation.id,
-                                message: messages[0]
-                            };
+                try { 
+                    const countResponse = await authFetch(`${backendUrl}/inbox/conversation/${conversation.id}/messages/count`);
+
+                    if (countResponse.ok) {
+                        const count = await countResponse.json();
+
+                        if (count > 0) {
+                            const pageSize = 20;
+                            const lastPage = Math.max(0, Math.floor((count - 1) / pageSize));
+
+                            const response = await authFetch(`${backendUrl}/inbox/conversation/${conversation.id}/messages?page=${lastPage}&size=${pageSize}`);
+
+                            if (response.ok) {
+                                const messages = await response.json();
+                                if (messages && messages.length > 0) {
+                                    const latestMessage = messages[messages.length -1];
+                                    return {
+                                        conversationId: conversation.id,
+                                        message: latestMessage
+                                    };
+                                }
+                            }
                         }
                     }
-
                 } catch (error) {
                     console.error(`Error fetching latest message for conversation ${conversation.id}:`, error);
                 }
