@@ -159,7 +159,7 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
         }
 
-        User user = userService.getUserById(id);
+        User user = new User();
         try {
             user = userService.getUserById(id);
         } catch (ResourceNotFoundException e) {
