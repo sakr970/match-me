@@ -34,27 +34,36 @@ function Profile() {
   const fetchUserData = useCallback(async () => {
     try {
       const mainData = await authFetch(`${backendUrl}/users/me`);
-      const profileData = await authFetch(`${backendUrl}/users/me/profile`);
-      const bioData = await authFetch(`${backendUrl}/users/me/bio`);
-      const locationData = await authFetch(`${backendUrl}/users/me/location`);
-      const main = await mainData.json();
-      const profile = await profileData.json();
-      const bio = await bioData.json();
-      const location = await locationData.json();
-      const userData = {
-        ...main,
-        ...profile,
-        ...bio,
-        ...location,
-      };
       if (!mainData.ok) {
         console.log("Unauthorized or expired token. Redirecting to login.");
         localStorage.removeItem("token");
         navigate("/signin");
         return;
       }
+      const main = await mainData.json();
+      let userData = { ...main };
+
+      const profileData = await authFetch(`${backendUrl}/users/me/profile`);
+      if (profileData.ok) {
+        const profile = await profileData.json();
+        userData = { ...userData, ...profile};
+      }
+
+      const bioData = await authFetch(`${backendUrl}/users/me/bio`);
+      if (bioData.ok) {
+        const bio = await bioData.json();
+        userData = { ...userData, ...bio };
+      }
+
+      const locationData = await authFetch(`${backendUrl}/users/me/location`);
+      if (locationData.ok) {
+        const location = await locationData.json();
+        userData = { ...userData, ...location};
+      }
+      
       setUser(userData);
       console.log("User data fetched:", userData);
+      
       if (userData.likes?.length > 0) {
         setSelectedFood(userData.likes[0] || "");
         setSelectedSport(userData.likes[1] || "");
