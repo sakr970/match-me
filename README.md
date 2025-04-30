@@ -115,43 +115,60 @@ Restart the backend to trigger user generation.
 
 After launching the app:
 
-1. You're welcomed with a landing page.
-   ![alt text](image.png)
+1. You're welcomed with a landing page.  
+   ![Welcome Page](image.png)
 
-2. From there, you can sign in or register a new account.
-   ![alt text](image-1.png)
+2. From there, you can sign in or register a new account.  
+   ![Sign In](image-1.png)
 
-3. Registration requires a valid email, username, and password.
+3. Registration requires a valid email, username, and password.  
+   ![Register](image-3.png)
 
-4. After signing in, you’ll be redirected to your profile page to complete your information.
+4. After signing in, you’ll be redirected to your **Profile** page to complete your information.
 
-#### 🧭 Navigation Tabs
+---
 
-Profile - view and edit profile
+### 🧭 Navigation Tabs
 
-Chat – Real-time chat with matches
+- **Profile** – View and edit your profile details
+- **Chat** – Real-time chat with confirmed matches
+- **Connections** – Manage matches, requests, and existing connections
+- **Options** – Change password or delete your account
+- **Logout** – End your current session
 
-Connections – View matches, requests, and connections
+---
 
-Options – change your password or delete account
+### 🧾 Profile
 
-Logout – End your session
+- Customize your bio, interests, profile picture, and location preferences
+- Required to access recommendations
 
-#### Profile
+---
 
-#### Chat
+### 💬 Chat
 
-##### 🔗 Connections
+- Communicate in real-time with users you are matched with
+- Typing and unread message indicators are visible
 
-- Recommendations – Best matches based on your bio and location. View profiles and connect or reject.
+---
 
-- Outstanding – Users who sent you requests. You can accept or reject.
+### 🔗 Connections
 
-- Connections – Confirmed matches. You can view their profiles and disconnect if desired.
-  ![alt text](image-2.png)
+- **Recommendations**  
+  View your top 5 best matches based on bio and proximity.  
+  You can view profiles and choose to **Connect** or **Reject**.
 
-Note: You must complete your profile to begin receiving recommendations.
-⚠️ Once a user is rejected or disconnected, they will no longer be shown.
+- **Outstanding**  
+  See connection requests from other users.  
+  You can **Accept** or **Reject** these requests.
+
+- **Connections**  
+  Your list of confirmed matches.  
+  You can view their profiles and choose to **Disconnect**.  
+  ![Connections Tab](image-2.png)
+
+> ⚠️ **Note:** You must complete your profile to begin receiving recommendations.  
+> ❌ Once a user is **rejected** or **disconnected**, they will no longer be shown again.
 
 ### API Endpoints
 
