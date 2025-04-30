@@ -34,7 +34,8 @@ function Profile() {
   const fetchUserData = useCallback(async () => {
     try {
       const mainData = await authFetch(`${backendUrl}/users/me`);
-      if (mainData.status === 401) { // only redirect if unauthorized
+      if (mainData.status === 401) {
+        // only redirect if unauthorized
         console.log("Unauthorized or expired token. Redirecting to login.");
         localStorage.removeItem("token");
         navigate("/signin");
@@ -45,13 +46,13 @@ function Profile() {
 
       if (mainData.ok) {
         const main = await mainData.json();
-        userData = { ...userData, ...main};
+        userData = { ...userData, ...main };
       }
 
       const profileData = await authFetch(`${backendUrl}/users/me/profile`);
       if (profileData.ok) {
         const profile = await profileData.json();
-        userData = { ...userData, ...profile};
+        userData = { ...userData, ...profile };
       }
 
       const bioData = await authFetch(`${backendUrl}/users/me/bio`);
@@ -63,10 +64,11 @@ function Profile() {
       const locationData = await authFetch(`${backendUrl}/users/me/location`);
       if (locationData.ok) {
         const location = await locationData.json();
-        userData = { ...userData, ...location};
+        userData = { ...userData, ...location };
       }
-      
-      if (Object.keys(userData).length > 0) { //only set user if we have at least some data
+
+      if (Object.keys(userData).length > 0) {
+        //only set user if we have at least some data
         setUser(userData);
         console.log("User data fetched:", userData);
 
@@ -84,10 +86,13 @@ function Profile() {
         }
 
         setBio(userData.bio || "");
-        setPreview(userData.profilePicture ? `${backendUrl}/profile_pictures/${userData.profilePicture}` : null);
+        setPreview(
+          userData.profilePicture
+            ? `${backendUrl}/profile_pictures/${userData.profilePicture}`
+            : null
+        );
         setRadius(userData.radius || 1000);
       }
-
     } catch (error) {
       console.error("Error fetching user data:", error);
     }
@@ -144,7 +149,7 @@ function Profile() {
       });
       return;
     }
-    
+
     likes.forEach((like) => {
       formData.append("likes", like);
     });
@@ -154,7 +159,7 @@ function Profile() {
     formData.append("latitude", latitude);
     formData.append("longitude", longitude);
 
-    if(file) {
+    if (file) {
       formData.append("file", file);
     }
     formData.append("radius", radius);
@@ -168,15 +173,15 @@ function Profile() {
 
       if (response.ok) {
         // fetchuserdata() with delay
-        setTimeout(
-          () => {
-            fetchUserData();
-          },
-          500
-        );
+        setTimeout(() => {
+          fetchUserData();
+        }, 500);
         document
           .getElementById("profile")
           .scrollIntoView({ behavior: "smooth" });
+      } else {
+        const e = await response.text();
+        console.error("Error updating profile: ", e);
       }
     } catch (error) {
       console.error("Error updating profile:", error);
@@ -184,16 +189,16 @@ function Profile() {
   };
 
   const cityOptions = [
-    { id: 1, name: 'Tartu', latitude: 58.3789, longitude: 26.7183 },
-    { id: 2, name: 'Tallinn', latitude: 59.4370, longitude: 24.7536 },
-    { id: 3, name: 'Narva', latitude: 59.3789, longitude: 28.2083 },
-    { id: 4, name: 'Pärnu', latitude: 58.3853, longitude: 24.5069 },
-    { id: 5, name: 'Kuressaare', latitude: 58.2539, longitude: 22.4933 },
-    { id: 6, name: 'Viljandi', latitude: 58.3639, longitude: 25.5969 },
-    { id: 7, name: 'Haapsalu', latitude: 58.9469, longitude: 23.5369 },
-    { id: 8, name: 'Võru', latitude: 57.8483, longitude: 26.9933 },
-    { id: 9, name: 'Rakvere', latitude: 59.3469, longitude: 26.3556 },
-    { id: 10, name: 'Paide', latitude: 58.8853, longitude: 25.5633 },
+    { id: 1, name: "Tartu", latitude: 58.3789, longitude: 26.7183 },
+    { id: 2, name: "Tallinn", latitude: 59.437, longitude: 24.7536 },
+    { id: 3, name: "Narva", latitude: 59.3789, longitude: 28.2083 },
+    { id: 4, name: "Pärnu", latitude: 58.3853, longitude: 24.5069 },
+    { id: 5, name: "Kuressaare", latitude: 58.2539, longitude: 22.4933 },
+    { id: 6, name: "Viljandi", latitude: 58.3639, longitude: 25.5969 },
+    { id: 7, name: "Haapsalu", latitude: 58.9469, longitude: 23.5369 },
+    { id: 8, name: "Võru", latitude: 57.8483, longitude: 26.9933 },
+    { id: 9, name: "Rakvere", latitude: 59.3469, longitude: 26.3556 },
+    { id: 10, name: "Paide", latitude: 58.8853, longitude: 25.5633 },
   ];
 
   return (
@@ -257,7 +262,9 @@ function Profile() {
                   setLatitude(ipData.latitude);
                   setLongitude(ipData.longitude);
                 } else {
-                  const selectedCity = cityOptions.find(city => city.name === selectedValue);
+                  const selectedCity = cityOptions.find(
+                    (city) => city.name === selectedValue
+                  );
                   if (selectedCity) {
                     setLocation(selectedCity.name);
                     setLatitude(selectedCity.latitude);
