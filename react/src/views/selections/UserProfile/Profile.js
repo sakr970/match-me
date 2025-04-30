@@ -120,6 +120,7 @@ function Profile() {
     const interval = setInterval(fetchLocation, 10000);
     return () => clearInterval(interval);
   }, []);
+
   const handleEditProfile = async () => {
     const likes = [
       selectedFood,
@@ -143,13 +144,21 @@ function Profile() {
       });
       return;
     }
-    formData.append("likes", likes);
+    
+    likes.forEach((like) => {
+      formData.append("likes", like);
+    });
+
     formData.append("bio", bio);
     formData.append("location", location);
     formData.append("latitude", latitude);
     formData.append("longitude", longitude);
-    formData.append("file", file);
+
+    if(file) {
+      formData.append("file", file);
+    }
     formData.append("radius", radius);
+
     try {
       const response = await fetch(`${backendUrl}/users/update`, {
         method: "PUT",
@@ -167,6 +176,7 @@ function Profile() {
       console.error("Error updating profile:", error);
     }
   };
+
   const cityOptions = [
     { id: 1, name: 'Tartu', latitude: 58.3789, longitude: 26.7183 },
     { id: 2, name: 'Tallinn', latitude: 59.4370, longitude: 24.7536 },
