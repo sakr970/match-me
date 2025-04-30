@@ -103,10 +103,10 @@ The app can be accessed at <http://localhost:3000/>
 ### Usage
 
 after running the application you will be guided to welcome page.
-![alt text](guide/image.png)
+![alt text](image.png)
 
 after click on signin, you will have the option to signin or create new account.
-![alt text](guide/image-1.png)
+![alt text](image-1.png)
 
 For sign up it require only valide email address, username and password.
 After succesfully sing up you will be guided to profile page
