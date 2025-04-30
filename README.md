@@ -75,6 +75,12 @@ Match-Me is a full-stack, real-time recommendation platform to connect users bas
 - PostgreSQL
 - Maven
 
+Clone repossitory
+
+```bash
+git clone https://gitea.kood.tech/oskarkusmin/match-me
+```
+
 ### Backend (Spring Boot)
 
 ```bash
@@ -92,6 +98,29 @@ npm install
 npm start
 ```
 
+The app can be accessed at <http://localhost:3000/>
+
+### Usage
+
+after running the application you will be guided to welcome page.
+![alt text](guide/image.png)
+
+after click on signin, you will have the option to signin or create new account.
+![alt text](guide/image-1.png)
+
+For sign up it require only valide email address, username and password.
+After succesfully sing up you will be guided to profile page
+Navigation buttons will be visiable all the time to siwtch different pages [chat, connection, option, log-out]
+![alt text]
+
+Complete profile to get recommendations.
+at connections tab, there is 3 sections
+-recommendations, for best matches with other users, you can check their profiles, connect/reject recommendations.
+-outstanding, for other users who would like to get connected with you, you can check their profiles, connect/reject recommendations.
+-connections, for users who are in connection with you, , you can check their profiles, disconnect connection.
+**_ once rejected/disconnect you wont see the user again _**
+![alt text](image-2.png)
+
 ### Load Fake Users
 
 at application.properties set
@@ -102,14 +131,20 @@ usergenerator.enabled=true # Generate 100 users
 
 ### API Endpoints
 
-| Endpoint            | Description                    |
-| ------------------- | ------------------------------ |
-| /me                 | Info about the logged-in user  |
-| /me/profile         | User profile (bio, about me)   |
-| /me/bio             | Biographical data              |
-| /users/{id}         | Name and profile picture       |
-| /users/{id}/profile | Profile info (about me, etc.)  |
-| /users/{id}/bio     | Bio data for matching          |
-| /recommendations    | Up to 5 strong matches         |
-| /outstandings       | Outstanding connection request |
-| /connections        | Active and pending connections |
+| Endpoint             | Description                    |
+| -------------------- | ------------------------------ |
+| /users/me            | Info about the logged-in user  |
+| /users/me/profile    | User profile (bio, about me)   |
+| /users/me/bio        | Biographical data              |
+| /users/me/location   | Geolocation data               |
+| /users/{id}          | Name and profile picture       |
+| /users/{id}/profile  | Profile info (about me)        |
+| /users/{id}/bio      | Bio data for matching          |
+| /users/{id}/location | Geolocation data for matching  |
+| /recommendations     | Up to 5 strong matches         |
+| /outstanding         | Outstanding connection request |
+| /connections         | Active and pending connections |
+
+## Support
+
+For further assistance, contact the Match-me IT team.
