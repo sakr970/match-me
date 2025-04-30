@@ -1,87 +1,87 @@
-# Match-Me 💘
+# 💘 Match-Me — Intelligent People Matcher
 
-Match-Me is a full-stack, real-time recommendation platform to connect users based on shared interests, characteristics, and preferences. It’s designed to help people find meaningful friendships connections.
-
-## 🚀 Features
-
-### ✅ Core Functionalities
-
-- **User Registration & Authentication**
-
-  - Unique email and password
-  - Passwords hashed with BCrypt
-  - JWT-based secure authentication
-
-- **User Profiles**
-
-  - Customizable bio and preferences
-  - Upload/change/remove profile pictures
-  - Default profile picture fallback
-  - Editable profile and biographical info at any time
-
-- **Recommendations Engine**
-
-  - Matches based on 5+ biographical points
-  - Proximity-based filtering using GPS coordinates and user radius
-  - Scored and ranked recommendations
-  - Maximum of 5 strong matches at a time
-  - Skipped users are not shown again
-
-- **Connections System**
-
-  - Connect, ignore, or disconnect from users
-  - View and manage pending/active connections
-
-- **Real-Time Chat**
-
-  - Chat with matched users only
-  - Real-time communication (WebSocket)
-  - Unread message indicators
-  - Typing status shown live
-  - Paginated chat history
-
-- **Online Status**
-  - Online/offline indicators for connected users
-
-### 🔒 Privacy & Security
-
-- No exposed user emails
-- Profiles visible only to:
-  - Recommended users
-  - Pending/connected users
-- All endpoints secured
+**Match-Me** is a full-stack, real-time recommendation platform designed to connect users based on shared interests, proximity, and personality traits. Whether you're looking for friends, professional contacts, or people to share hobbies with, Match-Me helps create meaningful connections.
 
 ---
 
-## 🧩 Technology Stack
+## 🚀 Features
 
-| Layer          | Tech Used                           |
+### 👤 User Registration & Authentication
+
+- Secure sign-up with email and password
+- Passwords hashed using **BCrypt**
+- JWT-based authentication for secure sessions
+
+### 📝 Profile Management
+
+- Create and edit rich user profiles (bio, interests, preferences)
+- Upload, change, or remove profile pictures
+- Default placeholder shown if no picture is uploaded
+- Profiles editable at any time
+
+### 💡 Smart Recommendation Engine
+
+- Matches based on 5+ biographical attributes
+- **Proximity filtering** using browser geolocation and user-defined radius
+- Dynamic match scoring and ranking
+- Up to **5 strong recommendations** shown at a time
+- Skipped or disconnected users will not reappear
+
+### 🤝 Connections
+
+- Connect or dismiss recommendations
+- View incoming connection requests
+- Manage active connections
+- One-click disconnect
+
+### 💬 Real-Time Chat
+
+- Start a chat with connected users only
+- WebSocket-powered real-time messaging (no polling)
+- Paginated chat history
+- Typing indicators and unread message badges
+- Online/offline status shown live
+
+### 🔐 Privacy & Access Control
+
+- No email exposure — visible only to the owner
+- Profiles only accessible by:
+  - Matched users
+  - Pending/outstanding connection requests
+  - Confirmed connections
+- All endpoints are secured and authenticated
+
+---
+
+## 🧩 Tech Stack
+
+| Layer          | Technology                          |
 | -------------- | ----------------------------------- |
 | Frontend       | React, WebSocket                    |
 | Backend        | Java, Spring Boot, Spring Security  |
 | Database       | PostgreSQL                          |
 | Authentication | JWT, BCrypt                         |
 | Real-Time      | Spring WebSocket (STOMP)            |
-| Geolocation    | Browser Geolocation API + Haversine |
+| Geolocation    | Geolocation API + Haversine Formula |
 
 ---
 
-## 🛠️ Setup Instructions
+## 🛠️ Getting Started
 
-### Prerequisites
+### ✅ Prerequisites
 
 - Java 17+
 - Node.js 18+
 - PostgreSQL
 - Maven
 
-Clone repossitory
+### 🔍 Clone Repository
 
 ```bash
 git clone https://gitea.kood.tech/oskarkusmin/match-me
 ```
 
-### Backend (Spring Boot)
+### 🖥️ Backend Setup (Spring Boot)
 
 ```bash
 cd match-me
@@ -90,7 +90,7 @@ mvn clean install
 mvn spring-boot:run
 ```
 
-### Frontend (React)
+### 🌐 Frontend Setup (React)
 
 ```bash
 cd match-me/react
@@ -98,36 +98,60 @@ npm install
 npm start
 ```
 
-The app can be accessed at <http://localhost:3000/>
+App will be available at: <http://localhost:3000/>
 
-### Usage
+### 🧪 Load Fake Users
 
-after running the application you will be guided to welcome page.
-![alt text](image.png)
+To preload the database with sample data (100 users):
 
-after click on signin, you will have the option to signin or create new account.
-![alt text](image-1.png)
-
-For sign up it require only valide email address, username and password.
-After succesfully sing up you will be guided to profile page
-Navigation buttons will be visiable all the time to siwtch different pages [chat, connection, option, log-out]
-![alt text]
-
-Complete profile to get recommendations.
-at connections tab, there is 3 sections
--recommendations, for best matches with other users, you can check their profiles, connect/reject recommendations.
--outstanding, for other users who would like to get connected with you, you can check their profiles, connect/reject recommendations.
--connections, for users who are in connection with you, , you can check their profiles, disconnect connection.
-**_ once rejected/disconnect you wont see the user again _**
-![alt text](image-2.png)
-
-### Load Fake Users
-
-at application.properties set
-
-```bash
-usergenerator.enabled=true # Generate 100 users
+```properties
+# In application.properties
+usergenerator.enabled=true
 ```
+
+Restart the backend to trigger user generation.
+
+### 📱 Usage Overview
+
+After launching the app:
+
+1. You're welcomed with a landing page.
+   ![alt text](image.png)
+
+2. From there, you can sign in or register a new account.
+   ![alt text](image-1.png)
+
+3. Registration requires a valid email, username, and password.
+
+4. After signing in, you’ll be redirected to your profile page to complete your information.
+
+#### 🧭 Navigation Tabs
+
+Profile - view and edit profile
+
+Chat – Real-time chat with matches
+
+Connections – View matches, requests, and connections
+
+Options – change your password or delete account
+
+Logout – End your session
+
+#### Profile
+
+#### Chat
+
+##### 🔗 Connections
+
+- Recommendations – Best matches based on your bio and location. View profiles and connect or reject.
+
+- Outstanding – Users who sent you requests. You can accept or reject.
+
+- Connections – Confirmed matches. You can view their profiles and disconnect if desired.
+  ![alt text](image-2.png)
+
+Note: You must complete your profile to begin receiving recommendations.
+⚠️ Once a user is rejected or disconnected, they will no longer be shown.
 
 ### API Endpoints
 
