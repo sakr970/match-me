@@ -167,10 +167,14 @@ function Profile() {
       });
 
       if (response.ok) {
+        console.log("Profile updated sucessfully!")
         fetchUserData();
         document
           .getElementById("profile")
           .scrollIntoView({ behavior: "smooth" });
+      } else {
+        const e = await response.text();
+        console.error("Error updating profile: ", e);
       }
     } catch (error) {
       console.error("Error updating profile:", error);
