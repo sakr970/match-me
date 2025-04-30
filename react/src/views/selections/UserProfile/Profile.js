@@ -31,6 +31,11 @@ function Profile() {
   const [longitude, setLongitude] = useState(null);
   const [radius, setRadius] = useState(1000);
 
+  useEffect(() => {
+    if (!latitude) setLatitude(0);
+    if (!longitude) setLongitude(0);
+  }, [latitude, longitude]);
+
   const fetchUserData = useCallback(async () => {
     try {
       const mainData = await authFetch(`${backendUrl}/users/me`);
