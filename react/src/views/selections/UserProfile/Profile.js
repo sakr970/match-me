@@ -34,14 +34,19 @@ function Profile() {
   const fetchUserData = useCallback(async () => {
     try {
       const mainData = await authFetch(`${backendUrl}/users/me`);
-      if (!mainData.ok) {
+      if (mainData.status === 401) { // only redirect if unauthorized
         console.log("Unauthorized or expired token. Redirecting to login.");
         localStorage.removeItem("token");
         navigate("/signin");
         return;
       }
-      const main = await mainData.json();
-      let userData = { ...main };
+
+      let userData = {};
+
+      if (mainData.ok) {
+        const main = await mainData.json();
+        userData = { ...userData, ...main};
+      }
 
       const profileData = await authFetch(`${backendUrl}/users/me/profile`);
       if (profileData.ok) {
@@ -61,24 +66,28 @@ function Profile() {
         userData = { ...userData, ...location};
       }
       
-      setUser(userData);
-      console.log("User data fetched:", userData);
-      
-      if (userData.likes?.length > 0) {
-        setSelectedFood(userData.likes[0] || "");
-        setSelectedSport(userData.likes[1] || "");
-        setSelectedMovie(userData.likes[2] || "");
-        setSelectedMusic(userData.likes[3] || "");
-        setSelectedAnimal(userData.likes[4] || "");
-        setSelectedVacation(userData.likes[5] || "");
-        setSelectedSeason(userData.likes[6] || "");
-        setSelectedCar(userData.likes[7] || "");
-        setSelectedPet(userData.likes[8] || "");
-        setSelectedBeverage(userData.likes[9] || "");
+      if (Object.keys(userData).length > 0) { //only set user if we have at least some data
+        setUser(userData);
+        console.log("User data fetched:", userData);
+
+        if (userData.likes?.length > 0) {
+          setSelectedFood(userData.likes[0] || "");
+          setSelectedSport(userData.likes[1] || "");
+          setSelectedMovie(userData.likes[2] || "");
+          setSelectedMusic(userData.likes[3] || "");
+          setSelectedAnimal(userData.likes[4] || "");
+          setSelectedVacation(userData.likes[5] || "");
+          setSelectedSeason(userData.likes[6] || "");
+          setSelectedCar(userData.likes[7] || "");
+          setSelectedPet(userData.likes[8] || "");
+          setSelectedBeverage(userData.likes[9] || "");
+        }
+
+        setBio(userData.bio || "");
+        setPreview(userData.profilePicture ? `${backendUrl}/profile_pictures/${userData.profilePicture}` : null);
+        setRadius(userData.radius || 1000);
       }
-      setBio(userData.bio || "");
-      setPreview(userData.profilePicture ? `${backendUrl}/profile_pictures/${userData.profilePicture}` : null);
-      setRadius(userData.radius || 1000);
+
     } catch (error) {
       console.error("Error fetching user data:", error);
     }
