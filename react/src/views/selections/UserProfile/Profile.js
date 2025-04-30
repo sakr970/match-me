@@ -258,7 +258,7 @@ function Profile() {
               ))}
             </select>
           </fieldset>
-          <button onClick={handleEditProfile}>Edit Profile</button>
+          <button onClick={handleEditProfile}>Save changes</button>
         </section>
       </div>
     </div>
