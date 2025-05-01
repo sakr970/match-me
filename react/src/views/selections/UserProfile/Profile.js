@@ -145,7 +145,7 @@ function Profile() {
           () => {
             fetchUserData();
           },
-          1000
+          500
         );
         document
           .getElementById("profile")
