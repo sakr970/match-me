@@ -73,7 +73,7 @@ public class ConnectionService {
             comp = Double.compare(c1.getDistance(), c2.getDistance());
           return comp;
         })
-        .limit(5) // limit to 10 users only
+        .limit(10) // limit to 10 users only
         .map(c -> toDTO(currentUser, c))
         .collect(Collectors.toList());
     return recommendations;
