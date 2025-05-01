@@ -51,7 +51,7 @@ public class UserGenerator {
 
 		List<User> users = new ArrayList<>();
 
-		for (int i = 1; i < 10; i++) {
+		for (int i = 1; i <= 10; i++) {
 			String email = "user" + i + "@example.com";
 
 			// Create and save the basic User data.
