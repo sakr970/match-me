@@ -161,6 +161,8 @@ function Profile() {
 
     if (file) {
       formData.append("file", file);
+    } else if (preview === `${backendUrl}/default.png`) {
+      formData.append("deleteProfilePicture", "true");
     }
     formData.append("radius", radius);
 
@@ -172,13 +174,14 @@ function Profile() {
       });
 
       if (response.ok) {
-        // fetchuserdata() with delay
+        console.log("Profile updated sucessfully!");
+
         setTimeout(() => {
           fetchUserData();
-        }, 500);
-        document
-          .getElementById("profile")
-          .scrollIntoView({ behavior: "smooth" });
+          document
+            .getElementById("profile")
+            .scrollIntoView({ behavior: "smooth" });
+        }, 1000); //sligt delay needed for backend to process a recently uploaded profile picture before we try to fetchUserData because we get a 404 otherwise
       } else {
         const e = await response.text();
         console.error("Error updating profile: ", e);
