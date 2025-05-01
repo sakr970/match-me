@@ -50,16 +50,16 @@ public class ConnectionService {
     double radius = user.getRadius() != null ? user.getRadius() : 4000.0;
     return connectionRepository.findByStatusAndUser(ConnectionStatus.WAITING, user)
         .stream()
-        .filter(c -> (c.getUser1().getId().equals(user.getId()) &&
-            c.getUser1Response() == ResponseStatus.PENDING &&
-            c.getUser2Response() != ResponseStatus.ACCEPTED)
-            ||
-            (c.getUser2().getId().equals(user.getId()) &&
-                c.getUser2Response() == ResponseStatus.PENDING &&
-                c.getUser1Response() != ResponseStatus.ACCEPTED)
-                &&
-                c.getMatchingScore() > 0 && // Check if matching score is greater than 0
-                c.getDistance() < radius) // Check if distance is less than radius
+        .filter(c -> 
+            ((c.getUser1().getId().equals(user.getId()) &&
+              c.getUser1Response() == ResponseStatus.PENDING &&
+              c.getUser2Response() != ResponseStatus.ACCEPTED) ||
+             (c.getUser2().getId().equals(user.getId()) &&
+              c.getUser2Response() == ResponseStatus.PENDING &&
+              c.getUser1Response() != ResponseStatus.ACCEPTED))
+              &&
+              c.getMatchingScore() > 0 && // Check if matching score is greater than 0
+              c.getDistance() < radius) // Check if distance is less than radius
         .collect(Collectors.toList());
   }
 
