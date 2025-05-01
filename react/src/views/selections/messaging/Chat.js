@@ -35,7 +35,7 @@ function Chat({ conversationId, onViewOtherProfile }) {
                     });
 
                     //fetching other user profile information to get their profile picture
-                    const profileResponse = await authFetch(`${backendUrl}/users/${otherUserId}/profile`);
+                    const profileResponse = await authFetch(`${backendUrl}/users/${otherUserId}`);
                     if (profileResponse.ok) {
                         const profileData = await profileResponse.json();
                         setOtherUserProfile(profileData);

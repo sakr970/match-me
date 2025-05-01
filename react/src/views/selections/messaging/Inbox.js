@@ -45,7 +45,7 @@ function Inbox({ onOpenChat }) {
                     : conversation.user1Id;
                 
                 try {
-                    const response = await authFetch(`${backendUrl}/users/${otherUserId}/profile`);
+                    const response = await authFetch(`${backendUrl}/users/${otherUserId}`);
                     if (response.ok) {
                         const data = await response.json();
                         return { userId: otherUserId, profile: data };
