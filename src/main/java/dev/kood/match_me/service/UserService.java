@@ -91,7 +91,6 @@ public class UserService {
     }
 
     public String updateUser(User user) {
-        System.out.println("updateUser in userService called!!");
         userRepository.save(user);
         connectionService.generateRecommendations(user);
         return "Update successful!";
