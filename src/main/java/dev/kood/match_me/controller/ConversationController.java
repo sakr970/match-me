@@ -9,12 +9,15 @@ import dev.kood.match_me.entities.User;
 import dev.kood.match_me.service.UserService;
 import dev.kood.match_me.configuration.JwtUtil;
 import dev.kood.match_me.service.MessageService;
+import dev.kood.match_me.repository.ConversationRepository;
+import dev.kood.match_me.repository.MessageRepository;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -31,11 +34,19 @@ public class ConversationController {
     private final MessageService messageService;
 
     @Autowired
-    public ConversationController(ConversationService conversationService, JwtUtil jwtUtil, UserService userService, MessageService messageService) {
+    private final ConversationRepository conversationRepository;
+
+    @Autowired
+    private final MessageRepository messageRepository;
+
+    @Autowired
+    public ConversationController(ConversationService conversationService, JwtUtil jwtUtil, UserService userService, MessageService messageService, ConversationRepository conversationRepository, MessageRepository messageRepository) {
         this.conversationService = conversationService;
         this.jwtUtil = jwtUtil;
         this.userService = userService;
         this.messageService = messageService;
+        this.conversationRepository = conversationRepository;
+        this.messageRepository = messageRepository;
     }
 
     @GetMapping("/conversations")
@@ -85,15 +96,26 @@ public class ConversationController {
     }
 
     @GetMapping("/conversation/{conversationId}/messages")
-    public ResponseEntity<List<MessageDTO>> getConversationMessages(@PathVariable Long conversationId, @RequestHeader("Authorization") String token) {
-        String jwtToken = token.replace("Bearer ", "");
+    public ResponseEntity<List<MessageDTO>> getConversationMessages(
+        @PathVariable Long conversationId,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size,
+        @RequestHeader("Authorization") String token) {
 
+        String jwtToken = token.replace("Bearer ", "");
         if (!jwtUtil.validateToken(jwtToken)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
         }
 
-        List<MessageDTO> messages = messageService.getMessages(conversationId);
+        List<MessageDTO> messages = messageService.getMessages(conversationId, page, size);
         return ResponseEntity.ok(messages);
+    }
+
+    @GetMapping("/conversation/{conversationId}/messages/count")
+    public ResponseEntity<Integer> getMessageCount(@PathVariable Long conversationId) {
+        Conversation conversation = conversationRepository.findById(conversationId).orElseThrow(() -> new IllegalArgumentException("Conversation not found"));
+        int count = messageRepository.countByConversation(conversation);
+        return ResponseEntity.ok(count);
     }
 
 }

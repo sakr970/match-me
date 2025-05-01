@@ -1,20 +1,18 @@
 package dev.kood.match_me.controller;
-
-import java.util.List;
-import java.util.Map;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
-
 import dev.kood.match_me.DTO.*;
 import dev.kood.match_me.configuration.JwtUtil;
 import dev.kood.match_me.entities.User;
 import dev.kood.match_me.exception.ResourceNotFoundException;
 import dev.kood.match_me.service.ConnectionService;
 import dev.kood.match_me.service.UserService;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/users")
@@ -159,15 +157,11 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
         }
 
-        User user = userService.getUserById(id);
+        User user = new User();
         try {
             user = userService.getUserById(id);
         } catch (ResourceNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // when other is not in db
-        }
-
-        if (!connectionService.canViewUser(user, id)) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // Hidden if exists but no access
         }
 
         UsersDTO usersDTO = new UsersDTO(user.getId(), user.getEmail(), user.getUsername(), user.getProfilePicture());
@@ -184,15 +178,11 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
         }
 
-        User user = userService.getUserById(id);
+        User user = new User();
         try {
             user = userService.getUserById(id);
         } catch (ResourceNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // when other is not in db
-        }
-
-        if (!connectionService.canViewUser(user, id)) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // Hidden if exists but no access
         }
 
         UsersProfileDTO usersProfileDTO = new UsersProfileDTO(user.getId(), user.getBio());
@@ -209,15 +199,11 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
         }
 
-        User user = userService.getUserById(id);
+        User user = new User();
         try {
             user = userService.getUserById(id);
         } catch (ResourceNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // when other is not in db
-        }
-
-        if (!connectionService.canViewUser(user, id)) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // Hidden if exists but no access
         }
 
         UsersBioDTO usersBioDTO = new UsersBioDTO(user.getId(), user.getLikes());

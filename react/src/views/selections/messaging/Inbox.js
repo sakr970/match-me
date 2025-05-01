@@ -10,6 +10,7 @@ function Inbox({ onOpenChat }) {
     const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
     const { unreadCounts } = useUnreadMessages();
     const [otherUserProfiles, setOtherUserProfiles] = useState({});
+    const [latestMessages, setLatestMessages] = useState({});
 
     useEffect(() => {
         const fetchData = async () => {
@@ -25,7 +26,12 @@ function Inbox({ onOpenChat }) {
                 const conversationsResponse = await authFetch(`${backendUrl}/inbox/conversations`);
                 if (conversationsResponse.ok) {
                     const data = await conversationsResponse.json();
-                    setConversations(data);
+                    const sortedConversations = data.sort((a, b) => {
+                        const timestampA = a.lastMessageTimestamp ? new Date(a.lastMessageTimestamp) : new Date(0);
+                        const timestampB = b.lastMessageTimestamp ? new Date(b.lastMessageTimestamp) : new Date(0);
+                        return timestampB - timestampA; // sorting conversations by newest first)
+                    })
+                    setConversations(sortedConversations);
                 }
             } catch (error) {
                 console.error("Error fetching data:", error);
@@ -71,6 +77,58 @@ function Inbox({ onOpenChat }) {
         fetchOtherUserProfiles();
     }, [conversations, userData, backendUrl]);
 
+    useEffect(() => {
+        const fetchLatestMessages = async () => {
+            if (!conversations.length) return;
+
+            const messagePromises = conversations.map(async (conversation) => {
+                try { 
+                    const countResponse = await authFetch(`${backendUrl}/inbox/conversation/${conversation.id}/messages/count`);
+
+                    if (countResponse.ok) {
+                        const count = await countResponse.json();
+
+                        if (count > 0) {
+                            const pageSize = 20;
+                            const lastPage = Math.max(0, Math.floor((count - 1) / pageSize));
+
+                            const response = await authFetch(`${backendUrl}/inbox/conversation/${conversation.id}/messages?page=${lastPage}&size=${pageSize}`);
+
+                            if (response.ok) {
+                                const messages = await response.json();
+                                if (messages && messages.length > 0) {
+                                    const latestMessage = messages[messages.length -1];
+                                    return {
+                                        conversationId: conversation.id,
+                                        message: latestMessage
+                                    };
+                                }
+                            }
+                        }
+                    }
+                } catch (error) {
+                    console.error(`Error fetching latest message for conversation ${conversation.id}:`, error);
+                }
+
+                return {
+                    conversationId: conversation.id,
+                    message: null
+                };
+            });
+
+            const results = await Promise.all(messagePromises);
+            const messageMap = {};
+
+            results.forEach(item => {
+                messageMap[item.conversationId] = item.message;
+            });
+
+            setLatestMessages(messageMap);
+        }
+        fetchLatestMessages();
+        
+    }, [conversations, backendUrl]);
+
     const getOtherUserId = (conversation) => 
         conversation.user1Username === userData?.username ? conversation.user2Id : conversation.user1Id;
         
@@ -83,6 +141,15 @@ function Inbox({ onOpenChat }) {
             `${backendUrl}/profile_pictures/${profile.profilePicture}` : 
             `${backendUrl}/default.png`;
     };
+
+    const getMessagePreview = (conversationId) => {
+        const message = latestMessages[conversationId];
+        if (!message) return "No messages yet";
+
+        return message.content.lenth > 40
+            ? message.content.substring(0, 40) + "..."
+            : message.content;
+    }
 
     return (
         <div className="inbox">
@@ -114,7 +181,7 @@ function Inbox({ onOpenChat }) {
                                     </span>
                                     <StatusIndicator userId={otherUserId} />
                                     <span className="message-preview">
-                                        <p>Latest message preview placeholder</p>
+                                        <p>{getMessagePreview(conversation.id)}</p>
                                     </span>
                                 </div>
                             </li>

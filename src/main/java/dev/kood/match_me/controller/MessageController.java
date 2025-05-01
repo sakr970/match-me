@@ -35,7 +35,6 @@ public class MessageController {
     private final JwtUtil jwtUtil;
     private final ConversationService conversationService;
 
-
     @Autowired
     public MessageController(MessageService messageService, SimpMessagingTemplate messagingTemplate, UserRepository userRepository, ConversationRepository conversationRepository, JwtUtil jwtUtil, ConversationService conversationService) {
         this.messageService = messageService;
@@ -162,7 +161,5 @@ public class MessageController {
             );
         }
     }
-
-
 
 }

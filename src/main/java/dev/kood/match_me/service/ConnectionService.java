@@ -50,16 +50,16 @@ public class ConnectionService {
     double radius = user.getRadius() != null ? user.getRadius() : 4000.0;
     return connectionRepository.findByStatusAndUser(ConnectionStatus.WAITING, user)
         .stream()
-        .filter(c -> (c.getUser1().getId().equals(user.getId()) &&
-            c.getUser1Response() == ResponseStatus.PENDING &&
-            c.getUser2Response() != ResponseStatus.ACCEPTED)
-            ||
-            (c.getUser2().getId().equals(user.getId()) &&
-                c.getUser2Response() == ResponseStatus.PENDING &&
-                c.getUser1Response() != ResponseStatus.ACCEPTED)
-                &&
-                c.getMatchingScore() > 0 && // Check if matching score is greater than 0
-                c.getDistance() < radius) // Check if distance is less than radius
+        .filter(c -> 
+            ((c.getUser1().getId().equals(user.getId()) &&
+              c.getUser1Response() == ResponseStatus.PENDING &&
+              c.getUser2Response() != ResponseStatus.ACCEPTED) ||
+             (c.getUser2().getId().equals(user.getId()) &&
+              c.getUser2Response() == ResponseStatus.PENDING &&
+              c.getUser1Response() != ResponseStatus.ACCEPTED))
+              &&
+              c.getMatchingScore() > 0 && // Check if matching score is greater than 0
+              c.getDistance() < radius) // Check if distance is less than radius
         .collect(Collectors.toList());
   }
 
@@ -72,7 +72,7 @@ public class ConnectionService {
             comp = Double.compare(c1.getDistance(), c2.getDistance());
           return comp;
         })
-        .limit(5) // limit to 10 users only
+        .limit(10) // limit to 10 users only
         .map(c -> toDTO(currentUser, c))
         .collect(Collectors.toList());
     return recommendations;
@@ -130,7 +130,7 @@ public class ConnectionService {
   public void generateRecommendations(User user) {
     List<User> allUsers = userRepository.findAll();
     for (User other : allUsers) {
-      if (other.getId().equals(user.getId())) {
+      if (other.getId() == user.getId()) {
         continue; // Skip self
       }
 
@@ -147,7 +147,7 @@ public class ConnectionService {
           user.getLatitude(),
           user.getLongitude(),
           other.getLatitude(),
-          other.getLatitude());
+          other.getLongitude());
 
       if (optionalConnection.isPresent()) {
         Connection existing = optionalConnection.get();

@@ -4,9 +4,14 @@ import '../../../styles/Chat.css'
 import { useWebSocket } from '../../../WebSocketContext';
 import StatusIndicator from './StatusIndicator';
 import { useUnreadMessages } from "./UnreadMessagesContext";
+import { formatTimestamp, getProfileImageUrl } from './messageUtils';
 
 function Chat({ conversationId, onViewOtherProfile }) {
     const [messages, setMessages] = useState([]);
+    const [page, setPage] = useState(null);
+    const [pageSize] = useState(50); //Adjust this use state for the message history pagination size
+    const [hasMore, setHasMore] = useState(true);
+    const [isLoading, setIsLoading] = useState(false);
     const [newMessage, setNewMessage] = useState('');
     const { currentUser, subscribe, send, isConnected } = useWebSocket();
     const backendUrl = `${window.location.protocol}//${window.location.hostname}:8080`;
@@ -18,6 +23,108 @@ function Chat({ conversationId, onViewOtherProfile }) {
     const hasMarkedAsReadRef = useRef(false);
     const [expandedMessageId, setExpandedMessageId] = useState(null);
     const [otherUserProfile, setOtherUserProfile] = useState(null);
+    const isPaginatingRef = useRef(false);
+
+    const fetchMessages = async ({ pageNum, replace = false, markAsRead = false }) => {
+        setIsLoading(true);
+        try {
+            const response = await authFetch(`${backendUrl}/inbox/conversation/${conversationId}/messages?page=${pageNum}&size=${pageSize}`);
+            if (response.ok) {
+                const data = await response.json();
+                if(replace) {
+                    setMessages(data);
+                } else {
+                    setMessages(prev => [...data, ...prev]);
+                }
+                setHasMore(pageNum > 0);
+
+                if (markAsRead && currentUser && isConnected && !hasMarkedAsReadRef.current) {
+                    markConversationAsRead(conversationId);
+                    hasMarkedAsReadRef.current = true;
+                }
+            }
+        } finally {
+            setIsLoading(false);
+        }
+    }
+
+    const loadEarlierMessages = () => {
+        if (page > 0 && !isLoading) {
+            isPaginatingRef.current = true;
+            const prevPage = page -1;
+            setPage(prevPage);
+            fetchMessages({ pageNum: prevPage });
+        }
+    }
+
+    const handleTyping = (e) => {
+        setNewMessage(e.target.value);
+
+        if (!isConnected || !currentUser ) return;
+
+        send(`/app/conversation/${conversationId}/typing`, { //send typing started event
+            userId: currentUser.id,
+            typing: true
+        });
+
+        if (typingTimoutRef.current) { //clearing existing timeout
+            clearTimeout(typingTimoutRef.current)
+        }
+        // setting timeout to send typing stopped event after 1 second of inactivity
+        typingTimoutRef.current = setTimeout(() => {
+            send(`/app/conversation/${conversationId}/typing`, {
+                userId: currentUser.id,
+                typing: false
+            });
+        }, 1000); // <-- time in miliseconds. Change this to change how long the tying indicator appears for
+    };
+
+    const sendMessage = async () => {
+        if (!newMessage.trim() || !currentUser || !isConnected) return;
+
+        const messageToSend = {
+            senderId: currentUser.id,
+            content: newMessage
+        };
+
+        const success = send(`/app/conversation/${conversationId}/send`, messageToSend);
+        if (success) {
+            setNewMessage('');
+        }
+    };
+
+    const toggleTimestamp = (messageId) => {
+        if (expandedMessageId === messageId) {
+            setExpandedMessageId(null);
+        } else {
+            setExpandedMessageId(messageId);
+        }
+    }
+
+    const viewProfile = () => {
+        if (otherUser?.id) {
+            onViewOtherProfile(otherUser.id);
+        }
+    }
+
+    useEffect(() => {
+        const init = async () => {
+            const countRes = await authFetch(`${backendUrl}/inbox/conversation/${conversationId}/messages/count`);
+            if (countRes.ok) {
+                const count = await countRes.json();
+                const lastPage = Math.max(0, Math.floor((count - 1) / pageSize));
+                setPage(lastPage);
+                fetchMessages({ pageNum: lastPage, replace: true, markAsRead: true });
+            }
+        };
+        if (conversationId) {
+            setMessages([]);
+            setHasMore(true);
+            setIsLoading(false);
+            setPage(null);
+            init();
+        }
+    }, [conversationId]);
 
     useEffect(() => {
         const fetchConversationDetails = async () => {
@@ -51,35 +158,6 @@ function Chat({ conversationId, onViewOtherProfile }) {
         }
     }, [conversationId, currentUser, backendUrl]);
 
-    //separate effect just for getting messages
-    useEffect(() => {
-        //resetting the read marker when conversation changes
-        hasMarkedAsReadRef.current = false;
-
-        const fetchMessages = async () => {
-            try {
-                const response = await authFetch(`${backendUrl}/inbox/conversation/${conversationId}/messages`);
-                if (response.ok) {
-                    const data = await response.json();
-                    setMessages(data);
-                    //only marking as read once per conversation load
-                    if (!hasMarkedAsReadRef.current && currentUser && isConnected) {
-                        markConversationAsRead(conversationId);
-                        hasMarkedAsReadRef.current = true;
-                    }
-                }
-            } catch (error) {
-                console.error("Error fetching messages: ", error);
-            }
-            
-        }
-
-        if(conversationId) {
-            fetchMessages();
-        }
-
-    }, [conversationId, backendUrl, currentUser, isConnected]);
-
     //separate effect for websocket subscription
     useEffect(() => {
         if (!conversationId || !currentUser || !isConnected) return;
@@ -106,85 +184,17 @@ function Chat({ conversationId, onViewOtherProfile }) {
         };
     }, [conversationId, subscribe, currentUser, isConnected]);
 
-    const handleTyping = (e) => {
-        setNewMessage(e.target.value);
-
-        //only sending typing indicator if connected and we have user info
-        if (!isConnected || !currentUser ) return;
-
-        //send typing started event
-        send(`/app/conversation/${conversationId}/typing`, {
-            userId: currentUser.id,
-            typing: true
-        });
-
-        //clearing existing timeout
-        if (typingTimoutRef.current) {
-            clearTimeout(typingTimoutRef.current)
-        }
-
-        // setting timeout to send typong stopped event after 2 seconds of inactivity
-        typingTimoutRef.current = setTimeout(() => {
-            send(`/app/conversation/${conversationId}/typing`, {
-                userId: currentUser.id,
-                typing: false
-            });
-        }, 1000);
-    };
-
-    const sendMessage = async () => {
-        if (!newMessage.trim() || !currentUser || !isConnected) return;
-
-        const messageToSend = {
-            senderId: currentUser.id,
-            content: newMessage
-        };
-
-        const success = send(`/app/conversation/${conversationId}/send`, messageToSend);
-        if (success) {
-            setNewMessage('');
-        }
-        
-    };
-
     useEffect(() => {
-        messageEndRef.current?.scrollIntoView({ behavior: "smooth"});
+        if (!isPaginatingRef.current) {
+            messageEndRef.current?.scrollIntoView({ behavior: "smooth"});
+        }
+        isPaginatingRef.current = false;
     }, [messages, isTyping]);
-
-    const formatTimestamp = (timestamp) => {
-        const date = new Date(timestamp)
-        const day = date.getDate().toString().padStart(2, '0');
-        const month = (date.getMonth() + 1).toString().padStart(2, '0');
-        const year = date.getFullYear();
-        const hours = date.getHours().toString().padStart(2, '0');
-        const minutes = date.getMinutes().toString().padStart(2, '0');
-        return `${day}/${month}/${year} ${hours}:${minutes}`;
-    }
-
-    const toggleTimestamp = (messageId) => {
-        if (expandedMessageId === messageId) {
-            setExpandedMessageId(null);
-        } else {
-            setExpandedMessageId(messageId);
-        }
-    }
-
-    const getProfileImageUrl = () => {
-        return otherUserProfile?.profilePicture ?
-            `${backendUrl}/profile_pictures/${otherUserProfile.profilePicture}` :
-            `${backendUrl}/default.png`;
-    }
-
-    const viewProfile = () => {
-        if (otherUser?.id) {
-            onViewOtherProfile(otherUser.id);
-        }
-    }
 
     return (
         <div className='chat'>
             <div className='chat-profile-container' onClick={viewProfile} >
-                <img className='chat-profile-pic' src={getProfileImageUrl()} alt='profile-pic'/>
+                <img className='chat-profile-pic' src={getProfileImageUrl(otherUserProfile, backendUrl)} alt='profile-pic'/>
                 <div >
                     <span className='chat-profile-name'>{otherUser?.username || 'Loading...'}</span>
                     {otherUser && <StatusIndicator userId={otherUser.id} className='status-indicator' />}
@@ -192,6 +202,18 @@ function Chat({ conversationId, onViewOtherProfile }) {
             </div>
 
             <div className='chat-messages'>
+                {hasMore && (
+                    <div className="load-more-container">
+                        <button
+                            className="load-more-button"
+                            onClick={loadEarlierMessages}
+                            disabled={isLoading}
+                        >
+                            {isLoading ? "Loading..." : "Load earlier messages"}
+                        </button>
+                    </div>
+                )}
+
                 {messages.map((msg, index) => (
                     <div 
                         key={index} title={formatTimestamp(msg.timestamp)} 

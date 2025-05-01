@@ -12,6 +12,9 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 
 @Service
@@ -72,8 +75,21 @@ public class MessageService {
         Conversation conversation = conversationRepository.findById(conversationId).orElseThrow(() -> new IllegalArgumentException("Conversation not found"));
 
         List<Message> messages = messageRepository.findByConversationOrderByTimestampAsc(conversation);
-        List<MessageDTO> messageDTOList = new ArrayList<>();
 
+        return convertToMessageDTOs(messages);
+    }
+
+    public List<MessageDTO> getMessages(Long conversationId, int page, int size) {
+        Conversation conversation = conversationRepository.findById(conversationId).orElseThrow(() -> new IllegalArgumentException("Conversation not found"));
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by("timestamp").ascending());
+
+        List<Message> messages = messageRepository.findByConversationOrderByTimestampAsc(conversation, pageable);
+        return convertToMessageDTOs(messages);
+    }
+
+    private List<MessageDTO> convertToMessageDTOs(List<Message> messages) {
+        List<MessageDTO> messageDTOList = new ArrayList<>();
         for (Message message : messages) {
             MessageDTO messageDTO = new MessageDTO();
             messageDTO.setSenderId(message.getSender().getId());
@@ -81,7 +97,6 @@ public class MessageService {
             messageDTO.setTimestamp(message.getTimestamp());
             messageDTOList.add(messageDTO);
         }
-
         return messageDTOList;
     }
 

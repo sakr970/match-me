@@ -180,6 +180,32 @@
   60%, 100% { content: "..."; }
 }
 
+.chat .load-more-container {
+  display: flex;
+  justify-content: center;
+  padding: 10px 0;
+}
+
+.chat .load-more-button {
+  background-color: #f0f2f5;
+  border: none;
+  border-radius: 18px;
+  color: #1877f2;
+  cursor: pointer;
+  font-weight: 500;
+  padding: 8px 16px;
+  transition: background-color 0.2s;
+}
+
+.chat .load-more-button:hover {
+  background-color: #e4e6eb;
+}
+
+.chat .load-more-button:disabled {
+  color: #8a8d91;
+  cursor: not-allowed;
+}
+
 @media (max-width: 768px) {
   .chat {
     max-width: 95%;
