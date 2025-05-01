@@ -131,7 +131,6 @@ public class ConnectionService {
   public void generateRecommendations(User user) {
     List<User> allUsers = userRepository.findAll();
     for (User other : allUsers) {
-      System.out.println("Checking for connection with user " + user.getId() + " and user " + other.getId());
       if (other.getId() == user.getId()) {
         continue; // Skip self
       }
@@ -149,7 +148,7 @@ public class ConnectionService {
           user.getLatitude(),
           user.getLongitude(),
           other.getLatitude(),
-          other.getLatitude());
+          other.getLongitude());
 
       if (optionalConnection.isPresent()) {
         Connection existing = optionalConnection.get();
