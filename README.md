@@ -140,7 +140,7 @@ After launching the app:
 
 ### 🧾 Profile
 
-- Customize your bio, interests, profile picture, and location preferences
+- Customize your bio, interests, profile picture, and location and radius preferences
 - Required to access recommendations
 
 ---
@@ -148,7 +148,10 @@ After launching the app:
 ### 💬 Chat
 
 - Communicate in real-time with users you are matched with
+- Inbox is order by latest
+- Notification for unread messages
 - Typing and unread message indicators are visible
+- Pagination for 50 messages
 
 ---
 
@@ -156,11 +159,11 @@ After launching the app:
 
 - **Recommendations**  
   View your top 5 best matches based on bio and proximity.  
-  You can view profiles and choose to **Connect** or **Reject**.
+  You can view profiles and choose to **Connect** or **Ignore**.
 
 - **Outstanding**  
   See connection requests from other users.  
-  You can **Accept** or **Reject** these requests.
+  You can **Accept** or **Ignore** these requests.
 
 - **Connections**  
   Your list of confirmed matches.  
@@ -168,7 +171,7 @@ After launching the app:
   ![Connections Tab](image-2.png)
 
 > ⚠️ **Note:** You must complete your profile to begin receiving recommendations.  
-> ❌ Once a user is **rejected** or **disconnected**, they will no longer be shown again.
+> ❌ Once a user is **Ignored** or **disconnected**, they will no longer be shown again.
 
 ### API Endpoints
 
