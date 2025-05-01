@@ -140,7 +140,13 @@ function Profile() {
       });
 
       if (response.ok) {
-        fetchUserData();
+        // fetchuserdata() with delay
+        setTimeout(
+          () => {
+            fetchUserData();
+          },
+          1000
+        );
         document
           .getElementById("profile")
           .scrollIntoView({ behavior: "smooth" });
