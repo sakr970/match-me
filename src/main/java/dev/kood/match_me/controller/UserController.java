@@ -278,18 +278,19 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null); // 401 Unauthorized
         }
 
-        User user = userService.getUserByEmail(email);
+        User currentUser = userService.getUserByEmail(email);
+        User targetUser;
         try {
-            user = userService.getUserById(id);
+            targetUser = userService.getUserById(id);
         } catch (ResourceNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // when other is not in db
         }
 
-        if (!connectionService.canViewUser(user, id)) {
+        if (!connectionService.canViewUser(currentUser, id)) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // Hidden if exists but no access
         }
 
-        UsersProfileDTO usersProfileDTO = new UsersProfileDTO(user.getId(), user.getBio());
+        UsersProfileDTO usersProfileDTO = new UsersProfileDTO(targetUser.getId(), targetUser.getBio());
         return ResponseEntity.ok(usersProfileDTO);
     }
 
@@ -303,18 +304,19 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null); // 401 Unauthorized
         }
 
-        User user = userService.getUserByEmail(email);
+        User currentUser = userService.getUserByEmail(email);
+        User targetUser;
         try {
-            user = userService.getUserById(id);
+            targetUser = userService.getUserById(id);
         } catch (ResourceNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // when other is not in db
         }
 
-        if (!connectionService.canViewUser(user, id)) {
+        if (!connectionService.canViewUser(currentUser, id)) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // Hidden if exists but no access
         }
 
-        UsersBioDTO usersBioDTO = new UsersBioDTO(user.getId(), user.getLikes());
+        UsersBioDTO usersBioDTO = new UsersBioDTO(targetUser.getId(), targetUser.getLikes());
 
         return ResponseEntity.ok(usersBioDTO);
     }
@@ -329,18 +331,18 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null); // 401 Unauthorized
         }
 
-        User user = userService.getUserByEmail(email);
+        User currentUser = userService.getUserByEmail(email);
+        User targetUser;
         try {
-            user = userService.getUserById(id);
+            targetUser = userService.getUserById(id);
         } catch (ResourceNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // when other is not in db
         }
 
-        if (!connectionService.canViewUser(user, id)) {
+        if (!connectionService.canViewUser(currentUser, id)) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // Hidden if exists but no access
         }
-        UsersLocationDTO usersLocationDTO = new UsersLocationDTO(user.getId(), user.getCity(), user.getLongitude(),
-                user.getLatitude(), user.getRadius());
+        UsersLocationDTO usersLocationDTO = new UsersLocationDTO(targetUser.getId(), targetUser.getCity(), targetUser.getLongitude(), targetUser.getLatitude(), targetUser.getRadius());
 
         return ResponseEntity.ok(usersLocationDTO);
     }
