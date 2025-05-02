@@ -75,7 +75,6 @@ public class UserController {
     public ResponseEntity<?> updateUser(
             @RequestHeader("Authorization") String token,
             @RequestParam(value = "file", required = false) MultipartFile file,
-            @RequestParam(value = "deleteProfilePicture", required = false) Boolean deleteProfilePicture,
             @RequestParam(value = "likes", required = false) List<String> likes,
             @RequestParam(value = "bio", required = false) String bio,
             @RequestParam(value = "location", required = false) String location,
@@ -99,14 +98,7 @@ public class UserController {
             }
 
             // Save new profile picture if provided
-            if (deleteProfilePicture != null && deleteProfilePicture) {
-                String oldProfilePicture = user.getProfilePicture();
-                if (oldProfilePicture != null) {
-                    System.out.println("Deleting old profile picture: " + oldProfilePicture);
-                    userService.deleteImage(oldProfilePicture);
-                }
-                user.setProfilePicture(null);
-            } else if (file != null && !file.isEmpty()) {
+            if (file != null && !file.isEmpty()) {
                 String oldProfilePicture = user.getProfilePicture();
                 if (oldProfilePicture != null) {
                     System.out.println("Deleting old profile picture: " + oldProfilePicture);
@@ -114,6 +106,13 @@ public class UserController {
                 }
                 String imagePath = userService.saveImage(file);
                 user.setProfilePicture(imagePath);
+            } else {
+                String oldProfilePicture = user.getProfilePicture();
+                if (oldProfilePicture != null) {
+                    System.out.println("Deleting old profile picture: " + oldProfilePicture);
+                    userService.deleteImage(oldProfilePicture);
+                }
+                user.setProfilePicture(null);
             }
 
             // Update username if provided

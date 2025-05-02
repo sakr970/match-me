@@ -34,60 +34,42 @@ function Profile() {
   const fetchUserData = useCallback(async () => {
     try {
       const mainData = await authFetch(`${backendUrl}/users/me`);
-      if (mainData.status === 401) { // only redirect if unauthorized
+      const profileData = await authFetch(`${backendUrl}/users/me/profile`);
+      const bioData = await authFetch(`${backendUrl}/users/me/bio`);
+      const locationData = await authFetch(`${backendUrl}/users/me/location`);
+      const main = await mainData.json();
+      const profile = await profileData.json();
+      const bio = await bioData.json();
+      const location = await locationData.json();
+      const userData = {
+        ...main,
+        ...profile,
+        ...bio,
+        ...location,
+      };
+      if (!mainData.ok) {
         console.log("Unauthorized or expired token. Redirecting to login.");
         localStorage.removeItem("token");
         navigate("/signin");
         return;
       }
-
-      let userData = {};
-
-      if (mainData.ok) {
-        const main = await mainData.json();
-        userData = { ...userData, ...main};
+      setUser(userData);
+      console.log("User data fetched:", userData);
+      if (userData.likes?.length > 0) {
+        setSelectedFood(userData.likes[0] || "");
+        setSelectedSport(userData.likes[1] || "");
+        setSelectedMovie(userData.likes[2] || "");
+        setSelectedMusic(userData.likes[3] || "");
+        setSelectedAnimal(userData.likes[4] || "");
+        setSelectedVacation(userData.likes[5] || "");
+        setSelectedSeason(userData.likes[6] || "");
+        setSelectedCar(userData.likes[7] || "");
+        setSelectedPet(userData.likes[8] || "");
+        setSelectedBeverage(userData.likes[9] || "");
       }
-
-      const profileData = await authFetch(`${backendUrl}/users/me/profile`);
-      if (profileData.ok) {
-        const profile = await profileData.json();
-        userData = { ...userData, ...profile};
-      }
-
-      const bioData = await authFetch(`${backendUrl}/users/me/bio`);
-      if (bioData.ok) {
-        const bio = await bioData.json();
-        userData = { ...userData, ...bio };
-      }
-
-      const locationData = await authFetch(`${backendUrl}/users/me/location`);
-      if (locationData.ok) {
-        const location = await locationData.json();
-        userData = { ...userData, ...location};
-      }
-      
-      if (Object.keys(userData).length > 0) { //only set user if we have at least some data
-        setUser(userData);
-        console.log("User data fetched:", userData);
-
-        if (userData.likes?.length > 0) {
-          setSelectedFood(userData.likes[0] || "");
-          setSelectedSport(userData.likes[1] || "");
-          setSelectedMovie(userData.likes[2] || "");
-          setSelectedMusic(userData.likes[3] || "");
-          setSelectedAnimal(userData.likes[4] || "");
-          setSelectedVacation(userData.likes[5] || "");
-          setSelectedSeason(userData.likes[6] || "");
-          setSelectedCar(userData.likes[7] || "");
-          setSelectedPet(userData.likes[8] || "");
-          setSelectedBeverage(userData.likes[9] || "");
-        }
-
-        setBio(userData.bio || "");
-        setPreview(userData.profilePicture ? `${backendUrl}/profile_pictures/${userData.profilePicture}` : null);
-        setRadius(userData.radius || 1000);
-      }
-
+      setBio(userData.bio || "");
+      setPreview(userData.profilePicture ? `${backendUrl}/profile_pictures/${userData.profilePicture}` : null);
+      setRadius(userData.radius || 1000);
     } catch (error) {
       console.error("Error fetching user data:", error);
     }
@@ -120,7 +102,6 @@ function Profile() {
     const interval = setInterval(fetchLocation, 10000);
     return () => clearInterval(interval);
   }, []);
-
   const handleEditProfile = async () => {
     const likes = [
       selectedFood,
@@ -144,23 +125,13 @@ function Profile() {
       });
       return;
     }
-    
-    likes.forEach((like) => {
-      formData.append("likes", like);
-    });
-
+    formData.append("likes", likes);
     formData.append("bio", bio);
     formData.append("location", location);
     formData.append("latitude", latitude);
     formData.append("longitude", longitude);
-
-    if(file) {
-      formData.append("file", file);
-    } else if (preview === `${backendUrl}/default.png`) {
-      formData.append("deleteProfilePicture", "true");
-    }
+    formData.append("file", file);
     formData.append("radius", radius);
-
     try {
       const response = await fetch(`${backendUrl}/users/update`, {
         method: "PUT",
@@ -179,15 +150,11 @@ function Profile() {
         document
           .getElementById("profile")
           .scrollIntoView({ behavior: "smooth" });
-      } else {
-        const e = await response.text();
-        console.error("Error updating profile: ", e);
       }
     } catch (error) {
       console.error("Error updating profile:", error);
     }
   };
-
   const cityOptions = [
     { id: 1, name: 'Tartu', latitude: 58.3789, longitude: 26.7183 },
     { id: 2, name: 'Tallinn', latitude: 59.4370, longitude: 24.7536 },
@@ -279,7 +246,7 @@ function Profile() {
               ))}
             </select>
           </fieldset>
-          <button onClick={handleEditProfile}>Save changes</button>
+          <button onClick={handleEditProfile}>Edit Profile</button>
         </section>
       </div>
     </div>
