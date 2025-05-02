@@ -252,18 +252,19 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null); // 401 Unauthorized
         }
 
-        User user = userService.getUserByEmail(email);
+        User currentUser = userService.getUserByEmail(email);
+        User targetUser;
         try {
-            user = userService.getUserById(id);
+            targetUser = userService.getUserById(id);
         } catch (ResourceNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // when other is not in db
         }
 
-        if (!connectionService.canViewUser(user, id)) {
+        if (!connectionService.canViewUser(currentUser, id)) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // Hidden if exists but no access
         }
 
-        UsersDTO usersDTO = new UsersDTO(user.getId(), user.getUsername(), user.getProfilePicture());
+        UsersDTO usersDTO = new UsersDTO(targetUser.getId(), targetUser.getUsername(), targetUser.getProfilePicture());
         return ResponseEntity.ok(usersDTO);
     }
 
