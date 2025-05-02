@@ -156,6 +156,8 @@ function Profile() {
 
     if(file) {
       formData.append("file", file);
+    } else if (preview === `${backendUrl}/default.png`) {
+      formData.append("deleteProfilePicture", "true");
     }
     formData.append("radius", radius);
 
