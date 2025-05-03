@@ -143,7 +143,7 @@ After launching the app:
 - Customize your bio, interests, profile picture, and location and radius preferences
 - Current location is fetched through browser ip. you have option to change other city.
 - Required to access recommendations
-  ![alt text](guide/image-4.png)
+  ![Profile tab](guide/image-4.png)
 
 ---
 
@@ -153,12 +153,12 @@ After launching the app:
 - Inbox is order by latest
 - Notification for unread messages
 
-  ![alt text](guide/image-5.png)
+  ![Inbox tab](guide/image-5.png)
 
 - Typing and unread message indicators are visible
 - Pagination for 50 messages
 
-  ![alt text](guide/image-6.png)
+  ![Chat view](guide/image-6.png)
 
 ---
 
