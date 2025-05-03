@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import "../styles/Login.css";
 import { useNavigate } from "react-router-dom";
 import { backendUrl } from "../config.js";
+import Swal from "sweetalert2";
 
 function SignIn() {
   const [email, setEmail] = useState("");
@@ -39,11 +40,21 @@ function SignIn() {
       const result = await response.json();
 
       if (!response.ok) {
-        alert(`Error: ${result.message || result}`);
+        await Swal.fire({
+          icon: "error",
+          title: isSignUp ? "Sign Up Failed" : "Sign In Failed",
+          text: result.message || "An error occurred. Please try again.",
+        });
       } else {
+        await Swal.fire({
+          icon: "success",
+          title: isSignUp ? "Sign Up Successful" : "Sign In Successful",
+          text: isSignUp ? "You can now sign in." : "Welcome back!",
+          confirmButtonColor: "#3085d6",
+        });
         if (result.token) {
           localStorage.setItem("token", result.token);
-          window.dispatchEvent(new Event('tokenUpdated')); //custom dispatch event meant to establish websocket connection upon a token being added to localStorage
+          window.dispatchEvent(new Event("tokenUpdated")); //custom dispatch event meant to establish websocket connection upon a token being added to localStorage
         }
         console.log(`Success: ${result.message || "Operation successful"}`);
         navigate("/home");
@@ -53,7 +64,11 @@ function SignIn() {
       }
     } catch (error) {
       console.error("Error:", error);
-      alert("An error occurred. Please try again.");
+      await Swal.fire({
+        icon: "error",
+        title: "Network Error",
+        text: "Something went wrong. Please check your connection and try again.",
+      });
     }
   };
 
