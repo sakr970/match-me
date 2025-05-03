@@ -141,7 +141,9 @@ After launching the app:
 ### 🧾 Profile
 
 - Customize your bio, interests, profile picture, and location and radius preferences
+- Current location is fetched through browser ip. you have option to change other city.
 - Required to access recommendations
+  ![alt text](image-4.png)
 
 ---
 
@@ -150,8 +152,10 @@ After launching the app:
 - Communicate in real-time with users you are matched with
 - Inbox is order by latest
 - Notification for unread messages
+  ![alt text](image-5.png)
 - Typing and unread message indicators are visible
 - Pagination for 50 messages
+  ![alt text](image-6.png)
 
 ---
 
