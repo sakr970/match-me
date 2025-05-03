@@ -116,13 +116,13 @@ Restart the backend to trigger user generation.
 After launching the app:
 
 1. You're welcomed with a landing page.  
-   ![Welcome Page](image.png)
+   ![Welcome Page](guide/image.png)
 
 2. From there, you can sign in or register a new account.  
-   ![Sign In](image-1.png)
+   ![Sign In](guide/image-1.png)
 
 3. Registration requires a valid email, username, and password.  
-   ![Register](image-3.png)
+   ![Register](guide/image-3.png)
 
 4. After signing in, you’ll be redirected to your **Profile** page to complete your information.
 
@@ -143,7 +143,7 @@ After launching the app:
 - Customize your bio, interests, profile picture, and location and radius preferences
 - Current location is fetched through browser ip. you have option to change other city.
 - Required to access recommendations
-  ![alt text](image-4.png)
+  ![alt text](guide/image-4.png)
 
 ---
 
@@ -152,10 +152,13 @@ After launching the app:
 - Communicate in real-time with users you are matched with
 - Inbox is order by latest
 - Notification for unread messages
-  ![alt text](image-5.png)
+
+  ![alt text](guide/image-5.png)
+
 - Typing and unread message indicators are visible
 - Pagination for 50 messages
-  ![alt text](image-6.png)
+
+  ![alt text](guide/image-6.png)
 
 ---
 
@@ -172,7 +175,7 @@ After launching the app:
 - **Connections**  
   Your list of confirmed matches.  
   You can view their profiles and choose to **Disconnect**.  
-  ![Connections Tab](image-2.png)
+  ![Connections Tab](guide/image-2.png)
 
 > ⚠️ **Note:** You must complete your profile to begin receiving recommendations.  
 > ❌ Once a user is **Ignored** or **disconnected**, they will no longer be shown again.
