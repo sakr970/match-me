@@ -252,8 +252,9 @@ public class UserController {
         }
 
         User user = userService.getUserByEmail(email);
+        User otheruser;
         try {
-            user = userService.getUserById(id);
+            otheruser = userService.getUserById(id);
         } catch (ResourceNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // when other is not in db
         }
@@ -262,7 +263,7 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // Hidden if exists but no access
         }
 
-        UsersDTO usersDTO = new UsersDTO(user.getId(), user.getUsername(), user.getProfilePicture());
+        UsersDTO usersDTO = new UsersDTO(otheruser.getId(), otheruser.getUsername(), otheruser.getProfilePicture());
         return ResponseEntity.ok(usersDTO);
     }
 
@@ -277,8 +278,9 @@ public class UserController {
         }
 
         User user = userService.getUserByEmail(email);
+        User otheruser;
         try {
-            user = userService.getUserById(id);
+            otheruser = userService.getUserById(id);
         } catch (ResourceNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // when other is not in db
         }
@@ -287,7 +289,7 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // Hidden if exists but no access
         }
 
-        UsersProfileDTO usersProfileDTO = new UsersProfileDTO(user.getId(), user.getBio());
+        UsersProfileDTO usersProfileDTO = new UsersProfileDTO(otheruser.getId(), otheruser.getBio());
         return ResponseEntity.ok(usersProfileDTO);
     }
 
@@ -302,8 +304,9 @@ public class UserController {
         }
 
         User user = userService.getUserByEmail(email);
+        User otheruser;
         try {
-            user = userService.getUserById(id);
+            otheruser = userService.getUserById(id);
         } catch (ResourceNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // when other is not in db
         }
@@ -312,7 +315,7 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // Hidden if exists but no access
         }
 
-        UsersBioDTO usersBioDTO = new UsersBioDTO(user.getId(), user.getLikes());
+        UsersBioDTO usersBioDTO = new UsersBioDTO(otheruser.getId(), otheruser.getLikes());
 
         return ResponseEntity.ok(usersBioDTO);
     }
@@ -328,8 +331,9 @@ public class UserController {
         }
 
         User user = userService.getUserByEmail(email);
+        User otheruser;
         try {
-            user = userService.getUserById(id);
+            otheruser = userService.getUserById(id);
         } catch (ResourceNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // when other is not in db
         }
@@ -337,8 +341,8 @@ public class UserController {
         if (!connectionService.canViewUser(user, id)) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // Hidden if exists but no access
         }
-        UsersLocationDTO usersLocationDTO = new UsersLocationDTO(user.getId(), user.getCity(), user.getLongitude(),
-                user.getLatitude(), user.getRadius());
+        UsersLocationDTO usersLocationDTO = new UsersLocationDTO(otheruser.getId(), otheruser.getCity(), otheruser.getLongitude(),
+                otheruser.getLatitude(), otheruser.getRadius());
 
         return ResponseEntity.ok(usersLocationDTO);
     }
