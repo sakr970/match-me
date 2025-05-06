@@ -106,13 +106,6 @@ public class UserController {
                 }
                 String imagePath = userService.saveImage(file);
                 user.setProfilePicture(imagePath);
-            } else {
-                String oldProfilePicture = user.getProfilePicture();
-                if (oldProfilePicture != null) {
-                    System.out.println("Deleting old profile picture: " + oldProfilePicture);
-                    userService.deleteImage(oldProfilePicture);
-                }
-                user.setProfilePicture(null);
             }
 
             // Update username if provided
