@@ -259,7 +259,7 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // when other is not in db
         }
 
-        if (!connectionService.canViewUser(user, id)) {
+        if (!connectionService.canViewUser(currentUser, id)) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // Hidden if exists but no access
         }
 
@@ -285,7 +285,7 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // when other is not in db
         }
 
-        if (!connectionService.canViewUser(user, id)) {
+        if (!connectionService.canViewUser(currentUser, id)) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // Hidden if exists but no access
         }
 
@@ -311,7 +311,7 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // when other is not in db
         }
 
-        if (!connectionService.canViewUser(user, id)) {
+        if (!connectionService.canViewUser(currentUser, id)) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // Hidden if exists but no access
         }
 
@@ -338,7 +338,7 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // when other is not in db
         }
 
-        if (!connectionService.canViewUser(user, id)) {
+        if (!connectionService.canViewUser(currentUser, id)) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // Hidden if exists but no access
         }
         UsersLocationDTO usersLocationDTO = new UsersLocationDTO(otheruser.getId(), otheruser.getCity(), otheruser.getLongitude(),

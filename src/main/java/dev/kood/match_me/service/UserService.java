@@ -10,11 +10,17 @@ import java.util.UUID;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import dev.kood.match_me.entities.User;
 import dev.kood.match_me.exception.ResourceNotFoundException;
 import dev.kood.match_me.repository.UserRepository;
+import dev.kood.match_me.entities.Connection;
+import dev.kood.match_me.entities.Conversation;
+import dev.kood.match_me.repository.ConnectionRepository;
+import dev.kood.match_me.repository.ConversationRepository;
+import dev.kood.match_me.repository.MessageRepository;
 
 @Service
 public class UserService {
@@ -22,12 +28,18 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final ConnectionService connectionService;
+    private final ConnectionRepository connectionRepository;
+    private final ConversationRepository conversationRepository;
+    private final MessageRepository messageRepository;
 
     public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder,
-            ConnectionService connectionService) {
+            ConnectionService connectionService, ConnectionRepository connectionRepository, ConversationRepository conversationRepository, MessageRepository messageRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.connectionService = connectionService;
+        this.connectionRepository = connectionRepository;
+        this.conversationRepository = conversationRepository;
+        this.messageRepository = messageRepository;
     }
 
     // Register a new user
@@ -67,10 +79,27 @@ public class UserService {
         return userRepository.findAll();
     }
 
+    @Transactional
     public boolean deleteUser(Long id) {
-        Optional<User> user = userRepository.findById(id);
-        if (user.isPresent()) {
-            userRepository.deleteById(id);
+        Optional<User> userOpt = userRepository.findById(id);
+        if (userOpt.isPresent()) {
+            User user = userOpt.get();
+
+            //deleting connections with this user
+            List<Connection> connections = connectionRepository.findAllByUser(user);
+            connectionRepository.deleteAll(connections);
+
+            //finding all conversations with this user
+            List<Conversation> user1Conversations = conversationRepository.findByUser1(user);
+            List<Conversation> user2Conversations = conversationRepository.findByUser2(user);
+
+            user1Conversations.addAll(user2Conversations); // combining both lists
+            for (Conversation conversation : user1Conversations) {
+                messageRepository.deleteAll(conversation.getMessages()); //deleting all messages in the conversation
+                conversationRepository.delete(conversation); //deleting the conversation
+            }
+
+            userRepository.delete(user); // deleting the user
             return true;
         }
         return false;
