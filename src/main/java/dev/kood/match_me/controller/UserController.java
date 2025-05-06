@@ -1,4 +1,5 @@
 package dev.kood.match_me.controller;
+
 import dev.kood.match_me.DTO.*;
 import dev.kood.match_me.configuration.JwtUtil;
 import dev.kood.match_me.entities.User;
@@ -97,21 +98,16 @@ public class UserController {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
             }
 
+            String oldProfilePicture = user.getProfilePicture();
             // Save new profile picture if provided
             if (file != null && !file.isEmpty()) {
-                String oldProfilePicture = user.getProfilePicture();
                 if (oldProfilePicture != null) {
-                    System.out.println("Deleting old profile picture: " + oldProfilePicture);
                     userService.deleteImage(oldProfilePicture);
                 }
                 String imagePath = userService.saveImage(file);
                 user.setProfilePicture(imagePath);
-            } else {
-                String oldProfilePicture = user.getProfilePicture();
-                if (oldProfilePicture != null) {
-                    System.out.println("Deleting old profile picture: " + oldProfilePicture);
-                    userService.deleteImage(oldProfilePicture);
-                }
+            } else if (file == null) {
+                userService.deleteImage(oldProfilePicture);
                 user.setProfilePicture(null);
             }
 
@@ -230,15 +226,6 @@ public class UserController {
                 user.getLatitude(), user.getRadius());
 
         return ResponseEntity.ok(usersLocationDTO);
-    }
-
-    @GetMapping("/all")
-    public List<UserDTO> getAllUsers() {
-        return userService.getAllUsers().stream()
-                .map(user -> new UserDTO(user.getId(), user.getEmail(), user.getUsername(), user.getLikes(),
-                        user.getProfilePicture(), user.getBio(), user.getCity(), user.getRadius(), user.getLatitude(),
-                        user.getLongitude()))
-                .toList();
     }
 
     @GetMapping("/{id}")
