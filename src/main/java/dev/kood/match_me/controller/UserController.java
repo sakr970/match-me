@@ -97,15 +97,19 @@ public class UserController {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
             }
 
+            String oldProfilePicture = user.getProfilePicture();
             // Save new profile picture if provided
             if (file != null && !file.isEmpty()) {
-                String oldProfilePicture = user.getProfilePicture();
                 if (oldProfilePicture != null) {
-                    System.out.println("Deleting old profile picture: " + oldProfilePicture);
                     userService.deleteImage(oldProfilePicture);
                 }
                 String imagePath = userService.saveImage(file);
                 user.setProfilePicture(imagePath);
+            } else if (file == null) {
+                if (oldProfilePicture != null) {
+                    userService.deleteImage(oldProfilePicture);
+                }
+                user.setProfilePicture(null);
             }
 
             // Update username if provided
