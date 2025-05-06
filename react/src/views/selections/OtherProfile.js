@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { authFetch } from "../../auth/authFetch";
 import { backendUrl } from "../../config";
 import "../../styles/OtherProfile.css";
+import StatusIndicator from "./messaging/StatusIndicator";
 
 const OtherProfile = ({ userId, onBack, onOpenChat }) => {
   const [userData, setUserData] = useState(null);
@@ -70,6 +71,7 @@ const OtherProfile = ({ userId, onBack, onOpenChat }) => {
           <b>Username:</b>
           <br />
           {userData.username}
+          <StatusIndicator userId={userId} />
         </div>
 
         <div id="bio">
