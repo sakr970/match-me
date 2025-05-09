@@ -64,9 +64,21 @@ public class ConnectionService {
   }
 
   public List<ConnectionDTO> getRecommendationDTO(User currentUser) {
-    List<ConnectionDTO> recommendations = getPendingRecommendation(currentUser)
+   return getPendingRecommendation(currentUser)
         .stream()
         .sorted((c1, c2) -> {
+          User other1 = c1.getUser1().getId().equals(currentUser.getId()) ? c1.getUser2() : c1.getUser1();
+          User other2 = c2.getUser1().getId().equals(currentUser.getId()) ? c2.getUser2() : c2.getUser1();
+
+          //checking preferred likes first
+          boolean other1HasTargetLike = hasPreferredLike(currentUser, other1);
+          boolean other2HasTargetLike = hasPreferredLike(currentUser, other2);
+
+          if (other1HasTargetLike && !other2HasTargetLike) return -1;
+          if (!other1HasTargetLike && other2HasTargetLike) return 1;
+
+          //if both or neither have the target like in their likes, sorting by matching score and distance
+
           int comp = Integer.compare(c2.getMatchingScore(), c1.getMatchingScore());
           if (comp == 0)
             comp = Double.compare(c1.getDistance(), c2.getDistance());
@@ -75,7 +87,14 @@ public class ConnectionService {
         .limit(10) // limit to 10 users only
         .map(c -> toDTO(currentUser, c))
         .collect(Collectors.toList());
-    return recommendations;
+  }
+
+  private boolean hasPreferredLike(User currentUser, User otherUser) {
+    if (currentUser.getTargetLike() == null || currentUser.getTargetLike().isEmpty()) {
+      return false;
+    }
+
+    return otherUser.getLikes() != null && otherUser.getLikes().contains(currentUser.getTargetLike());
   }
 
   public List<Connection> getOutstandRecommendationForUser(User user) {

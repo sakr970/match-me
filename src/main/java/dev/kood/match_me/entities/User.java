@@ -29,6 +29,7 @@ public class User {
     private Double longitude;
     private Double latitude;
     private Double radius;
+    private String targetLike;
 
     @Transient
     private OnlineStatus onlineStatus = OnlineStatus.OFFLINE;   
