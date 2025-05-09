@@ -167,7 +167,7 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // when other is not in db
         }
 
-        UsersDTO usersDTO = new UsersDTO(user.getId(), user.getEmail(), user.getUsername(), user.getProfilePicture());
+        UsersDTO usersDTO = new UsersDTO(user.getId(), user.getEmail(), user.getUsername(), user.getProfilePicture(), user.getTargetLike());
 
         return ResponseEntity.ok(usersDTO);
     }

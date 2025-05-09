@@ -50,13 +50,11 @@ function Profile() {
         ...location,
       };
       if (!mainData.ok) {
-        console.log("Unauthorized or expired token. Redirecting to login.");
         localStorage.removeItem("token");
         navigate("/signin");
         return;
       }
       setUser(userData);
-      console.log("User data fetched:", userData);
       if (userData.likes?.length > 0) {
         setSelectedFood(userData.likes[0] || "");
         setSelectedSport(userData.likes[1] || "");
@@ -68,7 +66,18 @@ function Profile() {
         setSelectedCar(userData.likes[7] || "");
         setSelectedPet(userData.likes[8] || "");
         setSelectedBeverage(userData.likes[9] || "");
+        setTargetLike(userData.targetLike || "");
       }
+
+      if (userData.targetLIke) {
+        for (const category of bioOptions) {
+          if (category.options.includes(userData.targetLike)) {
+            setSelectedCategory(category.name);
+            break;
+          }
+        }
+      }
+
       setBio(userData.bio || "");
       setPreview(userData.profilePicture ? `${backendUrl}/profile_pictures/${userData.profilePicture}` : null);
       setRadius(userData.radius || 1000);
@@ -80,21 +89,6 @@ function Profile() {
   useEffect(() => {
     fetchUserData();
   }, [fetchUserData]);
-
-  useEffect(() => {
-    if (user) {
-      if (user.targetLike) {
-        setTargetLike(user.targetLike);
-      }
-
-      for (const category of bioOptions) {
-        if (category.options.includes(user.targetLike)) {
-          setSelectedCategory(category.name);
-          break;
-        }
-      }
-    }
-  }, [user]);
 
   useEffect(() => {
     if (ipData && !location) {
@@ -279,7 +273,6 @@ function Profile() {
                 const selectedValue = e.target.value;
 
                 if (selectedValue === "") {
-                  console.log("Using IP data:", ipData.city);
                   setLocation(ipData.city);
                   setLatitude(ipData.latitude);
                   setLongitude(ipData.longitude);
