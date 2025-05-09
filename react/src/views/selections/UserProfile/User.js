@@ -1,5 +1,20 @@
 import { backendUrl } from "../../../config";
+import { bioOptions } from "./Options";
+
 function User({ user, location }) {
+
+    const findCategory = (targetLike) => {
+        for (const category of bioOptions) {
+            if (category.options.includes(targetLike)) {
+                return category.name;
+            }
+            
+        }
+        return null;
+    }
+    
+    const targetCategory = user?.targetLike ? findCategory(user.targetLike) : null;
+
     return (
         user ? (
             <div id="data">
@@ -12,7 +27,10 @@ function User({ user, location }) {
                 <div id="likes"><b>Likes:</b> {user.likes?.join(", ") || "I have likes?"}</div>
                 {user.targetLike && (
                     <div id="preferences">
-                        <b>Looking for:</b> Someone who's favorite {user.selectedCategory} is {user.targetLike}
+                        <b>Looking for: </b> {user.targetLike
+                         ? `Someone whose ${targetCategory.toLocaleLowerCase()} is ${user.targetLike}`
+                         : "No specific preference"}
+                         
                     </div>
                 )}
                 <div id="location">
