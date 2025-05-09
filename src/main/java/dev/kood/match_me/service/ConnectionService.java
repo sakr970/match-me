@@ -1,5 +1,7 @@
 package dev.kood.match_me.service;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -64,29 +66,45 @@ public class ConnectionService {
   }
 
   public List<ConnectionDTO> getRecommendationDTO(User currentUser) {
-   return getPendingRecommendation(currentUser)
-        .stream()
-        .sorted((c1, c2) -> {
-          User other1 = c1.getUser1().getId().equals(currentUser.getId()) ? c1.getUser2() : c1.getUser1();
-          User other2 = c2.getUser1().getId().equals(currentUser.getId()) ? c2.getUser2() : c2.getUser1();
+    List<Connection> connections = getPendingRecommendation(currentUser);
 
-          //checking preferred likes first
-          boolean other1HasTargetLike = hasPreferredLike(currentUser, other1);
-          boolean other2HasTargetLike = hasPreferredLike(currentUser, other2);
+    //seperating into two groups
+    List<Connection> withTargetLike = new ArrayList<>();
+    List<Connection> withoutTargetLike = new ArrayList<>();
 
-          if (other1HasTargetLike && !other2HasTargetLike) return -1;
-          if (!other1HasTargetLike && other2HasTargetLike) return 1;
+    for (Connection connection : connections) {
+      User otherUser = connection.getUser1().getId().equals(currentUser.getId())
+        ? connection.getUser2()
+        : connection.getUser1();
 
-          //if both or neither have the target like in their likes, sorting by matching score and distance
+      if (hasPreferredLike(currentUser, otherUser)) {
+        withTargetLike.add(connection);
+      } else {
+        withTargetLike.add(connection);
+      }
+    }
 
-          int comp = Integer.compare(c2.getMatchingScore(), c1.getMatchingScore());
-          if (comp == 0)
-            comp = Double.compare(c1.getDistance(), c2.getDistance());
-          return comp;
-        })
-        .limit(10) // limit to 10 users only
-        .map(c -> toDTO(currentUser, c))
-        .collect(Collectors.toList());
+    //sorting each group by matching score and then distance
+    Comparator<Connection> scoreComparator = (c1, c2) -> {
+      int comp = Integer.compare(c2.getMatchingScore(), c1.getMatchingScore());
+      if(comp == 0) {
+        comp = Double.compare(c1.getDistance(), c2.getDistance());
+      }
+      return comp;
+    };
+
+    withTargetLike.sort(scoreComparator);
+    withoutTargetLike.sort(scoreComparator);
+
+    //combining the lists with preferred matches first and then the others
+    List<Connection> sortedConnections = new ArrayList<>(withTargetLike);
+    sortedConnections.addAll(withoutTargetLike);
+
+    //converting to DTO and limit
+    return sortedConnections.stream()
+      .limit(10)
+      .map(c -> toDTO(currentUser, c))
+      .collect(Collectors.toList());
   }
 
   private boolean hasPreferredLike(User currentUser, User otherUser) {
