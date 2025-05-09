@@ -69,7 +69,11 @@ function Profile() {
         setTargetLike(userData.targetLike || "");
       }
 
-      if (userData.targetLIke) {
+      setBio(userData.bio || "");
+      setPreview(userData.profilePicture ? `${backendUrl}/profile_pictures/${userData.profilePicture}` : null);
+      setRadius(userData.radius || 1000);
+
+      if (userData.targetLike) { //check required since it is not mandatory to have a target like so we don't want to loop if there isn't a point
         for (const category of bioOptions) {
           if (category.options.includes(userData.targetLike)) {
             setSelectedCategory(category.name);
@@ -77,10 +81,6 @@ function Profile() {
           }
         }
       }
-
-      setBio(userData.bio || "");
-      setPreview(userData.profilePicture ? `${backendUrl}/profile_pictures/${userData.profilePicture}` : null);
-      setRadius(userData.radius || 1000);
     } catch (error) {
       console.error("Error fetching user data:", error);
     }
@@ -226,7 +226,7 @@ function Profile() {
                   setTargetLike("");
                 }}
               >
-                <option value="">No preference</option>
+                <option value="">{selectedCategory ? selectedCategory : "No preference"}</option>
                 {bioOptions.map((option) => (
                   <option key={option.name} value={option.name}>
                     {option.name}
