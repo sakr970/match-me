@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { authFetch } from "../../../auth/authFetch";
 import { backendUrl } from "../../../config";
 import "../../../styles/Profile.css";
-import Options from "./Options";
+import Options, {bioOptions} from "./Options";
 import Photo from "./Photo";
 import AboutMe from "./AboutMe";
 import User from "./User";
@@ -30,6 +30,8 @@ function Profile() {
   const [latitude, setLatitude] = useState(null);
   const [longitude, setLongitude] = useState(null);
   const [radius, setRadius] = useState(1000);
+  const [selectedCategory, setSelectedCategory] = useState("");
+  const [targetLike, setTargetLike] = useState("");
 
   const fetchUserData = useCallback(async () => {
     try {
@@ -78,6 +80,21 @@ function Profile() {
   useEffect(() => {
     fetchUserData();
   }, [fetchUserData]);
+
+  useEffect(() => {
+    if (user) {
+      if (user.targetLike) {
+        setTargetLike(user.targetLike);
+      }
+
+      for (const category of bioOptions) {
+        if (category.options.includes(user.targetLike)) {
+          setSelectedCategory(category.name);
+          break;
+        }
+      }
+    }
+  }, [user]);
 
   useEffect(() => {
     if (ipData && !location) {
@@ -132,6 +149,7 @@ function Profile() {
     formData.append("longitude", longitude);
     formData.append("file", file);
     formData.append("radius", radius);
+    formData.append("targetLike", targetLike);
     try {
       const response = await fetch(`${backendUrl}/users/update`, {
         method: "PUT",
@@ -204,6 +222,43 @@ function Profile() {
             selectedBeverage={selectedBeverage}
             setSelectedBeverage={setSelectedBeverage}
           />
+          <fieldset>
+            <legend>I'm looking for someone who's: </legend>
+            <div style={{ display: "flex", flexDirection: "column", gap: "10px"}}>
+              <select
+                value={selectedCategory}
+                onChange={(e) => {
+                  setSelectedCategory(e.target.value);
+                  setTargetLike("");
+                }}
+              >
+                <option value="">No preference</option>
+                {bioOptions.map((option) => (
+                  <option key={option.name} value={option.name}>
+                    {option.name}
+                  </option>
+                ))}
+              </select>
+
+              {selectedCategory && (
+                <div>
+                  <label>is:</label>
+                  <select
+                    value={targetLike}
+                    onChange={(e) => setTargetLike(e.target.value)}
+                  >
+                    <option value="">Select {selectedCategory}</option>
+                    {bioOptions
+                      .find(option => option.name === selectedCategory)
+                      ?.options.map(opt => (
+                        <option key={opt} value={opt}>{opt}</option>
+                      ))
+                    }
+                  </select>
+                </div>
+              )}
+            </div>
+          </fieldset>
           <fieldset className="raius">
             <legend>Radius: {radius} km</legend>
             <input
