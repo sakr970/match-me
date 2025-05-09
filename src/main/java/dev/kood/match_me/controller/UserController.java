@@ -80,7 +80,8 @@ public class UserController {
             @RequestParam(value = "location", required = false) String location,
             @RequestParam(value = "latitude", required = false) String latitude,
             @RequestParam(value = "longitude", required = false) String longitude,
-            @RequestParam(value = "radius", required = false) String radius) {
+            @RequestParam(value = "radius", required = false) String radius,
+            @RequestParam(value = "targetLike", required = false) String targetLike) {
 
         try {
             String jwtToken = token.replace("Bearer ", "");
@@ -135,6 +136,11 @@ public class UserController {
                 double radiusDouble = Double.valueOf(radius);
                 user.setRadius(radiusDouble);
             }
+
+            if (targetLike != null) {
+                user.setTargetLike(targetLike);
+            }
+
             userService.updateUser(user);
 
             return ResponseEntity.ok("User updated successfully");
