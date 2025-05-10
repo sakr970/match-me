@@ -72,6 +72,12 @@ public class UserGenerator {
 			List<String> interests = getRandomInterests();
 			user.setLikes(interests);
 
+			// Random select targetLike (50% chance of not having any like at all)
+			if(RANDOM.nextBoolean()) {
+				String[] category = INTERESTS.get(RANDOM.nextInt(INTERESTS.size()));
+				user.setTargetLike(category[RANDOM.nextInt(category.length)]);
+			}
+
 			users.add(user);
 		}
 		userRepository.saveAll(users);
