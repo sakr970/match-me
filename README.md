@@ -196,6 +196,15 @@ After launching the app:
 | /outstanding         | Outstanding connection request |
 | /connections         | Active and pending connections |
 
-## Support
+## Credit
+Project by:
+- Mohamed Sakr
+- Matthias Piiri
+- Oskar Kusmin
 
-For further assistance, contact the Match-me IT team.
+## Additional notes
+### Explanation of matching logic
+- **Shared interests:** Users are matches based on their shared interests. The more interests they have in comming, the higher the matching score. Recommendations are provided to the user in order of highest matching score first.
+- **Proximity:** The application calculates the distane between users based on their latitude and longitude coordinates. Users can also set a radius preference limit the maximum distance for possible connections.
+- **Preferenc matches:** Users can specifuy an interest (targetLike) that they prefer their recommended connections to have. If a user sets a preferred interest in their profile, their recommendations will priorities those that have liked that interes (sorted by matching score internally)
+- **Filtering unreasonable matches:** If two users do not share a single common interest, they will not appear in each others recommendations (matching score of 0).  
