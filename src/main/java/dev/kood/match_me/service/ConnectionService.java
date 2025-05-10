@@ -102,7 +102,7 @@ public class ConnectionService {
 
     //converting to DTO and limit
     return sortedConnections.stream()
-      .limit(10)
+      .limit(5)
       .map(c -> toDTO(currentUser, c))
       .collect(Collectors.toList());
   }
