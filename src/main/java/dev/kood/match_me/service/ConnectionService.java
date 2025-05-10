@@ -80,7 +80,7 @@ public class ConnectionService {
       if (hasPreferredLike(currentUser, otherUser)) {
         withTargetLike.add(connection);
       } else {
-        withTargetLike.add(connection);
+        withoutTargetLike.add(connection);
       }
     }
 
