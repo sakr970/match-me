@@ -207,3 +207,4 @@ Each users will have a sequential username, email and password generated for the
 For example, the first users login will be:
 - Email: user1@example.com
 - Password: password1
+The UserGenerator will only populate a database that doesn't have users. If you wish to start fresh, the database will have to be cleared. 
