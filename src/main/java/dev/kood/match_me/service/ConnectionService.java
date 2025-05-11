@@ -143,11 +143,16 @@ public class ConnectionService {
       int score = ScoreUtils.matchingScore(user, other);
 
       // Calculate distance
-      double distance = GeoUtils.distanceInKm(
-          user.getLatitude(),
-          user.getLongitude(),
-          other.getLatitude(),
-          other.getLongitude());
+      double distance = 0;
+    if (user.getLatitude() != null && user.getLongitude() != null && other.getLatitude() != null && other.getLongitude() != null) {
+      distance = GeoUtils.distanceInKm(
+        user.getLatitude(),
+        user.getLongitude(),
+        other.getLatitude(),
+        other.getLongitude());
+    } else {
+      distance = 10000.0; // treat as very far away if coordinates are missing
+    }
 
       if (optionalConnection.isPresent()) {
         Connection existing = optionalConnection.get();
