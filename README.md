@@ -199,3 +199,11 @@ After launching the app:
 ## Support
 
 For further assistance, contact the Match-me IT team.
+
+## Additional notes
+### UserGenerator explanation
+If there is an empty database, upon the application being started for the first time a set of 100 sample users will be populated into the database for teting purposes. They will be randomly assigned likes and either Tallinn or Tartu as their city. Half of them will randomly have a target like set as well. 
+Each users will have a sequential username, email and password generated for them. 
+For example, the first users login will be:
+- Email: user1@example.com
+- Password: password1
