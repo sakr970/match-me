@@ -29,7 +29,7 @@ function Profile() {
   const [ipData, setIpData] = useState(null);
   const [latitude, setLatitude] = useState(null);
   const [longitude, setLongitude] = useState(null);
-  const [radius, setRadius] = useState(1000);
+  const [radius, setRadius] = useState(250);
 
   const fetchUserData = useCallback(async () => {
     try {
@@ -69,7 +69,7 @@ function Profile() {
       }
       setBio(userData.bio || "");
       setPreview(userData.profilePicture ? `${backendUrl}/profile_pictures/${userData.profilePicture}` : null);
-      setRadius(userData.radius || 1000);
+      setRadius(userData.radius || 250);
     } catch (error) {
       console.error("Error fetching user data:", error);
     }
@@ -125,13 +125,17 @@ function Profile() {
       });
       return;
     }
-    formData.append("likes", likes);
+    
+    likes.forEach(like => {
+      formData.append("likes", like);
+    })
+
     formData.append("bio", bio);
     formData.append("location", location);
     formData.append("latitude", latitude);
     formData.append("longitude", longitude);
     formData.append("file", file);
-    formData.append("radius", radius);
+    formData.append("radius", radius.toString());
     try {
       const response = await fetch(`${backendUrl}/users/update`, {
         method: "PUT",
@@ -139,8 +143,11 @@ function Profile() {
         body: formData,
       });
 
+      const responseText = await response.text();
+
       if (response.ok) {
         // fetchuserdata() with delay
+        console.log("Profile updated successgully");
         setTimeout(
           () => {
             fetchUserData();
@@ -150,6 +157,8 @@ function Profile() {
         document
           .getElementById("profile")
           .scrollIntoView({ behavior: "smooth" });
+      } else {
+        console.error("Server error:", response.status, responseText);
       }
     } catch (error) {
       console.error("Error updating profile:", error);
@@ -208,9 +217,9 @@ function Profile() {
             <legend>Radius: {radius} km</legend>
             <input
               type="range"
-              min="100"
-              max="1000"
-              step="100"
+              min="25"
+              max="500"
+              step="25"
               value={radius}
               onChange={(e) => setRadius(Number(e.target.value))}
               placeholder="Radius"
@@ -246,7 +255,7 @@ function Profile() {
               ))}
             </select>
           </fieldset>
-          <button onClick={handleEditProfile}>Edit Profile</button>
+          <button onClick={handleEditProfile}>Save Changes</button>
         </section>
       </div>
     </div>
