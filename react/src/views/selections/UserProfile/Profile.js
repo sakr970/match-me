@@ -70,6 +70,13 @@ function Profile() {
       setBio(userData.bio || "");
       setPreview(userData.profilePicture ? `${backendUrl}/profile_pictures/${userData.profilePicture}` : null);
       setRadius(userData.radius || 250);
+
+      if(userData.city) {
+        setLocation(userData.city);
+        setLatitude(userData.latitude || null);
+        setLongitude(userData.longitude || null);
+      }
+
     } catch (error) {
       console.error("Error fetching user data:", error);
     }
