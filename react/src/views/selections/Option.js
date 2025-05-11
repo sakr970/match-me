@@ -28,6 +28,7 @@ function Options() {
                 .then((response) => {
                     if (response.ok) {
                         Swal.fire("Deleted!", "Your account has been deleted.", "success");
+                        localStorage.removeItem("token");
                         navigate("/");
                     } else {
                         Swal.fire("Error", "Failed to delete user.", "error");
