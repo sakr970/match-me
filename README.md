@@ -82,6 +82,8 @@ CREATE USER matchmeuser WITH ENCRYPTED PASSWORD 'your_password';
 GRANT ALL PRIVILEGES ON DATABASE matchme TO matchmeuser;
 \q
 ```
+> **Tip:** You can access the PostgreSQL shell by running `psql` in terminal (Mac/Linux) or using the SQL Shell (psql) app on Windows. If you installed PostgreSQL with pgAdmin, you can create the database and user from there.
+
 3. Configure database connection:
 ```bash
 cp .env.example .env
