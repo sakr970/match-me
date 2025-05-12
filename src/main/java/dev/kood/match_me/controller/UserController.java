@@ -170,6 +170,16 @@ public class UserController {
 
         UsersDTO usersDTO = new UsersDTO(user.getId(), user.getEmail(), user.getUsername(), user.getProfilePicture(), user.getTargetLike());
 
+        // Add profile URL
+        usersDTO.setProfileUrl("/users/" + id + "/profile");
+        
+        // Add profile picture URL
+        if (user.getProfilePicture() != null) {
+            usersDTO.setProfilePictureUrl("http://localhost:8080/profile_pictures/" + user.getProfilePicture());
+        } else {
+            usersDTO.setProfilePictureUrl("http://localhost:8080/default.png");
+        }
+
         return ResponseEntity.ok(usersDTO);
     }
 
@@ -268,6 +278,15 @@ public class UserController {
         }
 
         UsersDTO usersDTO = new UsersDTO(otheruser.getId(), otheruser.getUsername(), otheruser.getProfilePicture());
+
+        usersDTO.setProfileUrl("/users/" + id + "/profile");
+
+        if (otheruser.getProfilePicture() != null) {
+            usersDTO.setProfilePictureUrl("http://localhost:8080/profile_pictures/" + otheruser.getProfilePicture());
+        } else {
+            usersDTO.setProfilePictureUrl("http://localhost:8080/default.png");
+        }
+
         return ResponseEntity.ok(usersDTO);
     }
 
