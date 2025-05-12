@@ -94,7 +94,7 @@ public class UserGenerator {
 			}
 
 			// Set random radius
-			double[] radiusOptions = { 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000 };
+			double[] radiusOptions = { 25, 50, 75, 100, 125, 150, 175, 200, 225, 250, 300, 500 };
 			double randomRadius = radiusOptions[RANDOM.nextInt(radiusOptions.length)];
 			user.setRadius(randomRadius);
 
