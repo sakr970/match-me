@@ -127,10 +127,7 @@ public class UserGenerator {
 			String selectedInterest = category[RANDOM.nextInt(category.length)];
 			selectedInterests.add(selectedInterest);
 		}
-		for (String[] category : INTERESTS) {
-			String selectedInterest = category[RANDOM.nextInt(category.length)];
-			selectedInterests.add(selectedInterest);
-		}
+
 
 		return selectedInterests;
 	}
