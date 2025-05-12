@@ -94,6 +94,15 @@ fieldset {
     width: 100%;
     display: flex;
     justify-content: space-between;
+}  
+
+#status-indicator {
+    background-color: #E5E7EB;
+    border-radius: 20px;
+    padding: 0.2rem 0.5rem;
+    display: flex; 
+    margin-top: 0.5rem;
+    width: 70px;
 }
 
 @media(max-aspect-ratio: 1/1) {

@@ -71,7 +71,9 @@ const OtherProfile = ({ userId, onBack, onOpenChat }) => {
           <b>Username:</b>
           <br />
           {userData.username}
-          <StatusIndicator userId={userId} />
+          <div id="status-indicator">
+            <StatusIndicator userId={userId} />
+          </div>
         </div>
 
         <div id="bio">
