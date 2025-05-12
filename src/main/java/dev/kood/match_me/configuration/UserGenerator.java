@@ -31,7 +31,7 @@ public class UserGenerator {
 	@Autowired
 	private BCryptPasswordEncoder passwordEncoder;
 
-	int userCount = 50; // Number of users to generate
+	int userCount = 100; // Number of users to generate
 
 	private static final List<String[]> INTERESTS = Arrays.asList(
 			new String[] { "Pizza", "Sushi", "Burger", "Pasta" },

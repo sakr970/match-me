@@ -70,7 +70,11 @@ cd match-me
 ```
 
 ### 📦 Database Setup
-1. Create a PostgreSQL database for the application:
+1. Install PosrgreSQL if you don't have it already
+```
+https://www.postgresql.org/download/
+```
+2. Create a PostgreSQL database for the application:
 ```bash
 psql -U postgres
 CREATE DATABASE matchme;
@@ -78,11 +82,11 @@ CREATE USER matchmeuser WITH ENCRYPTED PASSWORD 'your_password';
 GRANT ALL PRIVILEGES ON DATABASE matchme TO matchmeuser;
 \q
 ```
-2. Configure database connection:
+3. Configure database connection:
 ```bash
 cp .env.example .env
 ```
-3. Edit the `.env` file with your database credentials:
+4. Edit the `.env` file with your database credentials:
 ```
 DB_URL=jdbc:postgresql://localhost:5432/matchme
 DB_USERNAME=matchmeuser
@@ -122,6 +126,12 @@ App will be available at: <http://localhost:3000/>
    - Email: user1@example.com
    - Password: password1
 
+### 🛠️ Troubleshooting
+- **Database Connection Issues**: Verify PostgreSQL is running and credentials in `.env` are correct
+- **Port Conflicts**: Ensure ports 8080 (backend) and 3000 (frontend) are available
+- **Java/Maven Errors**: Check Java version with `java -version` and Maven with `mvn -v`
+- **Frontend Build Errors**: Make sure Node.js version is compatible (v18+)
+
 ### 📱 Usage Overview
 
 After launching the app:
@@ -151,9 +161,8 @@ After launching the app:
 
 ### 🧾 Profile
 
-- Customize your bio, interests, profile picture, and location and radius preferences
+- Customize your bio, interests, profile picture, and location and radius preferences (Defining your interestes is required to access recommendations).
 - Current location is fetched through browser ip. you have option to change other city.
-- Required to access recommendations
   ![Profile tab](guide/image-4.png)
 
 ---
