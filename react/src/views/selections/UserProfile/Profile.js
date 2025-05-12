@@ -248,7 +248,7 @@ function Profile() {
                   setTargetLike("");
                 }}
               >
-                <option value="">{selectedCategory ? selectedCategory : "No preference"}</option>
+                <option value="">No preference</option>
                 {bioOptions.map((option) => (
                   <option key={option.name} value={option.name}>
                     {option.name}
