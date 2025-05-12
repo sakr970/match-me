@@ -52,16 +52,15 @@ public class ConnectionService {
     double radius = user.getRadius() != null ? user.getRadius() : 4000.0;
     return connectionRepository.findByStatusAndUser(ConnectionStatus.WAITING, user)
         .stream()
-        .filter(c -> 
-            ((c.getUser1().getId().equals(user.getId()) &&
-              c.getUser1Response() == ResponseStatus.PENDING &&
-              c.getUser2Response() != ResponseStatus.ACCEPTED) ||
-             (c.getUser2().getId().equals(user.getId()) &&
-              c.getUser2Response() == ResponseStatus.PENDING &&
-              c.getUser1Response() != ResponseStatus.ACCEPTED))
-              &&
-              c.getMatchingScore() > 0 && // Check if matching score is greater than 0
-              c.getDistance() < radius) // Check if distance is less than radius
+        .filter(c -> ((c.getUser1().getId().equals(user.getId()) &&
+            c.getUser1Response() == ResponseStatus.PENDING &&
+            c.getUser2Response() != ResponseStatus.ACCEPTED) ||
+            (c.getUser2().getId().equals(user.getId()) &&
+                c.getUser2Response() == ResponseStatus.PENDING &&
+                c.getUser1Response() != ResponseStatus.ACCEPTED))
+            &&
+            c.getMatchingScore() > 0 && // Check if matching score is greater than 0
+            c.getDistance() < radius) // Check if distance is less than radius
         .collect(Collectors.toList());
   }
 
@@ -123,8 +122,8 @@ public class ConnectionService {
             c.getUser2Response() == ResponseStatus.ACCEPTED)
             ||
             (c.getUser2().getId().equals(user.getId()) &&
-                c.getUser2Response() == ResponseStatus.PENDING) &&
-                c.getUser1Response() == ResponseStatus.ACCEPTED)
+                c.getUser2Response() == ResponseStatus.PENDING &&
+                c.getUser1Response() == ResponseStatus.ACCEPTED))
         .collect(Collectors.toList());
   }
 
@@ -146,17 +145,14 @@ public class ConnectionService {
     if (connection.getUser1Response() == ResponseStatus.ACCEPTED
         && connection.getUser2Response() == ResponseStatus.ACCEPTED) {
       connection.setStatus(ConnectionStatus.CONNECTED);
-      conversationService.createConversation(connection.getUser1(), connection.getUser2()); // Create a chat
-                                                                                            // conversation once both
-                                                                                            // users accept and
-                                                                                            // ConnectionStatus is
-                                                                                            // accepted
+      // Create a chat conversation once ConnectionStatus is accepted
+      conversationService.createConversation(connection.getUser1(), connection.getUser2());
     } else if (connection.getUser1Response() == ResponseStatus.DECLINED
         || connection.getUser2Response() == ResponseStatus.DECLINED) {
       connection.setStatus(ConnectionStatus.REJECTED);
       conversationService.deleteConversation(
-        connection.getUser1().getId(),
-        connection.getUser2().getId());
+          connection.getUser1().getId(),
+          connection.getUser2().getId());
     } else {
       connection.setStatus(ConnectionStatus.WAITING);
     }
@@ -180,11 +176,16 @@ public class ConnectionService {
       int score = ScoreUtils.matchingScore(user, other);
 
       // Calculate distance
-      double distance = GeoUtils.distanceInKm(
-          user.getLatitude(),
-          user.getLongitude(),
-          other.getLatitude(),
-          other.getLongitude());
+      double distance = 0;
+    if (user.getLatitude() != null && user.getLongitude() != null && other.getLatitude() != null && other.getLongitude() != null) {
+      distance = GeoUtils.distanceInKm(
+        user.getLatitude(),
+        user.getLongitude(),
+        other.getLatitude(),
+        other.getLongitude());
+    } else {
+      distance = 10000.0; // treat as very far away if coordinates are missing
+    }
 
       if (optionalConnection.isPresent()) {
         Connection existing = optionalConnection.get();

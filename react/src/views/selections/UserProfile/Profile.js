@@ -29,7 +29,7 @@ function Profile() {
   const [ipData, setIpData] = useState(null);
   const [latitude, setLatitude] = useState(null);
   const [longitude, setLongitude] = useState(null);
-  const [radius, setRadius] = useState(1000);
+  const [radius, setRadius] = useState(250);
   const [selectedCategory, setSelectedCategory] = useState("");
   const [targetLike, setTargetLike] = useState("");
 
@@ -71,7 +71,7 @@ function Profile() {
 
       setBio(userData.bio || "");
       setPreview(userData.profilePicture ? `${backendUrl}/profile_pictures/${userData.profilePicture}` : null);
-      setRadius(userData.radius || 1000);
+      setRadius(userData.radius || 250);
 
       if (userData.targetLike) { //check required since it is not mandatory to have a target like so we don't want to loop if there isn't a point
         for (const category of bioOptions) {
@@ -81,6 +81,13 @@ function Profile() {
           }
         }
       }
+
+      if(userData.city) {
+        setLocation(userData.city);
+        setLatitude(userData.latitude || null);
+        setLongitude(userData.longitude || null);
+      }
+
     } catch (error) {
       console.error("Error fetching user data:", error);
     }
@@ -136,13 +143,17 @@ function Profile() {
       });
       return;
     }
-    formData.append("likes", likes);
+    
+    likes.forEach(like => {
+      formData.append("likes", like);
+    })
+
     formData.append("bio", bio);
     formData.append("location", location);
     formData.append("latitude", latitude);
     formData.append("longitude", longitude);
     formData.append("file", file);
-    formData.append("radius", radius);
+    formData.append("radius", radius.toString());
     formData.append("targetLike", targetLike);
     try {
       const response = await fetch(`${backendUrl}/users/update`, {
@@ -151,33 +162,40 @@ function Profile() {
         body: formData,
       });
 
+      const responseText = await response.text();
+
       if (response.ok) {
+        await Swal.fire({
+          title: "Success!",
+          text: "Your profile has been updated.",
+          icon: "success",
+          confirmButtonColor: "#3085d6",
+        });
         // fetchuserdata() with delay
-        setTimeout(
-          () => {
-            fetchUserData();
-          },
-          500
-        );
+        setTimeout(() => {
+          fetchUserData();
+        }, 500);
         document
           .getElementById("profile")
           .scrollIntoView({ behavior: "smooth" });
+      } else {
+        console.error("Server error:", response.status, responseText);
       }
     } catch (error) {
       console.error("Error updating profile:", error);
     }
   };
   const cityOptions = [
-    { id: 1, name: 'Tartu', latitude: 58.3789, longitude: 26.7183 },
-    { id: 2, name: 'Tallinn', latitude: 59.4370, longitude: 24.7536 },
-    { id: 3, name: 'Narva', latitude: 59.3789, longitude: 28.2083 },
-    { id: 4, name: 'Pärnu', latitude: 58.3853, longitude: 24.5069 },
-    { id: 5, name: 'Kuressaare', latitude: 58.2539, longitude: 22.4933 },
-    { id: 6, name: 'Viljandi', latitude: 58.3639, longitude: 25.5969 },
-    { id: 7, name: 'Haapsalu', latitude: 58.9469, longitude: 23.5369 },
-    { id: 8, name: 'Võru', latitude: 57.8483, longitude: 26.9933 },
-    { id: 9, name: 'Rakvere', latitude: 59.3469, longitude: 26.3556 },
-    { id: 10, name: 'Paide', latitude: 58.8853, longitude: 25.5633 },
+    { id: 1, name: "Tartu", latitude: 58.3789, longitude: 26.7183 },
+    { id: 2, name: "Tallinn", latitude: 59.437, longitude: 24.7536 },
+    { id: 3, name: "Narva", latitude: 59.3789, longitude: 28.2083 },
+    { id: 4, name: "Pärnu", latitude: 58.3853, longitude: 24.5069 },
+    { id: 5, name: "Kuressaare", latitude: 58.2539, longitude: 22.4933 },
+    { id: 6, name: "Viljandi", latitude: 58.3639, longitude: 25.5969 },
+    { id: 7, name: "Haapsalu", latitude: 58.9469, longitude: 23.5369 },
+    { id: 8, name: "Võru", latitude: 57.8483, longitude: 26.9933 },
+    { id: 9, name: "Rakvere", latitude: 59.3469, longitude: 26.3556 },
+    { id: 10, name: "Paide", latitude: 58.8853, longitude: 25.5633 },
   ];
 
   return (
@@ -257,9 +275,9 @@ function Profile() {
             <legend>Radius: {radius} km</legend>
             <input
               type="range"
-              min="100"
-              max="1000"
-              step="100"
+              min="25"
+              max="500"
+              step="25"
               value={radius}
               onChange={(e) => setRadius(Number(e.target.value))}
               placeholder="Radius"
@@ -277,7 +295,9 @@ function Profile() {
                   setLatitude(ipData.latitude);
                   setLongitude(ipData.longitude);
                 } else {
-                  const selectedCity = cityOptions.find(city => city.name === selectedValue);
+                  const selectedCity = cityOptions.find(
+                    (city) => city.name === selectedValue
+                  );
                   if (selectedCity) {
                     setLocation(selectedCity.name);
                     setLatitude(selectedCity.latitude);
@@ -294,7 +314,7 @@ function Profile() {
               ))}
             </select>
           </fieldset>
-          <button onClick={handleEditProfile}>Edit Profile</button>
+          <button onClick={handleEditProfile}>Save Changes</button>
         </section>
       </div>
     </div>

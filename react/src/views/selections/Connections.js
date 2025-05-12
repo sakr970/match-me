@@ -19,15 +19,14 @@ function Connections({ onViewOtherProfile }) {
         throw new Error(`HTTP error! Status: ${response.status}`);
       }
       const ids = await response.json();
-      console.log("Connection IDs fetched:", ids);
-      const userPromises = ids.map(obj => 
-        authFetch(`${backendUrl}/users/${obj.userId}`)
-          .then(res => {
-            if (!res.ok) throw new Error(`Failed to fetch user ${obj.userId}`);
-            return res.json();
-          })
+      console.log("Recommendations IDs fetched:", ids);
+      const userPromises = ids.map((obj) =>
+        authFetch(`${backendUrl}/users/${obj.userId}`).then((res) => {
+          if (!res.ok) throw new Error(`Failed to fetch user ${obj.userId}`);
+          return res.json();
+        })
       );
-  
+
       const users = await Promise.all(userPromises);
       console.log("Recommendations fetched", users);
       setRecommendations(users);
@@ -43,20 +42,19 @@ function Connections({ onViewOtherProfile }) {
         throw new Error(`HTTP error! Status: ${response.status}`);
       }
       const ids = await response.json();
-      console.log("Connection IDs fetched:", ids);
-      const userPromises = ids.map(obj => 
-        authFetch(`${backendUrl}/users/${obj.userId}`)
-          .then(res => {
-            if (!res.ok) throw new Error(`Failed to fetch user ${obj.userId}`);
-            return res.json();
-          })
+      console.log("Outstanding IDs fetched:", ids);
+      const userPromises = ids.map((obj) =>
+        authFetch(`${backendUrl}/users/${obj.userId}`).then((res) => {
+          if (!res.ok) throw new Error(`Failed to fetch user ${obj.userId}`);
+          return res.json();
+        })
       );
-  
+
       const users = await Promise.all(userPromises);
       console.log("Outstandings fetched", users);
       setOutstanding(users);
     } catch (error) {
-      console.error("Error fetching outstandings", error);
+      console.error("Error fetching outstandings:", error);
     }
   };
 
@@ -68,19 +66,18 @@ function Connections({ onViewOtherProfile }) {
       }
       const ids = await response.json();
       console.log("Connection IDs fetched:", ids);
-      const userPromises = ids.map(obj => 
-        authFetch(`${backendUrl}/users/${obj.userId}`)
-          .then(res => {
-            if (!res.ok) throw new Error(`Failed to fetch user ${obj.userId}`);
-            return res.json();
-          })
+      const userPromises = ids.map((obj) =>
+        authFetch(`${backendUrl}/users/${obj.userId}`).then((res) => {
+          if (!res.ok) throw new Error(`Failed to fetch user ${obj.userId}`);
+          return res.json();
+        })
       );
-  
+
       const users = await Promise.all(userPromises);
-  
+      console.log("Connections fetched", users);
       setConnections(users);
     } catch (error) {
-      console.error("Error fetching connections or users:", error);
+      console.error("Error fetching connections:", error);
     }
   };
   useEffect(() => {
@@ -105,6 +102,7 @@ function Connections({ onViewOtherProfile }) {
       }
       fetchRecommendations();
       fetchOutstanding();
+      fetchConnections();
       window.dispatchEvent(new Event("updateConnections"));
       Swal.fire({
         title: "Response Sent",
@@ -191,23 +189,21 @@ function Connections({ onViewOtherProfile }) {
                 recommendations.map(({ id, username, profilePicture }) => (
                   <li key={id}>
                     <img
-                      src={profilePicture ? `${backendUrl}/profile_pictures/${profilePicture}` : `${backendUrl}/default.png`}
+                      src={
+                        profilePicture
+                          ? `${backendUrl}/profile_pictures/${profilePicture}`
+                          : `${backendUrl}/default.png`
+                      }
                       alt={`${username}'s profile`}
                       className="profile-picture"
                     />
                     <span className="username">{username}</span>
                     <div className="button-group">
-                      <button onClick={() => viewProfile(id)}>
-                        Profile
-                      </button>
-                      <button
-                        onClick={() => handleResponse(id, "ACCEPTED")}
-                      >
+                      <button onClick={() => viewProfile(id)}>Profile</button>
+                      <button onClick={() => handleResponse(id, "ACCEPTED")}>
                         Connect
                       </button>
-                      <button
-                        onClick={() => handleResponse(id, "DECLINED")}
-                      >
+                      <button onClick={() => handleResponse(id, "DECLINED")}>
                         Ignore
                       </button>
                     </div>
@@ -233,23 +229,21 @@ function Connections({ onViewOtherProfile }) {
                 outstanding.map(({ id, username, profilePicture }) => (
                   <li key={id}>
                     <img
-                      src={profilePicture ? `${backendUrl}/profile_pictures/${profilePicture}` : `${backendUrl}/default.png`}
+                      src={
+                        profilePicture
+                          ? `${backendUrl}/profile_pictures/${profilePicture}`
+                          : `${backendUrl}/default.png`
+                      }
                       alt={`${username}'s profile`}
                       className="profile-picture"
                     />
                     <span className="username">{username}</span>
                     <div className="button-group">
-                      <button onClick={() => viewProfile(id)}>
-                        Profile
-                      </button>
-                      <button
-                        onClick={() => handleResponse(id, "ACCEPTED")}
-                      >
+                      <button onClick={() => viewProfile(id)}>Profile</button>
+                      <button onClick={() => handleResponse(id, "ACCEPTED")}>
                         Connect
                       </button>
-                      <button
-                        onClick={() => handleResponse(id, "DECLINED")}
-                      >
+                      <button onClick={() => handleResponse(id, "DECLINED")}>
                         Ignore
                       </button>
                     </div>
@@ -275,15 +269,17 @@ function Connections({ onViewOtherProfile }) {
                 connections.map(({ id, username, profilePicture }) => (
                   <li key={id}>
                     <img
-                      src={profilePicture ? `${backendUrl}/profile_pictures/${profilePicture}` : `${backendUrl}/default.png`}
+                      src={
+                        profilePicture
+                          ? `${backendUrl}/profile_pictures/${profilePicture}`
+                          : `${backendUrl}/default.png`
+                      }
                       alt={`${username}'s profile`}
                       className="profile-picture"
                     />
                     <span className="username">{username}</span>
                     <div className="button-group">
-                      <button onClick={() => viewProfile(id)}>
-                        Profile
-                      </button>
+                      <button onClick={() => viewProfile(id)}>Profile</button>
                       <button onClick={() => disconnectUser(id)}>
                         Disconnect
                       </button>
