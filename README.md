@@ -234,6 +234,13 @@ For example, the first users login will be:
 - Password: password1
 The UserGenerator will only populate a database that doesn't have users. If you wish to start fresh, the database will have to be cleared. 
 
+### Explanation of chat messaging pagination
+Chat message history in each conversation is by defauly paginated to show 30 messages per page. In a long chat conversation, the user can scroll to the top (earliest) message and click a button to load another 30 older messages. 
+For easier testing, the page size and be adjusted by changing the useState default value in `Chat.js` on line 12.  
+(`/match-me/react/src/views/selections/messaging/Chat.js`)
+```javascript
+const [pageSize] = useState(30); //Adjust this use state for the message history pagination size
+```
 
 ## Credit
 Project by:
