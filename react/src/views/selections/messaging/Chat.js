@@ -9,7 +9,7 @@ import { formatTimestamp, getProfileImageUrl } from './messageUtils';
 function Chat({ conversationId, onViewOtherProfile }) {
     const [messages, setMessages] = useState([]);
     const [page, setPage] = useState(null);
-    const [pageSize] = useState(5); //Adjust this use state for the message history pagination size
+    const [pageSize] = useState(30); //Adjust this use state for the message history pagination size
     const [hasMore, setHasMore] = useState(true);
     const [isLoading, setIsLoading] = useState(false);
     const [newMessage, setNewMessage] = useState('');
