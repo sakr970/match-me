@@ -3,24 +3,19 @@
 **Match-Me** is a full-stack, real-time recommendation platform designed to connect users based on shared interests, proximity, and personality traits. Whether you're looking for friends, professional contacts, or people to share hobbies with, Match-Me helps create meaningful connections.
 
 ---
-
 ## 🚀 Features
-
 ### 👤 User Registration & Authentication
-
 - Secure sign-up with email and password
 - Passwords hashed using **BCrypt**
 - JWT-based authentication for secure sessions
 
 ### 📝 Profile Management
-
 - Create and edit rich user profiles (bio, interests, preferences)
 - Upload, change, or remove profile pictures
 - Default placeholder shown if no picture is uploaded
 - Profiles editable at any time
 
 ### 💡 Smart Recommendation Engine
-
 - Matches based on 5+ biographical attributes
 - **Proximity filtering** using browser geolocation and user-defined radius
 - Dynamic match scoring and ranking
@@ -28,33 +23,27 @@
 - Skipped or disconnected users will not reappear
 
 ### 🤝 Connections
-
 - Connect or dismiss recommendations
 - View incoming connection requests
 - Manage active connections
 - One-click disconnect
 
 ### 💬 Real-Time Chat
-
 - Start a chat with connected users only
 - WebSocket-powered real-time messaging (no polling)
 - Paginated chat history
 - Typing indicators and unread message badges
 - Online/offline status shown live
-
 ### 🔐 Privacy & Access Control
-
 - No email exposure — visible only to the owner
 - Profiles only accessible by:
   - Matched users
   - Pending/outstanding connection requests
   - Confirmed connections
 - All endpoints are secured and authenticated
-
 ---
 
 ## 🧩 Tech Stack
-
 | Layer          | Technology                          |
 | -------------- | ----------------------------------- |
 | Frontend       | React, WebSocket                    |
@@ -63,15 +52,13 @@
 | Authentication | JWT, BCrypt                         |
 | Real-Time      | Spring WebSocket (STOMP)            |
 | Geolocation    | Geolocation API + Haversine Formula |
-
 ---
 
 ## 🛠️ Getting Started
 
 ### ✅ Prerequisites
-
 - Java 17+
-- Node.js 18+
+- Node.js 18+ and npm 8+
 - PostgreSQL
 - Maven
 
@@ -79,37 +66,61 @@
 
 ```bash
 git clone https://gitea.kood.tech/oskarkusmin/match-me
+cd match-me
+```
+
+### 📦 Database Setup
+1. Create a PostgreSQL database for the application:
+```bash
+psql -U postgres
+CREATE DATABASE matchme;
+CREATE USER matchmeuser WITH ENCRYPTED PASSWORD 'your_password';
+GRANT ALL PRIVILEGES ON DATABASE matchme TO matchmeuser;
+\q
+```
+2. Configure database connection:
+```bash
+cp .env.example .env
+```
+3. Edit the `.env` file with your database credentials:
+```
+DB_URL=jdbc:postgresql://localhost:5432/matchme
+DB_USERNAME=matchmeuser
+DB_PASSWORD=your_password
+JWT_SECRET=your_secure_random_string
 ```
 
 ### 🖥️ Backend Setup (Spring Boot)
-
+1. Build the application
 ```bash
-cd match-me
-cp .env.example .env  # Add your DB credentials
 mvn clean install
+```
+2. To populate the database with sample data (optional)
+```bash
+# Edit src/main/resources/application.properties
+# Find and set: usergenerator.enabled=true
+```
+3. Run the backend server
+```bash
 mvn spring-boot:run
 ```
+The backend will be available at: http://localhost:8080/
+
 
 ### 🌐 Frontend Setup (React)
-
 ```bash
-cd match-me/react
+cd react
 npm install
 npm start
 ```
-
 App will be available at: <http://localhost:3000/>
 
-### 🧪 Load Fake Users
-
-To preload the database with sample data (100 users):
-
-```properties
-# In application.properties
-usergenerator.enabled=true
-```
-
-Restart the backend to trigger user generation.
+### 🔍 Verifying Setup
+1. After starting both backend and frontend, navigate to http://localhost:3000/
+2. You should see the landing page shown in the Usage Overview section
+3. If using sample data, you can log in with:
+   - Email: user1@example.com
+   - Password: password1
 
 ### 📱 Usage Overview
 
