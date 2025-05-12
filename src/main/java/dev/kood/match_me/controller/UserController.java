@@ -279,7 +279,7 @@ public class UserController {
 
         UsersDTO usersDTO = new UsersDTO(otheruser.getId(), otheruser.getUsername(), otheruser.getProfilePicture());
 
-        usersDTO.setProfileUrl("/users/" + id + "/profile");
+        usersDTO.setProfileUrl("http://localhost:3000/users/" + id + "/profile");
 
         if (otheruser.getProfilePicture() != null) {
             usersDTO.setProfilePictureUrl("http://localhost:8080/profile_pictures/" + otheruser.getProfilePicture());

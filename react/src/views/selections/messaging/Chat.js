@@ -5,6 +5,7 @@ import { useWebSocket } from '../../../WebSocketContext';
 import StatusIndicator from './StatusIndicator';
 import { useUnreadMessages } from "./UnreadMessagesContext";
 import { formatTimestamp, getProfileImageUrl } from './messageUtils';
+import { useNavigate } from 'react-router-dom';
 
 function Chat({ conversationId, onViewOtherProfile }) {
     const [messages, setMessages] = useState([]);
@@ -24,6 +25,7 @@ function Chat({ conversationId, onViewOtherProfile }) {
     const [expandedMessageId, setExpandedMessageId] = useState(null);
     const [otherUserProfile, setOtherUserProfile] = useState(null);
     const isPaginatingRef = useRef(false);
+    const navigate = useNavigate();
 
     const fetchMessages = async ({ pageNum, replace = false, markAsRead = false }) => {
         setIsLoading(true);

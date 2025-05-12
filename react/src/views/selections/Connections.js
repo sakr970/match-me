@@ -3,8 +3,10 @@ import { authFetch } from "../../auth/authFetch";
 import "../../styles/ConnectionPage.css";
 import { backendUrl } from "../../config";
 import Swal from "sweetalert2";
+import { useNavigate } from "react-router-dom";
 
 function Connections({ onViewOtherProfile }) {
+  const navigate = useNavigate();
   const [recommendations, setRecommendations] = useState([]);
   const [outstanding, setOutstanding] = useState([]);
   const [connections, setConnections] = useState([]);

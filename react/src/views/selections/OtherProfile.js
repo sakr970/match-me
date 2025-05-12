@@ -3,10 +3,15 @@ import { authFetch } from "../../auth/authFetch";
 import { backendUrl } from "../../config";
 import "../../styles/OtherProfile.css";
 import StatusIndicator from "./messaging/StatusIndicator";
+import { useParams, useNavigate } from "react-router-dom";
 
-const OtherProfile = ({ userId, onBack, onOpenChat }) => {
+const OtherProfile = ({ userId: propUserId, onBack, onOpenChat }) => {
+  const { id: paramId } = useParams();
+  const navigate = useNavigate();
   const [userData, setUserData] = useState(null);
   const [conversationId, setConversationId] = useState(null);
+  
+  const userId = propUserId || (paramId ? parseInt(paramId) : null);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -42,7 +47,7 @@ const OtherProfile = ({ userId, onBack, onOpenChat }) => {
           }
         }
       } catch (error) {
-        console.error("Errpr fetching conversation: ", error);
+        console.error("Error fetching conversation: ", error);
       }
     };
 
@@ -55,6 +60,14 @@ const OtherProfile = ({ userId, onBack, onOpenChat }) => {
   const handleChatClick = () => {
     if (conversationId && onOpenChat) {
       onOpenChat(conversationId);
+    }
+  }
+  
+  const handleBack = () => {
+    if (onBack) {
+      onBack();
+    } else {
+      navigate(-1); //go back to previous page
     }
   }
 
@@ -90,7 +103,7 @@ const OtherProfile = ({ userId, onBack, onOpenChat }) => {
         </div>
 
         <div style={{ gridColumn: "1 / -1" }}>
-          <button id="change" onClick={onBack}>
+          <button id="change" onClick={handleBack}>
             ← Back
           </button>
           {conversationId && (
