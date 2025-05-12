@@ -218,11 +218,13 @@ After launching the app:
 | /outstanding         | Outstanding connection request |
 | /connections         | Active and pending connections |
 
-## Support
-
-For further assistance, contact the Match-me IT team.
-
 ## Additional notes
+### Explanation of matching logic
+- **Shared interests:** Users are matches based on their shared interests. The more interests they have in common, the higher the matching score. Recommendations are provided to the user in order of highest matching score first.
+- **Proximity:** The application calculates the distane between users based on their latitude and longitude coordinates. Users can also set a radius preference limit the maximum distance for possible connections.
+- **Preference matches:** Users can specifuy an interest (targetLike) that they prefer their recommended connections to have. If a user sets a preferred interest in their profile, their recommendations will prioritise those that have liked that interest (sorted by matching score internally)
+- **Filtering unreasonable matches:** If two users do not share a single common interest, they will not appear in each others recommendations (matching score of 0).  
+
 ### UserGenerator explanation
 If there is an empty database, upon the application being started for the first time a set of 100 sample users will be populated into the database for teting purposes. They will be randomly assigned likes and either Tallinn or Tartu as their city. Half of them will randomly have a target like set as well. 
 Each users will have a sequential username, email and password generated for them. 
@@ -230,3 +232,11 @@ For example, the first users login will be:
 - Email: user1@example.com
 - Password: password1
 The UserGenerator will only populate a database that doesn't have users. If you wish to start fresh, the database will have to be cleared. 
+
+
+
+## Credit
+Project by:
+- Mohamed Sakr
+- Matthias Piiri
+- Oskar Kusmin
