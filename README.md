@@ -220,6 +220,11 @@ After launching the app:
 | /connections         | Active and pending connections |
 
 ## Additional notes
+
+### ⚠️ Advice for testing
+When testing the parts of the application which requires interaction between different users, we advise to do so in incognito/private browsing mode if it is done on the same device with the same browser. The reason being that a locally stored token is being used and regularly updated which can cause conflicts such as issues with one of the users getting logged out or conflicts with WebSocket connections.  
+Separate incognito windows will therefore each have their own separately stored tokens for their session. 
+
 ### Explanation of matching logic
 - **Shared interests:** Users are matches based on their shared interests. The more interests they have in common, the higher the matching score. Recommendations are provided to the user in order of highest matching score first.
 - **Proximity:** The application calculates the distane between users based on their latitude and longitude coordinates. Users can also set a radius preference limit the maximum distance for possible connections.
