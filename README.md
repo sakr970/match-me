@@ -172,8 +172,9 @@ After launching the app:
 ### 💬 Chat
 
 - Communicate in real-time with users you are matched with
-- Inbox is order by latest
-- Notification for unread messages
+- Inbox is order by latest active conversation and updates in real time
+- Unread message badge included on the chat navigation button showing total count of received unread messages and individual badges with separate counts for each conversations
+- Features an online status indicator, like typing indicator and message timestamps (can be revealed by clicking on a message or mouse hovering over it for a moment)
 
   ![Inbox tab](guide/image-5.png)
 
@@ -232,7 +233,6 @@ For example, the first users login will be:
 - Email: user1@example.com
 - Password: password1
 The UserGenerator will only populate a database that doesn't have users. If you wish to start fresh, the database will have to be cleared. 
-
 
 
 ## Credit
