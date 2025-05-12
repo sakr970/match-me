@@ -1,10 +1,12 @@
 import React, { useRef } from "react";
 import { backendUrl } from "../../../config";
-function Photo({ preview, setFile, setPreview, user }) {
+function Photo({ preview, setFile, setPreview, user, deleteProfilePicture, setDeleteProfilePicture }) {
     const fileInputRef = useRef();
+
     const handleFileChange = (event) => {
         const uploadedFile = event.target.files[0];
         setFile(uploadedFile);
+        setDeleteProfilePicture(false);
 
         if (uploadedFile) {
             const objectUrl = URL.createObjectURL(uploadedFile);
@@ -15,6 +17,7 @@ function Photo({ preview, setFile, setPreview, user }) {
     const handleDeletePicture = () => {
         setFile(null);
         setPreview(`${backendUrl}/default.png`);
+        setDeleteProfilePicture(true);
         if (fileInputRef.current) {
             fileInputRef.current.value = null;
         }

@@ -6,7 +6,6 @@
     margin: 0;
     padding: 0;
     overflow-y: scroll;
-    scroll-snap-type: y mandatory;
     height: 100svh;
 }
 
@@ -14,11 +13,6 @@
     display: flex;
     align-items: center;
     justify-content: center;
-}
-
-section {
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
 }
 
 .page img {
@@ -34,7 +28,7 @@ section {
     background-color: rgba(241, 241, 241, 0.247);
     padding: 10svh;
     border: 2px solid rgba(216, 193, 193, 0.425);
-    height: 100svh;
+    min-height: 100svh;
 }
 
 #change {

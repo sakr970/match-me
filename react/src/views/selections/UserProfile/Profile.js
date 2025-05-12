@@ -24,6 +24,7 @@ function Profile() {
   const [bio, setBio] = useState("");
   const [user, setUser] = useState(null);
   const [file, setFile] = useState(null);
+  const [deleteProfilePicture, setDeleteProfilePicture] = useState(false);
   const [preview, setPreview] = useState(null);
   const [location, setLocation] = useState(null);
   const [ipData, setIpData] = useState(null);
@@ -155,6 +156,7 @@ function Profile() {
     formData.append("file", file);
     formData.append("radius", radius.toString());
     formData.append("targetLike", targetLike);
+    formData.append("deleteProfilePicture", deleteProfilePicture);
     try {
       const response = await fetch(`${backendUrl}/users/update`, {
         method: "PUT",
@@ -210,6 +212,8 @@ function Profile() {
             preview={preview}
             setFile={setFile}
             setPreview={setPreview}
+            deleteProfilePicture={deleteProfilePicture}
+            setDeleteProfilePicture={setDeleteProfilePicture}
           ></Photo>
           <AboutMe bio={bio} setBio={setBio}></AboutMe>
           <Options

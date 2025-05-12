@@ -81,7 +81,8 @@ public class UserController {
             @RequestParam(value = "latitude", required = false) String latitude,
             @RequestParam(value = "longitude", required = false) String longitude,
             @RequestParam(value = "radius", required = false) String radius,
-            @RequestParam(value = "targetLike", required = false) String targetLike) {
+            @RequestParam(value = "targetLike", required = false) String targetLike,
+            @RequestParam(value = "deleteProfilePicture", required = false) Boolean deleteProfilePicture) {
 
         try {
             String jwtToken = token.replace("Bearer ", "");
@@ -100,17 +101,17 @@ public class UserController {
 
             String oldProfilePicture = user.getProfilePicture();
             // Save new profile picture if provided
-            if (file != null && !file.isEmpty()) {
+            if (Boolean.TRUE.equals(deleteProfilePicture)) {
+                if (oldProfilePicture != null) {
+                    userService.deleteImage(oldProfilePicture);
+                    user.setProfilePicture(null);
+                }
+            } else if(file != null && !file.isEmpty()) {
                 if (oldProfilePicture != null) {
                     userService.deleteImage(oldProfilePicture);
                 }
                 String imagePath = userService.saveImage(file);
                 user.setProfilePicture(imagePath);
-            } else if (file == null) {
-                if (oldProfilePicture != null) {
-                    userService.deleteImage(oldProfilePicture);
-                }
-                user.setProfilePicture(null);
             }
 
             // Update username if provided
