@@ -70,7 +70,7 @@ cd match-me
 ```
 
 ### 📦 Database Setup
-1. Install PosrgreSQL if you don't have it already
+1. Install PostgreSQL if you don't have it already
 ```
 https://www.postgresql.org/download/
 ```
@@ -163,8 +163,8 @@ After launching the app:
 
 ### 🧾 Profile
 
-- Customize your bio, interests, profile picture, and location and radius preferences (Defining your interestes is required to access recommendations).
-- Current location is fetched through browser ip. you have option to change other city.
+- Customize your bio, interests, profile picture, and location and radius preferences (Defining your interests is required to access recommendations).
+- Current location is fetched through browser IP. you have option to change other city.
   ![Profile tab](guide/image-4.png)
 
 ---
@@ -172,9 +172,9 @@ After launching the app:
 ### 💬 Chat
 
 - Communicate in real-time with users you are matched with
-- Inbox is order by latest active conversation and updates in real time
-- Unread message badge included on the chat navigation button showing total count of received unread messages and individual badges with separate counts for each conversations
-- Features an online status indicator, like typing indicator and message timestamps (can be revealed by clicking on a message or mouse hovering over it for a moment)
+- Inbox is ordered by latest active conversation and updates in real time
+- Unread message badge included on the chat navigation button showing total count of received unread messages and individual badges with separate counts for each conversation.
+- Features an online status indicator, typing indicator and message timestamps (can be revealed by clicking on a message or mouse hovering over it for a moment)
 
   ![Inbox tab](guide/image-5.png)
 
@@ -227,28 +227,28 @@ Separate incognito windows will therefore each have their own separately stored 
 
 ### Explanation of matching logic
 - **Shared interests:** Users are matches based on their shared interests. The more interests they have in common, the higher the matching score. Recommendations are provided to the user in order of highest matching score first.
-- **Proximity:** The application calculates the distane between users based on their latitude and longitude coordinates. Users can also set a radius preference limit the maximum distance for possible connections.
-- **Preference matches:** Users can specifuy an interest (targetLike) that they prefer their recommended connections to have. If a user sets a preferred interest in their profile, their recommendations will prioritise those that have liked that interest (sorted by matching score internally)
+- **Proximity:** The application calculates the distance between users based on their latitude and longitude coordinates. Users can also set a radius preference limit the maximum distance for possible connections.
+- **Preference matches:** Users can specify an interest (targetLike) that they prefer their recommended connections to have. If a user sets a preferred interest in their profile, their recommendations will prioritize those that have liked that interest (sorted by matching score internally)
 - **Filtering unreasonable matches:** If two users do not share a single common interest, they will not appear in each others recommendations (matching score of 0).  
 
 ### UserGenerator explanation
-If there is an empty database, upon the application being started for the first time a set of 100 sample users will be populated into the database for teting purposes. They will be randomly assigned likes and either Tallinn or Tartu as their city. Half of them will randomly have a target like set as well. 
-Each users will have a sequential username, email and password generated for them. 
+If there is an empty database, upon the application being started for the first time a set of 100 sample users will be populated into the database for testing purposes. They will be randomly assigned likes and either Tallinn or Tartu as their city. Half of them will randomly have a target like set as well. 
+Each user will have a sequential username, email and password generated for them. 
 For example, the first users login will be:
 - Email: user1@example.com
 - Password: password1
 The UserGenerator will only populate a database that doesn't have users. If you wish to start fresh, the database will have to be cleared. 
 
 ### Explanation of chat messaging pagination
-Chat message history in each conversation is by defauly paginated to show 30 messages per page. In a long chat conversation, the user can scroll to the top (earliest) message and click a button to load another 30 older messages. 
-For easier testing, the page size and be adjusted by changing the useState default value in `Chat.js` on line 12.  
+Chat message history in each conversation is by default paginated to show 30 messages per page. In a long chat conversation, the user can scroll to the top (earliest) message and click a button to load another 30 older messages. 
+For easier testing, the page size can be adjusted by changing the useState default value in `Chat.js` on line 12.  
 (`/match-me/react/src/views/selections/messaging/Chat.js`)
 ```javascript
 const [pageSize] = useState(30); //Adjust this use state for the message history pagination size
 ```
 
 ### Users endpoints
-The endpoint `/users/{id}` provides some information about a user either has a connection or is able to connect. However, if a user rejects a connection or later disconnects from a user, for them the users endpoint will return a 404 not found. This can be tested in postman (it is required to add a token in the header for this to work).
+The endpoint `/users/{id}` provides some information about a user either has a connection or is able to connect. However, if a user rejects a connection or later disconnects from a user, for them the users endpoint will return a 404 Not Found. This can be tested in postman (it is required to add a token in the header for this to work).
 
 ## Credit
 Project by:
