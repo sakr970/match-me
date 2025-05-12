@@ -153,14 +153,16 @@ function Profile() {
       const responseText = await response.text();
 
       if (response.ok) {
+        await Swal.fire({
+          title: "Success!",
+          text: "Your profile has been updated.",
+          icon: "success",
+          confirmButtonColor: "#3085d6",
+        });
         // fetchuserdata() with delay
-        console.log("Profile updated successgully");
-        setTimeout(
-          () => {
-            fetchUserData();
-          },
-          500
-        );
+        setTimeout(() => {
+          fetchUserData();
+        }, 500);
         document
           .getElementById("profile")
           .scrollIntoView({ behavior: "smooth" });
@@ -172,16 +174,16 @@ function Profile() {
     }
   };
   const cityOptions = [
-    { id: 1, name: 'Tartu', latitude: 58.3789, longitude: 26.7183 },
-    { id: 2, name: 'Tallinn', latitude: 59.4370, longitude: 24.7536 },
-    { id: 3, name: 'Narva', latitude: 59.3789, longitude: 28.2083 },
-    { id: 4, name: 'Pärnu', latitude: 58.3853, longitude: 24.5069 },
-    { id: 5, name: 'Kuressaare', latitude: 58.2539, longitude: 22.4933 },
-    { id: 6, name: 'Viljandi', latitude: 58.3639, longitude: 25.5969 },
-    { id: 7, name: 'Haapsalu', latitude: 58.9469, longitude: 23.5369 },
-    { id: 8, name: 'Võru', latitude: 57.8483, longitude: 26.9933 },
-    { id: 9, name: 'Rakvere', latitude: 59.3469, longitude: 26.3556 },
-    { id: 10, name: 'Paide', latitude: 58.8853, longitude: 25.5633 },
+    { id: 1, name: "Tartu", latitude: 58.3789, longitude: 26.7183 },
+    { id: 2, name: "Tallinn", latitude: 59.437, longitude: 24.7536 },
+    { id: 3, name: "Narva", latitude: 59.3789, longitude: 28.2083 },
+    { id: 4, name: "Pärnu", latitude: 58.3853, longitude: 24.5069 },
+    { id: 5, name: "Kuressaare", latitude: 58.2539, longitude: 22.4933 },
+    { id: 6, name: "Viljandi", latitude: 58.3639, longitude: 25.5969 },
+    { id: 7, name: "Haapsalu", latitude: 58.9469, longitude: 23.5369 },
+    { id: 8, name: "Võru", latitude: 57.8483, longitude: 26.9933 },
+    { id: 9, name: "Rakvere", latitude: 59.3469, longitude: 26.3556 },
+    { id: 10, name: "Paide", latitude: 58.8853, longitude: 25.5633 },
   ];
 
   return (
@@ -245,7 +247,9 @@ function Profile() {
                   setLatitude(ipData.latitude);
                   setLongitude(ipData.longitude);
                 } else {
-                  const selectedCity = cityOptions.find(city => city.name === selectedValue);
+                  const selectedCity = cityOptions.find(
+                    (city) => city.name === selectedValue
+                  );
                   if (selectedCity) {
                     setLocation(selectedCity.name);
                     setLatitude(selectedCity.latitude);
