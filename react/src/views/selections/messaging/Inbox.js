@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { authFetch } from "../../../auth/authFetch";
 import "../../../styles/Inbox.css"
 import StatusIndicator from "./StatusIndicator";
 import { useUnreadMessages } from '../messaging/UnreadMessagesContext';
+import { useWebSocket } from "../../../WebSocketContext";
 
 function Inbox({ onOpenChat }) {
     const [conversations, setConversations] = useState([]);
@@ -11,7 +12,26 @@ function Inbox({ onOpenChat }) {
     const { unreadCounts } = useUnreadMessages();
     const [otherUserProfiles, setOtherUserProfiles] = useState({});
     const [latestMessages, setLatestMessages] = useState({});
+    const { currentUser, subscribe, isConnected } = useWebSocket();
 
+    const fetchConversations = useCallback(async () => {
+        try {
+            const conversationsResponse = await authFetch(`${backendUrl}/inbox/conversations`);
+            if (conversationsResponse.ok) {
+                const data = await conversationsResponse.json();
+                const sortedConversations = data.sort((a, b) => {
+                    const timestampA = a.lastMessageTimestamp ? new Date(a.lastMessageTimestamp) : new Date(0);
+                    const timestampB = b.lastMessageTimestamp ? new Date(b.lastMessageTimestamp) : new Date(0);
+                    return timestampB - timestampA; // sorting conversations by newest first)
+                })
+                setConversations(sortedConversations);
+            }
+        } catch (error) {
+            console.error("Error fetching conversations: ", error);
+        }
+    }, [backendUrl]);
+
+    // initial data fetch
     useEffect(() => {
         const fetchData = async () => {
             try {
@@ -22,24 +42,29 @@ function Inbox({ onOpenChat }) {
                     setUserData(data);
                 }
                 
-                // fetching conversations
-                const conversationsResponse = await authFetch(`${backendUrl}/inbox/conversations`);
-                if (conversationsResponse.ok) {
-                    const data = await conversationsResponse.json();
-                    const sortedConversations = data.sort((a, b) => {
-                        const timestampA = a.lastMessageTimestamp ? new Date(a.lastMessageTimestamp) : new Date(0);
-                        const timestampB = b.lastMessageTimestamp ? new Date(b.lastMessageTimestamp) : new Date(0);
-                        return timestampB - timestampA; // sorting conversations by newest first)
-                    })
-                    setConversations(sortedConversations);
-                }
+                // fetching initial on load
+                await fetchConversations();
             } catch (error) {
                 console.error("Error fetching data:", error);
             }
         };
 
         fetchData();
-    }, [backendUrl]);
+    }, [backendUrl, fetchConversations]);
+
+    useEffect(() => {
+        if (!currentUser || !isConnected) return;
+
+        //subscribing to new messages to update conversations in real time
+        const unsubscribe = subscribe(`/topic/user/${currentUser.id}/unread`, () => {
+            console.log("Received message update, refetching conversations");
+            fetchConversations(); // when a new message is received, conversations are ordered in real time
+        });
+
+        return () => {
+            if (unsubscribe) unsubscribe();
+        };
+    }, [currentUser, isConnected, subscribe, fetchConversations]);
 
     useEffect(() => {
         const fetchOtherUserProfiles = async () => {
