@@ -165,12 +165,12 @@ After launching the app:
 ### 🔗 Connections
 
 - **Recommendations**  
-  View your top 5 best matches based on bio and proximity.  
+  View your top best matches based on bio and proximity.  
   You can view profiles and choose to **Connect** or **Ignore**.
 
 - **Outstanding**  
   See connection requests from other users.  
-  You can **Accept** or **Ignore** these requests.
+  You can **Connect** or **Ignore** these requests.
 
 - **Connections**  
   Your list of confirmed matches.  
