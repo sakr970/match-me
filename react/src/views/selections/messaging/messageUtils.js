@@ -1,5 +1,3 @@
-
-
 export function formatTimestamp(timestamp) {
     const date = new Date(timestamp)
     const day = date.getDate().toString().padStart(2, '0');
