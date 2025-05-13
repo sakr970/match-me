@@ -108,7 +108,7 @@ export const WebSocketProvider = ({ children }) => {
         return () => {
             window.removeEventListener('storage', handleStorageChange);
             window.removeEventListener('tokenUpdated', handleTokenUpdated);
-            window.addEventListener('tokenRemoved', handleTokenRemoved);
+            window.removeEventListener('tokenRemoved', handleTokenRemoved);
             if (stompClient.current) {
                 stompClient.current.deactivate();
                 setIsConnected(false);
