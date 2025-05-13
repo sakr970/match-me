@@ -29,15 +29,11 @@ export const UnreadMessagesProvider = ({ children }) => {
         const fetchUnreadCounts = async () => {
             try {
                 //getting unread count by conversation
-                const countsResponse = await authFetch(`${backendUrl}/api/messages/unread/conversations`, {
-                    headers: {
-                        "Authorization": `Bearer ${localStorage.getItem('token')}`
-                    }
-                });
+                const countsResponse = await authFetch(`${backendUrl}/api/messages/unread/conversations`
+                );
                 if (countsResponse.ok) {
                     const counts = await countsResponse.json();
     
-                    //converting array of objects to object with conversationID as key
                     const countsMap = {};
                     counts.forEach(item => {
                         countsMap[item.conversationId] = item.unreadCount;
@@ -51,7 +47,6 @@ export const UnreadMessagesProvider = ({ children }) => {
     
         fetchUnreadCounts();
 
-        //subscribing to users unread messages topic
         const unsubscribe = subscribe(`/topic/user/${currentUser.id}/unread`, (data) => {
             setUnreadCounts(prev => ({
                 ...prev,
@@ -64,11 +59,10 @@ export const UnreadMessagesProvider = ({ children }) => {
         }
     }, [currentUser, isConnected, subscribe, backendUrl]);   
 
-    //function to mark messages in a conversation as read
     const markConversationAsRead = (conversationId) => {
         if (!currentUser || !isConnected) return;
 
-        //sending websocket message to mark messag as read
+        //sending websocket message to mark message as read
         send(`/app/conversation/${conversationId}/markAsRead`, currentUser.id);
 
         //updating local state
