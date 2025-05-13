@@ -86,7 +86,6 @@ public class UserController {
 
         try {
             String jwtToken = token.replace("Bearer ", "");
-            System.out.println("File received: " + (file != null ? file.getOriginalFilename() : "No file uploaded"));
 
             if (!jwtUtil.validateToken(jwtToken)) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid or expired token");
@@ -126,7 +125,6 @@ public class UserController {
             }
             if (latitude != null && !latitude.isEmpty()) {
                 double latitudeDouble = Double.valueOf(latitude);
-                System.out.println("Latitude: " + latitudeDouble);
                 user.setLatitude(latitudeDouble);
             }
             if (longitude != null && !longitude.isEmpty()) {
