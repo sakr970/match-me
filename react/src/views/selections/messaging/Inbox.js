@@ -55,9 +55,7 @@ function Inbox({ onOpenChat }) {
     useEffect(() => {
         if (!currentUser || !isConnected) return;
 
-        //subscribing to new messages to update conversations in real time
         const unsubscribe = subscribe(`/topic/user/${currentUser.id}/unread`, () => {
-            console.log("Received message update, refetching conversations");
             fetchConversations(); // when a new message is received, conversations are ordered in real time
         });
 
@@ -171,7 +169,7 @@ function Inbox({ onOpenChat }) {
         const message = latestMessages[conversationId];
         if (!message) return "No messages yet";
 
-        return message.content.lenth > 40
+        return message.content.length > 40
             ? message.content.substring(0, 40) + "..."
             : message.content;
     }
