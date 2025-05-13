@@ -275,7 +275,7 @@ function Profile() {
               )}
             </div>
           </fieldset>
-          <fieldset className="raius">
+          <fieldset className="radius">
             <legend>Radius: {radius} km</legend>
             <input
               type="range"
