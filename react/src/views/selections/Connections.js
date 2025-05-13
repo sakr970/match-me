@@ -3,10 +3,8 @@ import { authFetch } from "../../auth/authFetch";
 import "../../styles/ConnectionPage.css";
 import { backendUrl } from "../../config";
 import Swal from "sweetalert2";
-import { useNavigate } from "react-router-dom";
 
 function Connections({ onViewOtherProfile }) {
-  const navigate = useNavigate();
   const [recommendations, setRecommendations] = useState([]);
   const [outstanding, setOutstanding] = useState([]);
   const [connections, setConnections] = useState([]);
@@ -21,7 +19,6 @@ function Connections({ onViewOtherProfile }) {
         throw new Error(`HTTP error! Status: ${response.status}`);
       }
       const ids = await response.json();
-      console.log("Recommendations IDs fetched:", ids);
       const userPromises = ids.map((obj) =>
         authFetch(`${backendUrl}/users/${obj.userId}`).then((res) => {
           if (!res.ok) throw new Error(`Failed to fetch user ${obj.userId}`);
@@ -30,7 +27,6 @@ function Connections({ onViewOtherProfile }) {
       );
 
       const users = await Promise.all(userPromises);
-      console.log("Recommendations fetched", users);
       setRecommendations(users);
     } catch (error) {
       console.error("Error fetching recommendations:", error);
@@ -44,7 +40,6 @@ function Connections({ onViewOtherProfile }) {
         throw new Error(`HTTP error! Status: ${response.status}`);
       }
       const ids = await response.json();
-      console.log("Outstanding IDs fetched:", ids);
       const userPromises = ids.map((obj) =>
         authFetch(`${backendUrl}/users/${obj.userId}`).then((res) => {
           if (!res.ok) throw new Error(`Failed to fetch user ${obj.userId}`);
@@ -53,7 +48,6 @@ function Connections({ onViewOtherProfile }) {
       );
 
       const users = await Promise.all(userPromises);
-      console.log("Outstandings fetched", users);
       setOutstanding(users);
     } catch (error) {
       console.error("Error fetching outstandings:", error);
@@ -67,7 +61,6 @@ function Connections({ onViewOtherProfile }) {
         throw new Error(`HTTP error! Status: ${response.status}`);
       }
       const ids = await response.json();
-      console.log("Connection IDs fetched:", ids);
       const userPromises = ids.map((obj) =>
         authFetch(`${backendUrl}/users/${obj.userId}`).then((res) => {
           if (!res.ok) throw new Error(`Failed to fetch user ${obj.userId}`);
@@ -76,7 +69,6 @@ function Connections({ onViewOtherProfile }) {
       );
 
       const users = await Promise.all(userPromises);
-      console.log("Connections fetched", users);
       setConnections(users);
     } catch (error) {
       console.error("Error fetching connections:", error);
