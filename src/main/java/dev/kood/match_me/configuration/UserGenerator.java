@@ -64,14 +64,8 @@ public class UserGenerator {
 				continue; // Skip if email already exists
 			}
 
-			// Check if the user already exists
-			if (userRepository.findByEmail(email).isPresent() || userRepository.findByUsername(username).isPresent()) {
-				continue; // Skip if email already exists
-			}
-
 			User user = new User();
 			user.setEmail(email); // user1@example.com
-			user.setUsername(username); // user1
 			user.setUsername(username); // user1
 			user.setPassword(passwordEncoder.encode("password" + i)); // password1
 
@@ -153,8 +147,8 @@ public class UserGenerator {
 					possibleConnections.add(connection);
 				}
 			}
-			connectionRepository.saveAll(possibleConnections);
 		}
+		connectionRepository.saveAll(possibleConnections);
 	}
 
 	private double calculateDistance(User user1, User user2) {
