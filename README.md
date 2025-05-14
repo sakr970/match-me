@@ -90,10 +90,10 @@ cp .env.example .env
 ```
 4. Edit the `.env` file with your database credentials:
 ```
-DB_URL=jdbc:postgresql://localhost:5432/matchme
-DB_USERNAME=matchmeuser
-DB_PASSWORD=your_password
-JWT_SECRET=your_secure_random_string
+POSTGRE_USER=matchmeuser
+POSTGRE_PASSWORD=your_password
+SECRET=your_secure_random_string
+POSTGREDB=matchme
 ```
 
 ### 🖥️ Backend Setup (Spring Boot)
