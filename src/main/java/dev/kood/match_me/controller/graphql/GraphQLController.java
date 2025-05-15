@@ -38,4 +38,9 @@ public class GraphQLController {
         return new Bio(user.getId(), user.getBio(), user);
     }
 
+    @SchemaMapping(typeName = "User")
+    public Profile profile(User user) {
+        return new Profile(user.getId(), user.getBio(), user.getCity(), user);
+    }
+
 }
