@@ -1,11 +1,14 @@
 package dev.kood.match_me.controller.graphql;
 
+import java.util.stream.Collectors;
+
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
 import org.springframework.graphql.data.method.annotation.SchemaMapping;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
+import java.util.List;
 
 import dev.kood.match_me.entities.User;
 import dev.kood.match_me.service.ConnectionService;
@@ -43,4 +46,44 @@ public class GraphQLController {
         return new Profile(user.getId(), user.getBio(), user.getCity(), user);
     }
 
+    @QueryMapping
+    public Bio bio(@Argument Long id) {
+        User user = userService.getUserById(id);
+        return new Bio(user.getId(), user.getBio(), user);
+    }
+
+    @QueryMapping
+    public Profile profile(@Argument Long id) {
+        User user = userService.getUserById(id);
+        return new Profile(user.getId(), user.getBio(), user.getCity(), user);
+    }
+
+    @QueryMapping public Bio myBio() {
+        User user = me();
+        return new Bio(user.getId(), user.getBio(), user);
+    }
+
+    @QueryMapping
+    public Profile myProfile() {
+        User user = me();
+        return new Profile(user.getId(), user.getBio(), user.getCity(), user);
+    }
+
+    @QueryMapping
+    public List<User> recommendations() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String email = auth.getName();
+        User currentUser = userService.getUserByEmail(email);
+
+        return connectionService.getConnectionForUser(currentUser)
+            .stream()
+            .map(connection -> {
+                return connection.getUser1().getId().equals(currentUser.getId())
+                    ? connection.getUser2()
+                    : connection.getUser1();
+            })
+            .collect(Collectors.toList());
+    }
+
+    
 }
