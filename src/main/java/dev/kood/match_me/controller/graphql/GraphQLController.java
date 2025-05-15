@@ -33,5 +33,9 @@ public class GraphQLController {
         return userService.getUserByEmail(email);
     }
 
+    @SchemaMapping(typeName =  "User")
+    public Bio bio(User user) {
+        return new Bio(user.getId(), user.getBio(), user);
+    }
 
 }
