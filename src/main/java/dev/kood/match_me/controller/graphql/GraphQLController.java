@@ -38,35 +38,35 @@ public class GraphQLController {
 
     @SchemaMapping(typeName =  "User")
     public Bio bio(User user) {
-        return new Bio(user.getId(), user.getBio(), user);
+        return new Bio(user.getId(), user.getAboutMe(), user);
     }
 
     @SchemaMapping(typeName = "User")
     public Profile profile(User user) {
-        return new Profile(user.getId(), user.getBio(), user.getCity(), user);
+        return new Profile(user.getId(), user.getAboutMe(), user.getCity(), user);
     }
 
     @QueryMapping
     public Bio bio(@Argument Long id) {
         User user = userService.getUserById(id);
-        return new Bio(user.getId(), user.getBio(), user);
+        return new Bio(user.getId(), user.getAboutMe(), user);
     }
 
     @QueryMapping
     public Profile profile(@Argument Long id) {
         User user = userService.getUserById(id);
-        return new Profile(user.getId(), user.getBio(), user.getCity(), user);
+        return new Profile(user.getId(), user.getAboutMe(), user.getCity(), user);
     }
 
     @QueryMapping public Bio myBio() {
         User user = me();
-        return new Bio(user.getId(), user.getBio(), user);
+        return new Bio(user.getId(), user.getAboutMe(), user);
     }
 
     @QueryMapping
     public Profile myProfile() {
         User user = me();
-        return new Profile(user.getId(), user.getBio(), user.getCity(), user);
+        return new Profile(user.getId(), user.getAboutMe(), user.getCity(), user);
     }
 
     @QueryMapping

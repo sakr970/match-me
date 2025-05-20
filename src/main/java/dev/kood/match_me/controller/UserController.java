@@ -118,7 +118,7 @@ public class UserController {
                 user.setLikes(likes);
             }
             if (bio != null && !bio.isEmpty()) {
-                user.setBio(bio);
+                user.setAboutMe(bio);
             }
             if (location != null && !location.isEmpty()) {
                 user.setCity(location);
@@ -197,7 +197,7 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // when other is not in db
         }
 
-        UsersProfileDTO usersProfileDTO = new UsersProfileDTO(user.getId(), user.getBio());
+        UsersProfileDTO usersProfileDTO = new UsersProfileDTO(user.getId(), user.getAboutMe());
 
         return ResponseEntity.ok(usersProfileDTO);
     }
@@ -248,7 +248,7 @@ public class UserController {
     public List<UserDTO> getAllUsers() {
         return userService.getAllUsers().stream()
                 .map(user -> new UserDTO(user.getId(), user.getEmail(), user.getUsername(), user.getLikes(),
-                        user.getProfilePicture(), user.getBio(), user.getCity(), user.getRadius(), user.getLatitude(),
+                        user.getProfilePicture(), user.getAboutMe(), user.getCity(), user.getRadius(), user.getLatitude(),
                         user.getLongitude()))
                 .toList();
     }
@@ -310,7 +310,7 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // Hidden if exists but no access
         }
 
-        UsersProfileDTO usersProfileDTO = new UsersProfileDTO(otheruser.getId(), otheruser.getBio());
+        UsersProfileDTO usersProfileDTO = new UsersProfileDTO(otheruser.getId(), otheruser.getAboutMe());
         return ResponseEntity.ok(usersProfileDTO);
     }
 

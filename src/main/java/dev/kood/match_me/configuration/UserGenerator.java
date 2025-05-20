@@ -75,7 +75,7 @@ public class UserGenerator {
 			user.setCity(city);
 			user.setLatitude(latLong[0]);
 			user.setLongitude(latLong[1]);
-			user.setBio("I am a " + getRandomInterests().get(0) + " living in " + city);
+			user.setAboutMe("I am a " + getRandomInterests().get(0) + " living in " + city);
 
 			// Random select 5 interests
 			List<String> interests = getRandomInterests();
