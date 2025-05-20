@@ -21,7 +21,7 @@ function Profile() {
   const [selectedCar, setSelectedCar] = useState("");
   const [selectedPet, setSelectedPet] = useState("");
   const [selectedBeverage, setSelectedBeverage] = useState("");
-  const [bio, setBio] = useState("");
+  const [aboutMe, setAboutMe] = useState("");
   const [user, setUser] = useState(null);
   const [file, setFile] = useState(null);
   const [deleteProfilePicture, setDeleteProfilePicture] = useState(false);
@@ -70,7 +70,7 @@ function Profile() {
         setTargetLike(userData.targetLike || "");
       }
 
-      setBio(userData.bio || "");
+      setAboutMe(userData.aboutMe || "");
       setPreview(userData.profilePicture ? `${backendUrl}/profile_pictures/${userData.profilePicture}` : null);
       setRadius(userData.radius || 250);
 
@@ -149,7 +149,7 @@ function Profile() {
       formData.append("likes", like);
     })
 
-    formData.append("bio", bio);
+    formData.append("aboutMe", aboutMe);
     formData.append("location", location);
     formData.append("latitude", latitude);
     formData.append("longitude", longitude);

@@ -23,7 +23,7 @@ function User({ user, location }) {
                     <b>Username:</b> <br />{user.username} <br />
                     <b>Email:</b> <br />{user.email}
                 </div>
-                <div id="bio">"{user.bio || "Who am I?"}"</div>
+                <div id="bio">"{user.aboutMe || "Who am I?"}"</div>
                 <div id="likes"><b>Likes:</b> {user.likes?.join(", ") || "I have likes?"}</div>
                 {user.targetLike && (
                     <div id="preferences">

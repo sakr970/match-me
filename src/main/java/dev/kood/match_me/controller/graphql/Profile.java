@@ -3,13 +3,13 @@ import dev.kood.match_me.entities.User;
 
 public class Profile {
     private Long id;
-    private String bio;
+    private String aboutMe;
     private String city;
     private User user;
 
-    public Profile(Long id, String bio, String city, User user) {
+    public Profile(Long id, String aboutMe, String city, User user) {
         this.id = id;
-        this.bio = bio;
+        this.aboutMe = aboutMe;
         this.city = city;
         this.user = user;
     }
@@ -18,8 +18,8 @@ public class Profile {
         return id;
     }
 
-    public String getBio() {
-        return bio;
+    public String getAboutMe() {
+        return aboutMe;
     }
 
     public String getCity() {

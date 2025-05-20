@@ -12,7 +12,7 @@ type Bio {
 
 type Profile {
     id: ID!
-    bio: String
+    aboutMe: String
     city: String
     user: User!
 }

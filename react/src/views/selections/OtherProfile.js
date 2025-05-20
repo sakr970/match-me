@@ -91,7 +91,7 @@ const OtherProfile = ({ userId: propUserId, onBack, onOpenChat }) => {
 
         <div id="bio">
           <b>Bio:</b>
-          <br />"{userData.bio}"
+          <br />"{userData.aboutMe}"
         </div>
 
         <div id="likes">
