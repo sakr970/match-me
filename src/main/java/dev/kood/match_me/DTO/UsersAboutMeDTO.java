@@ -4,11 +4,11 @@ import java.util.List;
 import lombok.Data;
 
 @Data
-public class UsersBioDTO {
+public class UsersAboutMeDTO {
     private Long id;
     private List<String> likes;
 
-    public UsersBioDTO(Long id, List<String> likes) {
+    public UsersAboutMeDTO(Long id, List<String> likes) {
         this.id = id;
         this.likes = likes;
     }

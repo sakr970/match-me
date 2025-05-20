@@ -5,11 +5,11 @@ import lombok.Data;
 @Data
 public class UsersProfileDTO {
     private Long id;
-    private String bio;
+    private String aboutMe;
     
-    public UsersProfileDTO(Long id, String bio) {
+    public UsersProfileDTO(Long id, String aboutMe) {
         this.id = id;
-        this.bio = bio;
+        this.aboutMe = aboutMe;
     }
 
 }

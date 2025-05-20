@@ -76,7 +76,7 @@ public class UserController {
             @RequestHeader("Authorization") String token,
             @RequestParam(value = "file", required = false) MultipartFile file,
             @RequestParam(value = "likes", required = false) List<String> likes,
-            @RequestParam(value = "bio", required = false) String bio,
+            @RequestParam(value = "aboutMe", required = false) String aboutMe,
             @RequestParam(value = "location", required = false) String location,
             @RequestParam(value = "latitude", required = false) String latitude,
             @RequestParam(value = "longitude", required = false) String longitude,
@@ -117,8 +117,8 @@ public class UserController {
             if (likes != null && !likes.isEmpty()) {
                 user.setLikes(likes);
             }
-            if (bio != null && !bio.isEmpty()) {
-                user.setAboutMe(bio);
+            if (aboutMe != null && !aboutMe.isEmpty()) {
+                user.setAboutMe(aboutMe);
             }
             if (location != null && !location.isEmpty()) {
                 user.setCity(location);
@@ -203,7 +203,7 @@ public class UserController {
     }
 
     @GetMapping("/me/bio")
-    public ResponseEntity<UsersBioDTO> getUserBioDetails(@RequestHeader("Authorization") String token) {
+    public ResponseEntity<UsersAboutMeDTO> getUserBioDetails(@RequestHeader("Authorization") String token) {
         Long id = jwtUtil.extractUserId(token.replace("Bearer ", ""));
         String jwtToken = token.replace("Bearer ", "");
 
@@ -218,7 +218,7 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // when other is not in db
         }
 
-        UsersBioDTO usersBioDTO = new UsersBioDTO(user.getId(), user.getLikes());
+        UsersAboutMeDTO usersBioDTO = new UsersAboutMeDTO(user.getId(), user.getLikes());
 
         return ResponseEntity.ok(usersBioDTO);
     }
@@ -315,7 +315,7 @@ public class UserController {
     }
 
     @GetMapping("/{id}/bio")
-    public ResponseEntity<UsersBioDTO> getBioDetails(@RequestHeader("Authorization") String token,
+    public ResponseEntity<UsersAboutMeDTO> getBioDetails(@RequestHeader("Authorization") String token,
             @PathVariable Long id) {
         String email = jwtUtil.extractEmail(token.replace("Bearer ", ""));
         String jwtToken = token.replace("Bearer ", "");
@@ -336,7 +336,7 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // Hidden if exists but no access
         }
 
-        UsersBioDTO usersBioDTO = new UsersBioDTO(otheruser.getId(), otheruser.getLikes());
+        UsersAboutMeDTO usersBioDTO = new UsersAboutMeDTO(otheruser.getId(), otheruser.getLikes());
 
         return ResponseEntity.ok(usersBioDTO);
     }

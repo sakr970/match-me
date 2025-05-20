@@ -3,12 +3,12 @@ import dev.kood.match_me.entities.User;
 
 public class Bio {
     private Long id;
-    private String bio;
+    private String aboutMe;
     private User user;
 
-    public Bio(Long id, String bio, User user) {
+    public Bio(Long id, String aboutMe, User user) {
         this.id = id;
-        this.bio = bio;
+        this.aboutMe = aboutMe;
         this.user = user;
     }
 
@@ -16,8 +16,8 @@ public class Bio {
         return id;
     }
 
-    public String getBio() {
-        return bio;
+    public String getAboutMe() {
+        return aboutMe;
     }
 
     public User getUser() {
