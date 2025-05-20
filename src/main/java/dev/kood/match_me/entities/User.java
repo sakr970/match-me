@@ -24,7 +24,7 @@ public class User {
     private String password;
     private List<String> likes;
     private String profilePicture;
-    private String bio;
+    private String aboutMe;
     private String city;
     private Double longitude;
     private Double latitude;
