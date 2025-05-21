@@ -70,18 +70,12 @@ public class GraphQLController {
     }
 
     @QueryMapping
-    public List<User> recommendations() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String email = auth.getName();
-        User currentUser = userService.getUserByEmail(email);
+    public List<User> recommendations(@Argument Long userId) {
+        User user = userService.getUserById(userId);
 
-        return connectionService.getConnectionForUser(currentUser)
+        return connectionService.getRecommendationDTO(user)
             .stream()
-            .map(connection -> {
-                return connection.getUser1().getId().equals(currentUser.getId())
-                    ? connection.getUser2()
-                    : connection.getUser1();
-            })
+            .map(dto -> userService.getUserById(dto.getUserId()))
             .collect(Collectors.toList());
     }
 

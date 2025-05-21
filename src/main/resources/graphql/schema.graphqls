@@ -24,7 +24,7 @@ type Query {
     me: User
     myBio: Bio
     myProfile: Profile
-    recommendations: [User]
+    recommendations(userId: ID!): [User]
     connections: [User]
 }
 
