@@ -28,5 +28,6 @@ type Query {
     myProfile: Profile
     recommendations(userId: ID!): [User]
     connections: [User]
+    outstandingRecommendations(userId: ID!): [User]
 }
 

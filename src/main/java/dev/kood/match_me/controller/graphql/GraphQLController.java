@@ -105,5 +105,15 @@ public class GraphQLController {
             })
             .collect(Collectors.toList());
     }
+
+    @QueryMapping
+    public List<User> outstandingRecommendations(@Argument Long userId) {
+        User user = userService.getUserById(userId);
+
+        return connectionService.getOutstandingDTO(user)
+            .stream()
+            .map(dto -> userService.getUserById(dto.getUserId()))
+            .collect(Collectors.toList());
+    }
     
 }
