@@ -73,9 +73,13 @@ public class GraphQLController {
     public List<User> recommendations(@Argument Long userId) {
         User user = userService.getUserById(userId);
 
-        return connectionService.getRecommendationDTO(user)
+        return connectionService.getPendingRecommendation(user)
             .stream()
-            .map(dto -> userService.getUserById(dto.getUserId()))
+            .map(connection -> {
+                return connection.getUser1().getId().equals(user.getId())
+                    ? connection.getUser2()
+                    : connection.getUser1();
+            })
             .collect(Collectors.toList());
     }
 
