@@ -1,12 +1,12 @@
-function AboutMe({bio, setBio}){
-    const handleBio = (event) => {
+function AboutMe({aboutMe, setAboutMe}){
+    const handleAboutMe = (event) => {
     event.preventDefault();
-    setBio(event.target.value)
+    setAboutMe(event.target.value)
 }
     return (
         <fieldset>
             <legend>About me</legend>
-            <textarea value={bio} onChange={handleBio}></textarea>
+            <textarea value={aboutMe} onChange={handleAboutMe}></textarea>
         </fieldset>
     )
 }

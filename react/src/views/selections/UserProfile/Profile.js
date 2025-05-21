@@ -215,7 +215,7 @@ function Profile() {
             deleteProfilePicture={deleteProfilePicture}
             setDeleteProfilePicture={setDeleteProfilePicture}
           ></Photo>
-          <AboutMe bio={bio} setBio={setBio}></AboutMe>
+          <AboutMe aboutMe={aboutMe} setAboutMe={setAboutMe}></AboutMe>
           <Options
             selectedFood={selectedFood}
             setSelectedFood={setSelectedFood}
