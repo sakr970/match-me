@@ -46,6 +46,15 @@ public class GraphQLController {
         return new Profile(user.getId(), user.getAboutMe(), user.getCity(), user);
     }
 
+    @SchemaMapping(typeName = "User", field = "profilePictureUrl")
+    public String profilePictureUrl(User user) {
+        if(user.getProfilePicture() != null) {
+            return "http://localhost:8080/profile_pictures/" + user.getProfilePicture();
+        } else {
+            return "http://localhost:8080/default.png";
+        }
+    }
+
     @QueryMapping
     public Bio bio(@Argument Long id) {
         User user = userService.getUserById(id);
