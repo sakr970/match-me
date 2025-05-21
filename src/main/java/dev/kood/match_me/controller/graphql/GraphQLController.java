@@ -93,17 +93,14 @@ public class GraphQLController {
     }
 
     @QueryMapping
-    public List<User> connections() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String email = auth.getName();
-        User currentUser = userService.getUserByEmail(email);
+    public List<User> connections(@Argument Long userId) {
+        User user = userService.getUserById(userId);
 
-        return connectionService.getConnectionsDTO(currentUser)
+        return connectionService.getConnectionsDTO(user)
             .stream()
-            .map(connection -> {
-                return userService.getUserById(connection.getUserId());
-            })
+            .map(dto -> userService.getUserById(dto.getUserId()))
             .collect(Collectors.toList());
+        
     }
 
     @QueryMapping

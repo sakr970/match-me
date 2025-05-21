@@ -27,7 +27,7 @@ type Query {
     myBio: Bio
     myProfile: Profile
     recommendations(userId: ID!): [User]
-    connections: [User]
+    connections(userId: ID!): [User]
     outstandingRecommendations(userId: ID!): [User]
 }
 
