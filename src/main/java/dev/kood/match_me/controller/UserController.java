@@ -218,9 +218,9 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // when other is not in db
         }
 
-        UsersAboutMeDTO usersBioDTO = new UsersAboutMeDTO(user.getId(), user.getLikes());
+        UsersAboutMeDTO usersAboutMeDTO = new UsersAboutMeDTO(user.getId(), user.getLikes());
 
-        return ResponseEntity.ok(usersBioDTO);
+        return ResponseEntity.ok(usersAboutMeDTO);
     }
 
     @GetMapping("/me/location")
