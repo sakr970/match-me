@@ -2,13 +2,13 @@ type User {
     id: ID!
     username: String
     profilePicture: String
+    likes: [String]
     bio: Bio
     profile: Profile
 }
 
 type Bio {
     id: ID!
-    likes: [String]
     user: User!
 }
 

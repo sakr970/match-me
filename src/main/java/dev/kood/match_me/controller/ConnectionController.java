@@ -31,7 +31,7 @@ public class ConnectionController {
         return userService.getUserByEmail(email);
     }
 
-    // GET /recommendations returns max 10 recommendations
+    // GET /recommendations returns max 5 recommendations
     @GetMapping("/recommendations")
     public ResponseEntity<List<ConnectionDTO>> getRecommendations(@RequestHeader("Authorization") String token) {
         User currentUser = getCurrentUser(token);
