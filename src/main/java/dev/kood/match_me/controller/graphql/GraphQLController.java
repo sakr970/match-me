@@ -9,6 +9,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import java.util.List;
+import java.util.Optional;
+
 import org.springframework.graphql.data.method.annotation.MutationMapping;
 import java.util.ArrayList;
 
@@ -152,6 +154,31 @@ public class GraphQLController {
         connectionResponse.setConnectionStatus(updated.getStatus().toString());
 
         return connectionResponse;
+    }
+
+    @MutationMapping
+    public ConnectionResponse disconnectFromUser(@Argument Long userId, @Argument Long otherUserId) {
+
+        User user = userService.getUserById(userId);
+        User otherUser = userService.getUserById(otherUserId);
+
+        Optional<Connection> connectionOpt = connectionService.getConnection(user, otherUser);
+        if(connectionOpt.isEmpty()) {
+            throw new ResourceNotFoundException("Connection not found");
+        }
+
+        Connection connection = connectionOpt.get();
+        if (connection.getStatus() != Connection.ConnectionStatus.CONNECTED) {
+            throw new IllegalArgumentException("Cannot disconnect if not connected in the first place");
+        }
+
+        connectionService.updateResponse(connection, user.getId(), Connection.ResponseStatus.DECLINED);
+
+        ConnectionResponse response = new ConnectionResponse();
+        response.setMessage("Disconnected successfully");
+        response.setConnectionStatus("DISCONNECTED");
+
+        return response;
     }
     
 }

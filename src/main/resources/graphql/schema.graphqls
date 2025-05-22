@@ -33,6 +33,7 @@ type Query {
 
 type Mutation {
     respondToRecommendation(userId: ID!, otherUserId: ID!, response: String!): ConnectionResponse
+    disconnectFromUser(userId: ID!, otherUserId: ID!): ConnectionResponse
 }
 
 type ConnectionResponse {
