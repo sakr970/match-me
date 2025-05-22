@@ -19,6 +19,19 @@ type Profile {
     user: User!
 }
 
+type ConnectionResponse {
+    message: String
+    connectionStatus: String
+}
+
+type Conversation {
+    id: ID!
+    user1: User
+    user2: User
+    lastMessageTime: String
+    lastMessage: String
+}
+
 type Query {
     user(id: ID!): User
     bio(id: ID!): Bio
@@ -29,14 +42,10 @@ type Query {
     recommendations(userId: ID!): [User]
     connections(userId: ID!): [User]
     outstandingRecommendations(userId: ID!): [User]
+    conversations(userId: ID!): [Conversation]
 }
 
 type Mutation {
     respondToRecommendation(userId: ID!, otherUserId: ID!, response: String!): ConnectionResponse
     disconnectFromUser(userId: ID!, otherUserId: ID!): ConnectionResponse
-}
-
-type ConnectionResponse {
-    message: String
-    connectionStatus: String
 }

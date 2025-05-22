@@ -14,20 +14,25 @@ import java.util.Optional;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
 import java.util.ArrayList;
 
+import dev.kood.match_me.DTO.UserDTO;
 import dev.kood.match_me.entities.Connection;
+import dev.kood.match_me.entities.Conversation;
 import dev.kood.match_me.entities.User;
 import dev.kood.match_me.exception.ResourceNotFoundException;
 import dev.kood.match_me.service.ConnectionService;
+import dev.kood.match_me.service.ConversationService;
 import dev.kood.match_me.service.UserService;
 
 @Controller
 public class GraphQLController {
     private final UserService userService;
     private final ConnectionService connectionService;
+    private final ConversationService conversationService;
 
-    public GraphQLController(UserService userService, ConnectionService connectionService) {
+    public GraphQLController(UserService userService, ConnectionService connectionService, ConversationService conversationService) {
         this.userService = userService;
         this.connectionService = connectionService;
+        this.conversationService = conversationService;
     }
 
     @QueryMapping
@@ -180,6 +185,15 @@ public class GraphQLController {
 
         return response;
     }
+
+    @QueryMapping
+    public List<Conversation> conversations(@Argument Long userId) {
+        User user = userService.getUserById(userId);
+        UserDTO userDTO = new UserDTO(user.getId());
+        return conversationService.getUserConversations(userDTO);
+    }
+
+    
     
 }
 
