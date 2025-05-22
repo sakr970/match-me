@@ -9,8 +9,12 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import java.util.List;
+import org.springframework.graphql.data.method.annotation.MutationMapping;
+import java.util.ArrayList;
 
+import dev.kood.match_me.entities.Connection;
 import dev.kood.match_me.entities.User;
+import dev.kood.match_me.exception.ResourceNotFoundException;
 import dev.kood.match_me.service.ConnectionService;
 import dev.kood.match_me.service.UserService;
 
@@ -112,5 +116,46 @@ public class GraphQLController {
             .map(dto -> userService.getUserById(dto.getUserId()))
             .collect(Collectors.toList());
     }
+
+   @MutationMapping
+   public ConnectionResponse respondToRecommendation(
+            @Argument Long userId,
+            @Argument Long otherUserId,
+            @Argument String response) {
+        User user = userService.getUserById(userId);
+        Connection.ResponseStatus status;
+
+        try {
+            status = Connection.ResponseStatus.valueOf(response.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Invaliud response value. Use ACCEPTED or DECLINED");
+        }
+
+        List<Connection> pending = new ArrayList<>();
+        pending.addAll(connectionService.getPendingRecommendation(user));
+        pending.addAll(connectionService.getOutstandRecommendationForUser(user));
+
+        Connection target = pending.stream()
+        .filter(c -> (c.getUser1().getId().equals(user.getId()) && c.getUser2().getId().equals(otherUserId)) || c.getUser2().getId().equals(user.getId()) && c.getUser1().getId().equals(otherUserId))
+        .findFirst()
+        .orElse(null);
+            
+        if (target == null) {
+            throw new ResourceNotFoundException("Connection not found");
+        }
+
+        Connection updated = connectionService.updateResponse(target, user.getId(), status);
+
+        //creating response object
+        ConnectionResponse connectionResponse = new ConnectionResponse();
+        connectionResponse.setMessage("Response recorded succesfully");
+        connectionResponse.setConnectionStatus(updated.getStatus().toString());
+
+        return connectionResponse;
+    }
     
 }
+
+
+
+

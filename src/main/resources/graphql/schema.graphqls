@@ -31,3 +31,11 @@ type Query {
     outstandingRecommendations(userId: ID!): [User]
 }
 
+type Mutation {
+    respondToRecommendation(userId: ID!, otherUserId: ID!, response: String!): ConnectionResponse
+}
+
+type ConnectionResponse {
+    message: String
+    connectionStatus: String
+}
