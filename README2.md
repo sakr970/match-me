@@ -8,3 +8,16 @@ Query would look lke this
 }
 
 
+
+Explanation of how to use respondToRecommendation mutation. 
+Example:
+mutation {
+  respondToRecommendation(
+    userId: 1, 
+    otherUserId: 2, 
+    response: "ACCEPTED"
+  ) {
+    message
+    connectionStatus
+  }
+}
