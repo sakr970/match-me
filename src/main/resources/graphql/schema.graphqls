@@ -1,36 +1,36 @@
 type Query {
+  users: [User]
   user(id: ID!): User
-  bio(id: ID!): Bio
-  profile(id: ID!): Profile
-  me: User
-  myBio: Bio
-  myProfile: Profile
-  recommendations: [User!]!
-  connections: [User!]!
+  connections: [Connection]
+  connectionsByUserId(userId: ID!): [Connection]
 }
 
 type User {
   id: ID!
-  name: String
+  email: String
+  username: String
+  password: String
+  likes: List<String>
   profilePicture: String
-  bio: Bio
-  profile: Profile
+  bio: String
+  city: String
+  longitude: Double
+  latitude: Double
+  radius: Double
+  targetLike: String
+  onlineStatus: String
+  lastActiveTimestamp: long
+  conversationsInitiated: List<Conversation>
+  conversationsReceived: List<Conversation>
 }
 
-type Bio {
+type Connection {
   id: ID!
-  user: User
-  interests: [String]
-  hobbies: [String]
-  food: String
-  music: String
-  longWalks: Boolean
-}
-
-type Profile {
-  id: ID!
-  user: User
-  headline: String
-  about: String
-  location: String
+  user1: User
+  user2: User
+  matchingScore: Int
+  distance: Float
+  user1Response: String
+  user2Response: String
+  status: String
 }
