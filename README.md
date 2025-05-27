@@ -3,19 +3,24 @@
 **Match-Me** is a full-stack, real-time recommendation platform designed to connect users based on shared interests, proximity, and personality traits. Whether you're looking for friends, professional contacts, or people to share hobbies with, Match-Me helps create meaningful connections.
 
 ---
+
 ## 🚀 Features
+
 ### 👤 User Registration & Authentication
+
 - Secure sign-up with email and password
 - Passwords hashed using **BCrypt**
 - JWT-based authentication for secure sessions
 
 ### 📝 Profile Management
+
 - Create and edit rich user profiles (bio, interests, preferences)
 - Upload, change, or remove profile pictures
 - Default placeholder shown if no picture is uploaded
 - Profiles editable at any time
 
 ### 💡 Smart Recommendation Engine
+
 - Matches based on 5+ biographical attributes
 - **Proximity filtering** using browser geolocation and user-defined radius
 - Dynamic match scoring and ranking
@@ -23,27 +28,34 @@
 - Skipped or disconnected users will not reappear
 
 ### 🤝 Connections
+
 - Connect or dismiss recommendations
+- Outstanding recommendations sorted first in recommendation list
 - View incoming connection requests
 - Manage active connections
 - One-click disconnect
 
 ### 💬 Real-Time Chat
+
 - Start a chat with connected users only
 - WebSocket-powered real-time messaging (no polling)
 - Paginated chat history
 - Typing indicators and unread message badges
 - Online/offline status shown live
+
 ### 🔐 Privacy & Access Control
+
 - No email exposure — visible only to the owner
 - Profiles only accessible by:
   - Matched users
-  - Pending/outstanding connection requests
+  - Pending connection requests
   - Confirmed connections
 - All endpoints are secured and authenticated
+
 ---
 
 ## 🧩 Tech Stack
+
 | Layer          | Technology                          |
 | -------------- | ----------------------------------- |
 | Frontend       | React, WebSocket                    |
@@ -52,11 +64,13 @@
 | Authentication | JWT, BCrypt                         |
 | Real-Time      | Spring WebSocket (STOMP)            |
 | Geolocation    | Geolocation API + Haversine Formula |
+
 ---
 
 ## 🛠️ Getting Started
 
 ### ✅ Prerequisites
+
 - Java 17+
 - Node.js 18+ and npm 8+
 - PostgreSQL
@@ -70,11 +84,15 @@ cd match-me
 ```
 
 ### 📦 Database Setup
+
 1. Install PostgreSQL if you don't have it already
+
 ```
 https://www.postgresql.org/download/
 ```
+
 2. Create a PostgreSQL database for the application:
+
 ```bash
 psql -U postgres
 CREATE DATABASE matchme;
@@ -82,13 +100,17 @@ CREATE USER matchmeuser WITH ENCRYPTED PASSWORD 'your_password';
 GRANT ALL PRIVILEGES ON DATABASE matchme TO matchmeuser;
 \q
 ```
+
 > **Tip:** You can access the PostgreSQL shell by running `psql` in terminal (Mac/Linux) or using the SQL Shell (psql) app on Windows. If you installed PostgreSQL with pgAdmin, you can create the database and user from there.
 
 3. Configure database connection:
+
 ```bash
 cp .env.example .env
 ```
+
 4. Edit the `.env` file with your database credentials:
+
 ```
 POSTGRE_USER=matchmeuser
 POSTGRE_PASSWORD=your_password
@@ -97,31 +119,40 @@ POSTGREDB=matchme
 ```
 
 ### 🖥️ Backend Setup (Spring Boot)
+
 1. Build the application
+
 ```bash
 mvn clean install
 ```
+
 2. To populate the database with sample data (optional)
+
 ```bash
 # Edit src/main/resources/application.properties
 # Find and set: usergenerator.enabled=true
 ```
+
 3. Run the backend server
+
 ```bash
 mvn spring-boot:run
 ```
+
 The backend will be available at: http://localhost:8080/
 
-
 ### 🌐 Frontend Setup (React)
+
 ```bash
 cd react
 npm install
 npm start
 ```
+
 App will be available at: <http://localhost:3000/>
 
 ### 🔍 Verifying Setup
+
 1. After starting both backend and frontend, navigate to http://localhost:3000/
 2. You should see the landing page shown in the Usage Overview section
 3. If using sample data, you can log in with:
@@ -129,6 +160,7 @@ App will be available at: <http://localhost:3000/>
    - Password: password1
 
 ### 🛠️ Troubleshooting
+
 - **Database Connection Issues**: Verify PostgreSQL is running and credentials in `.env` are correct
 - **Port Conflicts**: Ensure ports 8080 (backend) and 3000 (frontend) are available
 - **Java/Maven Errors**: Check Java version with `java -version` and Maven with `mvn -v`
@@ -191,7 +223,7 @@ After launching the app:
   View your top 5 best matches based on bio and proximity.  
   You can view profiles and choose to **Connect** or **Ignore**.
 
-- **Outstanding**  
+- **Pending**  
   See connection requests from other users.  
   You can **Accept** or **Ignore** these requests.
 
@@ -216,42 +248,51 @@ After launching the app:
 | /users/{id}/bio      | Bio data for matching          |
 | /users/{id}/location | Geolocation data for matching  |
 | /recommendations     | Up to 5 strong matches         |
-| /outstanding         | Outstanding connection request |
+| /outstanding         | Pending connection request     |
 | /connections         | Active and pending connections |
 
 ## Additional notes
 
 ### ⚠️ Advice for testing
+
 When testing the parts of the application which requires interaction between different users, we advise to do so in incognito/private browsing mode if it is done on the same device with the same browser. The reason being that a locally stored token is being used and regularly updated which can cause conflicts such as issues with one of the users getting logged out or conflicts with WebSocket connections.  
-Separate incognito windows will therefore each have their own separately stored tokens for their session. 
+Separate incognito windows will therefore each have their own separately stored tokens for their session.
 
 ### Explanation of matching logic
+
 - **Shared interests:** Users are matches based on their shared interests. The more interests they have in common, the higher the matching score. Recommendations are provided to the user in order of highest matching score first.
 - **Proximity:** The application calculates the distance between users based on their latitude and longitude coordinates. Users can also set a radius preference limit the maximum distance for possible connections.
 - **Preference matches:** Users can specify an interest (targetLike) that they prefer their recommended connections to have. If a user sets a preferred interest in their profile, their recommendations will prioritize those that have liked that interest (sorted by matching score internally)
-- **Filtering unreasonable matches:** If two users do not share a single common interest, they will not appear in each others recommendations (matching score of 0).  
+- **Filtering unreasonable matches:** If two users do not share a single common interest, they will not appear in each others recommendations (matching score of 0).
 
 ### UserGenerator explanation
-If there is an empty database, upon the application being started for the first time a set of 100 sample users will be populated into the database for testing purposes. They will be randomly assigned likes and either Tallinn or Tartu as their city. Half of them will randomly have a target like set as well. 
-Each user will have a sequential username, email and password generated for them. 
+
+If there is an empty database, upon the application being started for the first time a set of 100 sample users will be populated into the database for testing purposes. They will be randomly assigned likes and either Tallinn or Tartu as their city. Half of them will randomly have a target like set as well.
+Each user will have a sequential username, email and password generated for them.
 For example, the first users login will be:
+
 - Email: user1@example.com
 - Password: password1
-The UserGenerator will only populate a database that doesn't have users. If you wish to start fresh, the database will have to be cleared. 
+  The UserGenerator will only populate a database that doesn't have users. If you wish to start fresh, the database will have to be cleared.
 
 ### Explanation of chat messaging pagination
-Chat message history in each conversation is by default paginated to show 30 messages per page. In a long chat conversation, the user can scroll to the top (earliest) message and click a button to load another 30 older messages. 
+
+Chat message history in each conversation is by default paginated to show 30 messages per page. In a long chat conversation, the user can scroll to the top (earliest) message and click a button to load another 30 older messages.
 For easier testing, the page size can be adjusted by changing the useState default value in `Chat.js` on line 12.  
 (`/match-me/react/src/views/selections/messaging/Chat.js`)
+
 ```javascript
 const [pageSize] = useState(30); //Adjust this use state for the message history pagination size
 ```
 
 ### Users endpoints
+
 The endpoint `/users/{id}` provides some information about a user either has a connection or is able to connect. However, if a user rejects a connection or later disconnects from a user, for them the users endpoint will return a 404 Not Found. This can be tested in postman (it is required to add a token in the header for this to work).
 
 ## Credit
+
 Project by:
+
 - Mohamed Sakr
 - Matthias Piiri
 - Oskar Kusmin

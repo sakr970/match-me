@@ -112,17 +112,22 @@
             <version>2.17.2</version>
         </dependency>
 
+        <!-- GraphQL Servlet Engine -->
         <dependency>
             <groupId>com.graphql-java-kickstart</groupId>
             <artifactId>graphql-spring-boot-starter</artifactId>
-            <version>12.0.0</version>
+            <version>15.1.0</version>
         </dependency>
+
+        <!-- GraphiQL IDE UI -->
         <dependency>
             <groupId>com.graphql-java-kickstart</groupId>
             <artifactId>graphiql-spring-boot-starter</artifactId>
             <version>11.1.0</version>
             <scope>runtime</scope>
         </dependency>
+
+        <!-- Schema mapping -->
         <dependency>
             <groupId>com.graphql-java-kickstart</groupId>
             <artifactId>graphql-java-tools</artifactId>

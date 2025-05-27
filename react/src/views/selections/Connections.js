@@ -212,13 +212,13 @@ function Connections({ onViewOtherProfile }) {
       {/* Outstanding Section */}
       <div className="section">
         <h2 onClick={() => setShowOutstanding(!showOutstanding)}>
-          Outstanding ({outstanding.length})
+          Pending ({outstanding.length})
         </h2>
         {showOutstanding && (
           <div className="list-container">
             <ul>
               {outstanding.length === 0 ? (
-                <p>No outstanding recommendations available</p>
+                <p>No pending recommendations available</p>
               ) : (
                 outstanding.map(({ id, username, profilePicture }) => (
                   <li key={id}>

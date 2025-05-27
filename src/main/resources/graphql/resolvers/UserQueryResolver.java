@@ -1,11 +1,3 @@
-package com.example.graphql.resolvers;
-
-import com.example.graphql.model.User;
-import com.example.graphql.service.UserService;
-import graphql.schema.DataFetchingEnvironment;
-import graphql.kickstart.tools.GraphQLQueryResolver;
-import org.springframework.stereotype.Component;
-import java.util.List;
 
 @Component
 public class UserQueryResolver implements GraphQLQueryResolver {
