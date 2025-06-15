@@ -8,8 +8,8 @@ import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.ContextValue;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
 
-import dev.kood.match_me.DTO.UsersBioDTO;
-import dev.kood.match_me.DTO.UsersProfileDTO;
+import dev.kood.match_me.DTO.UserBioDTO;
+import dev.kood.match_me.DTO.UserProfileDTO;
 import dev.kood.match_me.entities.User;
 import dev.kood.match_me.service.ConnectionService;
 import dev.kood.match_me.service.UserService;
@@ -33,15 +33,15 @@ public class Query {
   }
 
   @QueryMapping
-  public UsersBioDTO bio(@Argument Long id) {
+  public UserBioDTO bio(@Argument Long id) {
     User user = userService.getUserById(id);
-    return new UsersBioDTO(user.getId(), user.getLikes());
+    return new UserBioDTO(user.getId(), user.getLikes(), user.getAbout(), user);
   }
 
   @QueryMapping
-  public UsersProfileDTO profile(@Argument Long id) {
+  public UserProfileDTO profile(@Argument Long id) {
     User user = userService.getUserById(id);
-    return new UsersProfileDTO(user.getId(), user.getBio());
+    return new UserProfileDTO(user.getId(), user.getProfilePicture(), user.getCity(), user.getRadius(), user);
   }
 
   // me: User
@@ -53,16 +53,16 @@ public class Query {
 
   // myBio: Bio
   @QueryMapping
-  public UsersBioDTO myBio(@ContextValue("Authorization") String token) {
+  public UserBioDTO myBio(@ContextValue("Authorization") String token) {
     User user = getCurrentUser(token);
-    return new UsersBioDTO(user.getId(), user.getLikes());
+    return new UserBioDTO(user.getId(), user.getLikes(), user.getAbout(), user);
   }
 
   // myProfile: Profile
   @QueryMapping
-  public UsersProfileDTO myProfile(@ContextValue("Authorization") String token) {
+  public UserProfileDTO myProfile(@ContextValue("Authorization") String token) {
     User user = getCurrentUser(token);
-    return new UsersProfileDTO(user.getId(), user.getBio());
+    return new UserProfileDTO(user.getId(), user.getProfilePicture(), user.getCity(), user.getRadius(), user);
   }
 
   @QueryMapping
@@ -93,8 +93,15 @@ public class Query {
   }
 
   private User getCurrentUser(String token) {
+    if (token == null || !token.startsWith("Bearer ")) {
+      throw new RuntimeException("Missing or invalid Authorization header");
+    }
     String jwtToken = token.replace("Bearer ", "");
-    String email = jwtUtil.extractEmail(jwtToken);
-    return userService.getUserByEmail(email);
+    Long id = jwtUtil.extractUserId(jwtToken);
+    User user = userService.getUserById(id);
+    if (user == null) {
+      throw new RuntimeException("User not found");
+    }
+    return user;
   }
 }

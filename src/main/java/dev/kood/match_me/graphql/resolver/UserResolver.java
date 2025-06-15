@@ -4,20 +4,20 @@ import org.springframework.graphql.data.method.annotation.SchemaMapping;
 import org.springframework.stereotype.Controller;
 
 import dev.kood.match_me.entities.User;
-import dev.kood.match_me.DTO.UsersProfileDTO;
-import dev.kood.match_me.DTO.UsersBioDTO;
+import dev.kood.match_me.DTO.UserProfileDTO;
+import dev.kood.match_me.DTO.UserBioDTO;
 
 @Controller
 public class UserResolver {
 
   @SchemaMapping(typeName = "User", field = "bio")
-  public UsersBioDTO getBio(User user) {
-    return new UsersBioDTO(user.getId(), user.getLikes());
+  public UserBioDTO getBio(User user) {
+    return new UserBioDTO(user.getId(), user.getLikes(), user.getAbout(), user);
   }
 
   @SchemaMapping(typeName = "User", field = "profile")
-  public UsersProfileDTO getProfile(User user) {
-    return new UsersProfileDTO(user.getId(), user.getBio());
+  public UserProfileDTO getProfile(User user) {
+    return new UserProfileDTO(user.getId(), user.getProfilePicture(), user.getCity(), user.getRadius(), user);
   }
 
 }

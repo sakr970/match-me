@@ -1,4 +1,5 @@
 package dev.kood.match_me.controller;
+
 import dev.kood.match_me.DTO.ConversationDTO;
 import dev.kood.match_me.DTO.CreateConversation;
 import dev.kood.match_me.DTO.MessageDTO;
@@ -40,7 +41,9 @@ public class ConversationController {
     private final MessageRepository messageRepository;
 
     @Autowired
-    public ConversationController(ConversationService conversationService, JwtUtil jwtUtil, UserService userService, MessageService messageService, ConversationRepository conversationRepository, MessageRepository messageRepository) {
+    public ConversationController(ConversationService conversationService, JwtUtil jwtUtil, UserService userService,
+            MessageService messageService, ConversationRepository conversationRepository,
+            MessageRepository messageRepository) {
         this.conversationService = conversationService;
         this.jwtUtil = jwtUtil;
         this.userService = userService;
@@ -60,12 +63,14 @@ public class ConversationController {
         String email = jwtUtil.extractEmail(jwtToken);
         User currentUser = userService.getUserByEmail(email);
 
-        UserDTO currentUserDTO = new UserDTO(currentUser.getId(), currentUser.getUsername(), currentUser.getLikes(), currentUser.getProfilePicture(), currentUser.getBio(), currentUser.getCity(), currentUser.getRadius());
+        UserDTO currentUserDTO = new UserDTO(currentUser.getId(), currentUser.getUsername(), currentUser.getLikes(),
+                currentUser.getProfilePicture(), currentUser.getAbout(), currentUser.getCity(),
+                currentUser.getRadius());
 
         List<Conversation> conversations = conversationService.getUserConversations(currentUserDTO);
         List<ConversationDTO> conversationDTOs = conversations.stream()
-            .map(ConversationDTO::new)
-            .collect(Collectors.toList());
+                .map(ConversationDTO::new)
+                .collect(Collectors.toList());
         return ResponseEntity.ok(conversationDTOs);
     }
 
@@ -97,10 +102,10 @@ public class ConversationController {
 
     @GetMapping("/conversation/{conversationId}/messages")
     public ResponseEntity<List<MessageDTO>> getConversationMessages(
-        @PathVariable Long conversationId,
-        @RequestParam(defaultValue = "0") int page,
-        @RequestParam(defaultValue = "20") int size,
-        @RequestHeader("Authorization") String token) {
+            @PathVariable Long conversationId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestHeader("Authorization") String token) {
 
         String jwtToken = token.replace("Bearer ", "");
         if (!jwtUtil.validateToken(jwtToken)) {
@@ -113,7 +118,8 @@ public class ConversationController {
 
     @GetMapping("/conversation/{conversationId}/messages/count")
     public ResponseEntity<Integer> getMessageCount(@PathVariable Long conversationId) {
-        Conversation conversation = conversationRepository.findById(conversationId).orElseThrow(() -> new IllegalArgumentException("Conversation not found"));
+        Conversation conversation = conversationRepository.findById(conversationId)
+                .orElseThrow(() -> new IllegalArgumentException("Conversation not found"));
         int count = messageRepository.countByConversation(conversation);
         return ResponseEntity.ok(count);
     }

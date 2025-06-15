@@ -3,8 +3,7 @@ type User {
   email: String
   username: String
   profilePicture: String
-  bio: String
-  profile: Profile
+  about: String
   city: String
   longitude: Float
   latitude: Float
@@ -16,7 +15,7 @@ type User {
 type Bio {
   id: ID!
   likes: [String]
-  bio: String
+  about: String
   user: User
 }
 
