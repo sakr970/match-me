@@ -1,0 +1,41 @@
+type User {
+  id: ID!
+  email: String
+  username: String
+  profilePicture: String
+  bio: String
+  profile: Profile
+  city: String
+  longitude: Float
+  latitude: Float
+  radius: Float
+  targetLike: String
+  likes: [String]
+}
+
+type Bio {
+  id: ID!
+  likes: [String]
+  bio: String
+  user: User
+}
+
+type Profile {
+  id: ID!
+  profilePicture: String
+  city: String
+  radius: Float
+  user: User
+}
+
+type Query {
+  user(id: ID!): User
+  bio(id: ID!): Bio
+  profile(id: ID!): Profile
+  me: User
+  myBio: Bio
+  myProfile: Profile
+  recommendations: [User]
+  outstanding: [User]
+  connections: [User]
+}
