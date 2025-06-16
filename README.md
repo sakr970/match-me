@@ -301,7 +301,7 @@ The Match-Me server exposes a full-featured GraphQL API for efficient, mobile-fr
 
 ### Endpoint
 
-- **GraphQL Endpoint:** `http://localhost:8080/graphql`
+- **GraphQL Endpoint:** `POST http://localhost:8080/graphql`
 
 ### Authentication
 
@@ -321,7 +321,7 @@ The Match-Me server exposes a full-featured GraphQL API for efficient, mobile-fr
 #### Get Current User
 
 ```graphql
-query Me {
+query {
   me {
     id
     email
@@ -341,7 +341,7 @@ query Me {
 #### Get Recommendations with Nested Data
 
 ```graphql
-query Recommendations {
+query {
   recommendations {
     id
     email
@@ -361,7 +361,7 @@ query Recommendations {
 #### Get Bio by ID
 
 ```graphql
-query Bio {
+query {
   bio(id: 1) {
     id
     likes
