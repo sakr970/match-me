@@ -288,6 +288,8 @@ const [pageSize] = useState(30); //Adjust this use state for the message history
 
 The endpoint `/users/{id}` provides some information about a user either has a connection or is able to connect. However, if a user rejects a connection or later disconnects from a user, for them the users endpoint will return a 404 Not Found. This can be tested in postman (it is required to add a token in the header for this to work).
 
+---
+
 ## 📚 GraphQL API Documentation
 
 ### Overview

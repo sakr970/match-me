@@ -10,18 +10,21 @@ import org.springframework.stereotype.Service;
 import dev.kood.match_me.repository.UserRepository;
 import dev.kood.match_me.entities.OnlineStatus;
 import dev.kood.match_me.entities.User;
-
+import dev.kood.match_me.graphql.resolver.SubscriptionResolver;
 
 @Service
 public class UserStatusService {
     private final UserRepository userRepository;
     private final SimpMessagingTemplate messagingTemplate;
-    private final Map<Long, Long> activeUsers = new HashMap<>();    
+    private final Map<Long, Long> activeUsers = new HashMap<>();
+    private final SubscriptionResolver subscriptionResolver;
 
     @Autowired
-    public UserStatusService(UserRepository userRepository, SimpMessagingTemplate messagingTemplate) {
+    public UserStatusService(UserRepository userRepository, SimpMessagingTemplate messagingTemplate,
+            SubscriptionResolver subscriptionResolver) {
         this.userRepository = userRepository;
         this.messagingTemplate = messagingTemplate;
+        this.subscriptionResolver = subscriptionResolver;
     }
 
     public void userConnected(Long id) {
@@ -33,6 +36,9 @@ public class UserStatusService {
             activeUsers.put(id, user.getId());
 
             broadcastStatusChange(user.getId(), OnlineStatus.ONLINE);
+
+            // Notify the subscription resolver about the status change
+            subscriptionResolver.publishUserStatusChanged(user.getId(), "ONLINE");
         }
     }
 
@@ -45,6 +51,9 @@ public class UserStatusService {
             activeUsers.remove(id);
 
             broadcastStatusChange(user.getId(), OnlineStatus.OFFLINE);
+
+            // Notify the subscription resolver about the status change
+            subscriptionResolver.publishUserStatusChanged(user.getId(), "OFFLINE");
         }
     }
 
