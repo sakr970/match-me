@@ -382,15 +382,57 @@ query {
 - The API uses DataLoader to batch and cache nested data fetching, preventing N+1 query problems.
 - All queries are optimized for mobile data usage.
 
-### Realtime (Bonus)
-
-- Some real-time features are available via GraphQL subscriptions (see schema for details).
-
 ### Testing
 
 - Use Postman, Altair, or any GraphQL client.
 - Always include the `Authorization: Bearer <token>` header for protected queries.
 
----
+### 🔔 Real-Time Features: GraphQL Subscriptions
 
-For more details, see the [schema.graphqls](src/main/resources/graphql/schema.graphqls) file.
+The Match-Me API supports real-time updates using GraphQL subscriptions. This allows clients to receive live updates (such as user status changes or connection status) without polling the server.
+
+#### **How to Use Subscriptions**
+
+- **Endpoint:**  
+  `ws://localhost:8080/graphql`
+- **Protocol:**  
+  `graphql-ws` (supported by Altair, Apollo Studio, GraphQL Playground)
+
+#### **Example Subscription Queries**
+
+- **User Online Status**
+  ```graphql
+  subscription {
+    userStatusChanged(userId: 123) {
+      userId
+      status
+    }
+  }
+  ```
+- **Connection Status Updates**
+  ```graphql
+  subscription {
+    connectionStatusChanged(userId: 123) {
+      userId
+      status
+    }
+  }
+  ```
+- **Ping (for testing)**
+  ```graphql
+  subscription {
+    ping
+  }
+  ```
+
+#### **Testing Subscriptions**
+
+- Use [Altair](https://altair.sirmuel.design/), [Apollo Studio](https://studio.apollographql.com/), or [GraphQL Playground].
+- Set the endpoint to `ws://localhost:8080/graphql`.
+- Paste your subscription query and click "Start Subscription".
+- Trigger an event (e.g., user connects/disconnects, connection status changes) to see real-time updates.
+
+#### **Notes**
+
+- Subscriptions are only available when the backend is running and WebSocket support is enabled.
+- If you are behind a proxy or using HTTPS, update the `ws://` URL to `wss://`.
