@@ -15,18 +15,20 @@ public class AppConfig {
     public BCryptPasswordEncoder bCryptPasswordEncoder() {
         return new BCryptPasswordEncoder();
     }
-
-    @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http
-                .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/graphql", "/graphiql", "/altair", "/ws/**").permitAll()
-                        .anyRequest().permitAll() // Allow all requests
-                )
-                .csrf(csrf -> csrf.disable()) // Disable CSRF protection
-                .formLogin(form -> form.disable()) // Disable form login
-                .httpBasic(basic -> basic.disable()); // Disable HTTP Basic authentication
-
-        return http.build();
-    }
+    /*
+     * @Bean
+     * public SecurityFilterChain securityFilterChain(HttpSecurity http) throws
+     * Exception {
+     * http
+     * .authorizeHttpRequests(authorize -> authorize
+     * .requestMatchers("/graphql", "/graphiql", "/altair", "/ws/**").permitAll()
+     * .anyRequest().permitAll() // Allow all requests
+     * )
+     * .csrf(csrf -> csrf.disable()) // Disable CSRF protection
+     * .formLogin(form -> form.disable()) // Disable form login
+     * .httpBasic(basic -> basic.disable()); // Disable HTTP Basic authentication
+     * 
+     * return http.build();
+     * }
+     */
 }
