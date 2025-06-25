@@ -14,14 +14,13 @@ import dev.kood.match_me.service.ConversationService;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.handler.annotation.DestinationVariable;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.ArrayList;
 
-@Controller
+@RestController
 @RequestMapping("/api/messages")
 public class MessageController {
 
@@ -45,7 +44,7 @@ public class MessageController {
     // Get all messages in a conversation (paginated)
     @GetMapping("/conversation/{conversationId}/messages")
     public List<MessageDTO> getMessages(
-            @DestinationVariable Long conversationId,
+            @PathVariable Long conversationId,
             @RequestParam(value = "page", defaultValue = "0") int page,
             @RequestParam(value = "size", defaultValue = "30") int size) {
         return messageService.getMessages(conversationId, page, size);
@@ -53,7 +52,7 @@ public class MessageController {
 
     // Send a message in a conversation
     @PostMapping("/conversation/{conversationId}/send")
-    public MessageDTO sendMessage(@DestinationVariable Long conversationId, MessageDTO messageDTO) {
+    public MessageDTO sendMessage(@PathVariable Long conversationId, MessageDTO messageDTO) {
         return messageService.sendMessage(
                 conversationId,
                 messageDTO.getSenderId(),
@@ -93,7 +92,7 @@ public class MessageController {
 
     // Mark all message as read
     @PostMapping("/conversation/{conversationId}/markAsRead")
-    public void markMessagesAsRead(@DestinationVariable Long conversationId, Long userId) {
+    public void markMessagesAsRead(@PathVariable Long conversationId, Long userId) {
         Optional<Conversation> conversationOptional = conversationRepository.findById(conversationId);
         Optional<User> userOptional = userRepository.findById(userId);
 
@@ -103,7 +102,7 @@ public class MessageController {
     }
 
     @PostMapping("/conversation/{conversationId}/typing")
-    public void typingIndicator(@DestinationVariable Long conversationId, TypingDTO typingDTO) {
+    public void typingIndicator(@PathVariable Long conversationId, TypingDTO typingDTO) {
         // forwarding typing status to subscribers of this topic
     }
 
