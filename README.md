@@ -307,7 +307,7 @@ The Match-Me server exposes a full-featured GraphQL API for efficient, mobile-fr
 
 ### Authentication
 
-- Most queries require a Bearer token in the `Authorization` header.
+- Some queries require a Bearer token in the `Authorization` header.
 - Obtain a token via the REST `POST http://localhost:8080/users/signin` endpoint.
 - Set the email and password at body to get the Bearer and use it with graphql
 
