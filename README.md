@@ -436,3 +436,4 @@ The Match-Me API supports real-time updates using GraphQL subscriptions. This al
 
 - Subscriptions are only available when the backend is running and WebSocket support is enabled.
 - If you are behind a proxy or using HTTPS, update the `ws://` URL to `wss://`.
+-
