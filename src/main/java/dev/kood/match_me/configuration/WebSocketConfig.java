@@ -1,4 +1,5 @@
 package dev.kood.match_me.configuration;
+
 import org.springframework.context.annotation.Configuration;
 import org.springframework.lang.NonNull;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;
@@ -20,8 +21,9 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     @Override
     public void registerStompEndpoints(@NonNull StompEndpointRegistry registry) {
         registry.addEndpoint("/ws")
-            .setAllowedOriginPatterns("http://localhost:3000") //other origins can be added to list
-            .withSockJS();
+                .setAllowedOriginPatterns("http://localhost:3000") // other origins can be added to list
+                .setAllowedOriginPatterns("*")
+                .withSockJS();
     }
-    
+
 }

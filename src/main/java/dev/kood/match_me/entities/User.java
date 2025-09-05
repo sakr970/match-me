@@ -1,6 +1,9 @@
 package dev.kood.match_me.entities;
 
 import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -24,7 +27,7 @@ public class User {
     private String password;
     private List<String> likes;
     private String profilePicture;
-    private String bio;
+    private String about;
     private String city;
     private Double longitude;
     private Double latitude;
@@ -32,17 +35,17 @@ public class User {
     private String targetLike;
 
     @Transient
-    private OnlineStatus onlineStatus = OnlineStatus.OFFLINE;   
+    private OnlineStatus onlineStatus = OnlineStatus.OFFLINE;
 
     @Transient
-    private long lastActiveTimestamp; 
+    private long lastActiveTimestamp;
 
-    //conversations where user is 'user1'
+    // conversations where user is 'user1'
     @OneToMany(mappedBy = "user1")
     private List<Conversation> conversationsInitiated;
 
-    //conversations where the user is 'user2'
+    // conversations where the user is 'user2'
     @OneToMany(mappedBy = "user2")
     private List<Conversation> conversationsReceived;
-    
+
 }

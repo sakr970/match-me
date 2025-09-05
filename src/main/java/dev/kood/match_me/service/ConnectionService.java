@@ -16,6 +16,7 @@ import dev.kood.match_me.configuration.ScoreUtils;
 import dev.kood.match_me.entities.*;
 import dev.kood.match_me.entities.Connection.ConnectionStatus;
 import dev.kood.match_me.entities.Connection.ResponseStatus;
+import dev.kood.match_me.graphql.resolver.SubscriptionResolver;
 import dev.kood.match_me.repository.*;
 
 @Service
@@ -24,13 +25,16 @@ public class ConnectionService {
   private final UserRepository userRepository;
   private final ConnectionRepository connectionRepository;
   private final ConversationService conversationService;
+  private final SubscriptionResolver subscriptionResolver;
 
   public ConnectionService(UserRepository userRepository,
       ConnectionRepository connectionRepository,
-      ConversationService conversationService) {
+      ConversationService conversationService,
+      SubscriptionResolver subscriptionResolver) {
     this.userRepository = userRepository;
     this.connectionRepository = connectionRepository;
     this.conversationService = conversationService;
+    this.subscriptionResolver = subscriptionResolver;
   }
 
   public Connection saveConnection(Connection connection) {
@@ -67,14 +71,14 @@ public class ConnectionService {
   public List<ConnectionDTO> getRecommendationDTO(User currentUser) {
     List<Connection> connections = getPendingRecommendation(currentUser);
 
-    //seperating into two groups
+    // seperating into two groups
     List<Connection> withTargetLike = new ArrayList<>();
     List<Connection> withoutTargetLike = new ArrayList<>();
 
     for (Connection connection : connections) {
       User otherUser = connection.getUser1().getId().equals(currentUser.getId())
-        ? connection.getUser2()
-        : connection.getUser1();
+          ? connection.getUser2()
+          : connection.getUser1();
 
       if (hasPreferredLike(currentUser, otherUser)) {
         withTargetLike.add(connection);
@@ -83,10 +87,10 @@ public class ConnectionService {
       }
     }
 
-    //sorting each group by matching score and then distance
+    // sorting each group by matching score and then distance
     Comparator<Connection> scoreComparator = (c1, c2) -> {
       int comp = Integer.compare(c2.getMatchingScore(), c1.getMatchingScore());
-      if(comp == 0) {
+      if (comp == 0) {
         comp = Double.compare(c1.getDistance(), c2.getDistance());
       }
       return comp;
@@ -95,15 +99,15 @@ public class ConnectionService {
     withTargetLike.sort(scoreComparator);
     withoutTargetLike.sort(scoreComparator);
 
-    //combining the lists with preferred matches first and then the others
+    // combining the lists with preferred matches first and then the others
     List<Connection> sortedConnections = new ArrayList<>(withTargetLike);
     sortedConnections.addAll(withoutTargetLike);
 
-    //converting to DTO and limit
+    // converting to DTO and limit
     return sortedConnections.stream()
-      .limit(5)
-      .map(c -> toDTO(currentUser, c))
-      .collect(Collectors.toList());
+        .limit(5)
+        .map(c -> toDTO(currentUser, c))
+        .collect(Collectors.toList());
   }
 
   private boolean hasPreferredLike(User currentUser, User otherUser) {
@@ -147,14 +151,23 @@ public class ConnectionService {
       connection.setStatus(ConnectionStatus.CONNECTED);
       // Create a chat conversation once ConnectionStatus is accepted
       conversationService.createConversation(connection.getUser1(), connection.getUser2());
+      // Notify subscribers about the new connection
+      subscriptionResolver.publishConnectionStatusChanged(
+          connection.getUser1().getId(), "CONNECTED");
     } else if (connection.getUser1Response() == ResponseStatus.DECLINED
         || connection.getUser2Response() == ResponseStatus.DECLINED) {
       connection.setStatus(ConnectionStatus.REJECTED);
       conversationService.deleteConversation(
           connection.getUser1().getId(),
           connection.getUser2().getId());
+      // Notify subscribers about the rejected connection
+      subscriptionResolver.publishConnectionStatusChanged(
+          connection.getUser1().getId(), "REJECTED");
     } else {
       connection.setStatus(ConnectionStatus.WAITING);
+      // Notify subscribers about the pending response
+      subscriptionResolver.publishConnectionStatusChanged(
+          connection.getUser1().getId(), "PENDING");
     }
     return connectionRepository.save(connection);
   }
@@ -177,15 +190,16 @@ public class ConnectionService {
 
       // Calculate distance
       double distance = 0;
-    if (user.getLatitude() != null && user.getLongitude() != null && other.getLatitude() != null && other.getLongitude() != null) {
-      distance = GeoUtils.distanceInKm(
-        user.getLatitude(),
-        user.getLongitude(),
-        other.getLatitude(),
-        other.getLongitude());
-    } else {
-      distance = 10000.0; // treat as very far away if coordinates are missing
-    }
+      if (user.getLatitude() != null && user.getLongitude() != null && other.getLatitude() != null
+          && other.getLongitude() != null) {
+        distance = GeoUtils.distanceInKm(
+            user.getLatitude(),
+            user.getLongitude(),
+            other.getLatitude(),
+            other.getLongitude());
+      } else {
+        distance = 10000.0; // treat as very far away if coordinates are missing
+      }
 
       if (optionalConnection.isPresent()) {
         Connection existing = optionalConnection.get();

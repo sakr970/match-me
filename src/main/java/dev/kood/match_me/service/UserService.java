@@ -33,7 +33,8 @@ public class UserService {
     private final MessageRepository messageRepository;
 
     public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder,
-            ConnectionService connectionService, ConnectionRepository connectionRepository, ConversationRepository conversationRepository, MessageRepository messageRepository) {
+            ConnectionService connectionService, ConnectionRepository connectionRepository,
+            ConversationRepository conversationRepository, MessageRepository messageRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.connectionService = connectionService;
@@ -85,18 +86,18 @@ public class UserService {
         if (userOpt.isPresent()) {
             User user = userOpt.get();
 
-            //deleting connections with this user
+            // deleting connections with this user
             List<Connection> connections = connectionRepository.findAllByUser(user);
             connectionRepository.deleteAll(connections);
 
-            //finding all conversations with this user
+            // finding all conversations with this user
             List<Conversation> user1Conversations = conversationRepository.findByUser1(user);
             List<Conversation> user2Conversations = conversationRepository.findByUser2(user);
 
             user1Conversations.addAll(user2Conversations); // combining both lists
             for (Conversation conversation : user1Conversations) {
-                messageRepository.deleteAll(conversation.getMessages()); //deleting all messages in the conversation
-                conversationRepository.delete(conversation); //deleting the conversation
+                messageRepository.deleteAll(conversation.getMessages()); // deleting all messages in the conversation
+                conversationRepository.delete(conversation); // deleting the conversation
             }
 
             userRepository.delete(user); // deleting the user
@@ -155,5 +156,9 @@ public class UserService {
 
     public Double getRadius(User user) {
         return user.getRadius() != null ? user.getRadius() : 4000.0; // Default radius
+    }
+
+    public List<User> getUsersByIds(List<Long> ids) {
+        return userRepository.findAllById(ids);
     }
 }

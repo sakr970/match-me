@@ -1,0 +1,58 @@
+type User {
+  id: ID!
+  email: String
+  username: String
+  profilePicture: String
+  about: String
+  city: String
+  longitude: Float
+  latitude: Float
+  radius: Float
+  targetLike: String
+  likes: [String]
+  bio: Bio
+  profile: Profile
+}
+
+type Bio {
+  id: ID!
+  likes: [String]
+  about: String
+  user: User
+}
+
+type Profile {
+  id: ID!
+  profilePicture: String
+  city: String
+  radius: Float
+  user: User
+}
+
+type Query {
+  user(id: ID!): User
+  bio(id: ID!): Bio
+  profile(id: ID!): Profile
+  me: User
+  myBio: Bio
+  myProfile: Profile
+  recommendations: [User]
+  outstanding: [User]
+  connections: [User]
+}
+
+type Subscription {
+  userStatusChanged(userId: ID!): UserStatusChanged
+  connectionStatusChanged(userId: ID!): ConnectionStatusChanged
+  ping: String
+}
+
+type UserStatusChanged {
+  userId: ID!
+  status: String!
+}
+
+type ConnectionStatusChanged {
+  userId: ID!
+  status: String!
+}

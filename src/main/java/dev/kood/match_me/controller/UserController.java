@@ -1,4 +1,5 @@
 package dev.kood.match_me.controller;
+
 import dev.kood.match_me.DTO.*;
 import dev.kood.match_me.configuration.JwtUtil;
 import dev.kood.match_me.entities.User;
@@ -105,7 +106,7 @@ public class UserController {
                     userService.deleteImage(oldProfilePicture);
                     user.setProfilePicture(null);
                 }
-            } else if(file != null && !file.isEmpty()) {
+            } else if (file != null && !file.isEmpty()) {
                 if (oldProfilePicture != null) {
                     userService.deleteImage(oldProfilePicture);
                 }
@@ -118,7 +119,7 @@ public class UserController {
                 user.setLikes(likes);
             }
             if (bio != null && !bio.isEmpty()) {
-                user.setBio(bio);
+                user.setAbout(bio);
             }
             if (location != null && !location.isEmpty()) {
                 user.setCity(location);
@@ -166,11 +167,12 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // when other is not in db
         }
 
-        UsersDTO usersDTO = new UsersDTO(user.getId(), user.getEmail(), user.getUsername(), user.getProfilePicture(), user.getTargetLike());
+        UsersDTO usersDTO = new UsersDTO(user.getId(), user.getEmail(), user.getUsername(), user.getProfilePicture(),
+                user.getTargetLike());
 
         // Add profile URL
         usersDTO.setProfileUrl("/users/" + id + "/profile");
-        
+
         // Add profile picture URL
         if (user.getProfilePicture() != null) {
             usersDTO.setProfilePictureUrl("http://localhost:8080/profile_pictures/" + user.getProfilePicture());
@@ -197,7 +199,7 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // when other is not in db
         }
 
-        UsersProfileDTO usersProfileDTO = new UsersProfileDTO(user.getId(), user.getBio());
+        UsersProfileDTO usersProfileDTO = new UsersProfileDTO(user.getId(), user.getAbout());
 
         return ResponseEntity.ok(usersProfileDTO);
     }
@@ -248,7 +250,7 @@ public class UserController {
     public List<UserDTO> getAllUsers() {
         return userService.getAllUsers().stream()
                 .map(user -> new UserDTO(user.getId(), user.getEmail(), user.getUsername(), user.getLikes(),
-                        user.getProfilePicture(), user.getBio(), user.getCity(), user.getRadius(), user.getLatitude(),
+                        user.getProfilePicture(), user.getAbout(), user.getCity(), user.getRadius(), user.getLatitude(),
                         user.getLongitude()))
                 .toList();
     }
@@ -310,7 +312,7 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // Hidden if exists but no access
         }
 
-        UsersProfileDTO usersProfileDTO = new UsersProfileDTO(otheruser.getId(), otheruser.getBio());
+        UsersProfileDTO usersProfileDTO = new UsersProfileDTO(otheruser.getId(), otheruser.getAbout());
         return ResponseEntity.ok(usersProfileDTO);
     }
 
@@ -362,7 +364,8 @@ public class UserController {
         if (!connectionService.canViewUser(user, id)) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // Hidden if exists but no access
         }
-        UsersLocationDTO usersLocationDTO = new UsersLocationDTO(otheruser.getId(), otheruser.getCity(), otheruser.getLongitude(),
+        UsersLocationDTO usersLocationDTO = new UsersLocationDTO(otheruser.getId(), otheruser.getCity(),
+                otheruser.getLongitude(),
                 otheruser.getLatitude(), otheruser.getRadius());
 
         return ResponseEntity.ok(usersLocationDTO);
