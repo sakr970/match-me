@@ -105,7 +105,9 @@ GRANT ALL PRIVILEGES ON DATABASE matchme TO matchmeuser;
 3. Configure database connection:
 
 ```bash
-cp .env.example .env
+# Copy the example .env into the resources folder used by the application
+# (or create/edit `src/main/resources/.env` directly)
+cp src/main/resources/.env.example src/main/resources/.env
 ```
 
 4. Edit the `.env` file with your database credentials:
@@ -299,7 +301,11 @@ The Match-Me server exposes a full-featured GraphQL API for efficient, mobile-fr
 ### Playground
 
 - The GraphQL Playground (GraphiQL) is available at `/graphiql` **only in developer mode**.
-- set `app.developer-mode=true` at .env file to switch on playground.
+
+- To enable the playground set `app.developer-mode=true` in `src/main/resources/.env` (or export
+  the environment variable `APP_DEVELOPER_MODE=true` before starting the app). The application
+  reads the property `app.developer-mode` and the playground will be exposed at `/graphiql` when
+  enabled.
 
 ### Endpoint
 

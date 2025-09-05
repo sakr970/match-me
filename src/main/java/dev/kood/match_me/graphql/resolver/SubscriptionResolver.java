@@ -7,6 +7,7 @@ import org.reactivestreams.Publisher;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.graphql.data.method.annotation.SubscriptionMapping;
+import org.springframework.graphql.data.method.annotation.Argument;
 
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Sinks;
@@ -18,7 +19,7 @@ public class SubscriptionResolver {
 
   // User status change subscription
   @SubscriptionMapping
-  public Publisher<UserStatusChanged> userStatusChanged(Long userId) {
+  public Publisher<UserStatusChanged> userStatusChanged(@Argument Long userId) {
     Sinks.Many<UserStatusChanged> sink = userStatusSinks.computeIfAbsent(userId,
         id -> Sinks.many().multicast().onBackpressureBuffer());
     return sink.asFlux();
@@ -26,7 +27,7 @@ public class SubscriptionResolver {
 
   // Connection Status Updates
   @SubscriptionMapping
-  public Publisher<ConnectionStatusChanged> connectionStatusChanged(Long userId) {
+  public Publisher<ConnectionStatusChanged> connectionStatusChanged(@Argument Long userId) {
     Sinks.Many<ConnectionStatusChanged> sink = connectionStatusSinks.computeIfAbsent(userId,
         id -> Sinks.many().multicast().onBackpressureBuffer());
     return sink.asFlux();

@@ -10,6 +10,8 @@ type User {
   radius: Float
   targetLike: String
   likes: [String]
+  bio: Bio
+  profile: Profile
 }
 
 type Bio {
