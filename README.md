@@ -78,7 +78,7 @@
 ### 🔍 Clone Repository
 
 ```bash
-git clone https://gitea.kood.tech/oskarkusmin/match-me
+git clone https://gitea.kood.tech/mohamedsakr/match-me.git
 cd match-me
 ```
 
